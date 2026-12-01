@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rimeguard"
+version = "0.1.0"
+description = "Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "tree-sitter>=0.23.0",
+    "tree-sitter-lua>=0.2.0",
+    "z3-solver>=4.13.0",
+    "pyyaml>=6.0.1",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+rimeguard = "rimeguard.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rimeguard"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"rules/rime_default.yaml" = "rimeguard/rules/rime_default.yaml"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

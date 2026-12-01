@@ -1,0 +1,105 @@
+# Default rules for RimeGuard (librime-lua ecosystem)
+
+version: 1
+
+rime_entries:
+  hot_functions:
+    - func
+  cold_functions:
+    - init
+    - fini
+  event_registrars:
+    - connect
+
+taint:
+  sources:
+    INPUT:
+      - param:input
+      - field:context.input
+      - method:get_preedit
+      - method:get_script_text
+    COMMIT:
+      - method:get_commit_text
+      - callback:commit_notifier
+    CANDIDATE:
+      - field:cand.text
+      - field:cand.comment
+    NOTE_FILE:
+      - call:io.open:read
+
+  sinks:
+    network:
+      severity: CRITICAL
+      modules:
+        - socket
+        - socket.http
+        - http
+        - luasocket
+        - curl
+      functions:
+        - http.request
+        - socket.connect
+        - socket.tcp
+    exec:
+      severity: CRITICAL
+      always_alert: true
+      functions:
+        - os.execute
+        - io.popen
+    dynamic_exec:
+      severity: HIGH
+      always_alert: true
+      modules:
+        - ffi
+      functions:
+        - load
+        - loadstring
+        - dofile
+        - loadfile
+        - package.loadlib
+    file_write:
+      severity: HIGH
+      functions:
+        - io.open:write
+        - file:write
+      whitelist_paths:
+        - rime.log
+        - user_dict
+
+  sanitizers:
+    functions: []
+
+nil_nullable_apis:
+  # Standard Lua APIs returning nil on failure
+  - io.open
+  - string.match
+  - string.find
+  - match
+  - find
+  - tonumber
+  - load
+  - loadstring
+  - loadfile
+  - os.getenv
+  # Common librime-lua nullable methods
+  - get_selected_candidate
+  - get_selected_segment
+  - get_string
+  - get_int
+  - get_bool
+  - get_double
+  - get_list
+  - get_map
+  - back
+
+hotpath:
+  blocking_ops:
+    - io.open
+    - io.lines
+    - os.execute
+    - io.popen
+    - file:read
+  streaming_iterators:
+    - iter
+  yield_functions:
+    - yield

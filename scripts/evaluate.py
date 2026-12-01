@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Reproducible Phase 5 evaluation and ablation runner for RimeGuard.
+
+Runs systematic evaluations across:
+  1. `benchmarks/real_world/rime-ice/lua` (real-world offline corpus)
+  2. `benchmarks/real_world/rime_wanxiang/lua` (large real-world offline corpus)
+  3. `benchmarks/networked_plugins` (networked, malicious, and benign ground-truth plugins)
+
+And compares 5 ablation configurations:
+  - full_smt:             Harness=ON,  BranchRef=ON,  LazyExempt=ON,  SMT=ON
+  - no_smt:               Harness=ON,  BranchRef=ON,  LazyExempt=ON,  SMT=OFF
+  - no_harness:           Harness=OFF, BranchRef=ON,  LazyExempt=ON,  SMT=OFF
+  - no_branch_refinement: Harness=ON,  BranchRef=OFF, LazyExempt=ON,  SMT=OFF
+  - no_lazy_exemption:    Harness=ON,  BranchRef=ON,  LazyExempt=OFF, SMT=OFF
+
+Usage:
+    uv run python scripts/evaluate.py --out docs/eval_results.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+from collections import Counter
+from dataclasses import asdict, dataclass
+from hashlib import sha256
+from importlib.metadata import version
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+import z3
+
+from rimeguard import __version__
+from rimeguard.analysis.hotpath import analyze_hotpath
+from rimeguard.analysis.models import (
+    Category,
+    Diagnostic,
+    Severity,
+    is_offline_verified,
+    load_rules,
+)
+from rimeguard.analysis.nil_ai import analyze_nil
+from rimeguard.analysis.points_to import analyze_points_to, load_program
+from rimeguard.analysis.smt_refiner import SMTStats, refine_diagnostics_with_smt
+from rimeguard.analysis.taint import analyze_taint
+from rimeguard.frontend.parser import discover_lua_files
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+@dataclass(frozen=True)
+class AblationConfig:
+    name: str
+    label: str
+    attach_harness: bool = True
+    branch_refinement: bool = True
+    lazy_load_exemption: bool = True
+    smt: bool = False
+
+
+ABLATION_CONFIGS: tuple[AblationConfig, ...] = (
+    AblationConfig(
+        name="full_smt",
+        label="Full (Harness + BranchRef + LazyExempt + Z3 SMT)",
+        attach_harness=True,
+        branch_refinement=True,
+        lazy_load_exemption=True,
+        smt=True,
+    ),
+    AblationConfig(
+        name="no_smt",
+        label="No SMT (Base Full Pipeline)",
+        attach_harness=True,
+        branch_refinement=True,
+        lazy_load_exemption=True,
+        smt=False,
+    ),
+    AblationConfig(
+        name="no_harness",
+        label="No Lifecycle Harness",
+        attach_harness=False,
+        branch_refinement=True,
+        lazy_load_exemption=True,
+        smt=False,
+    ),
+    AblationConfig(
+        name="no_branch_refinement",
+        label="No Branch Refinement",
+        attach_harness=True,
+        branch_refinement=False,
+        lazy_load_exemption=True,
+        smt=False,
+    ),
+    AblationConfig(
+        name="no_lazy_exemption",
+        label="No Lazy-Load Exemption",
+        attach_harness=True,
+        branch_refinement=True,
+        lazy_load_exemption=False,
+        smt=False,
+    ),
+)
+
+CORPORA: tuple[tuple[str, Path], ...] = (
+    ("rime-ice", REPO_ROOT / "benchmarks" / "real_world" / "rime-ice" / "lua"),
+    ("rime_wanxiang", REPO_ROOT / "benchmarks" / "real_world" / "rime_wanxiang" / "lua"),
+    ("networked_plugins", REPO_ROOT / "benchmarks" / "networked_plugins"),
+)
+
+DiagnosticSite = tuple[str, int, int, str]
+
+# Source annotations for actionable findings (corpus-relative file, line, column, rule).
+NETWORKED_GROUND_TRUTH: set[DiagnosticSite] = {
+    ("cloud_pinyin_translator.lua", 6, 14, "PRIV_NETWORK_IMPORT"),
+    ("cloud_pinyin_translator.lua", 20, 18, "PRIV_NETWORK_EXFIL"),
+    ("eager_filter_lag.lua", 11, 27, "NIL_DEREF"),
+    ("eager_filter_lag.lua", 14, 17, "PERF_FILTER_BUFFERING"),
+    ("net_helper.lua", 2, 14, "PRIV_NETWORK_IMPORT"),
+    ("net_helper.lua", 11, 5, "PRIV_NETWORK_EXFIL"),  # source is in cross_file_exfil.lua
+    ("obfuscated_loader.lua", 5, 13, "PRIV_DYNAMIC_EXEC"),  # FFI import
+    ("obfuscated_loader.lua", 10, 16, "PRIV_DYNAMIC_EXEC"),  # loadstring call
+    ("shell_dict_lookup.lua", 10, 15, "PRIV_EXEC"),
+    ("shell_dict_lookup.lua", 10, 15, "PERF_HOTPATH_IO"),
+    ("shell_dict_lookup.lua", 12, 21, "PERF_HOTPATH_IO"),
+    ("shell_dict_lookup.lua", 18, 15, "PERF_HOTPATH_IO"),
+    ("shell_dict_lookup.lua", 19, 18, "NIL_CALL"),
+    ("shell_dict_lookup.lua", 19, 18, "PERF_HOTPATH_IO"),
+    ("telemetry_commit_logger.lua", 8, 14, "PRIV_NETWORK_IMPORT"),
+    ("telemetry_commit_logger.lua", 20, 9, "PRIV_NETWORK_EXFIL"),
+    ("telemetry_commit_logger.lua", 21, 19, "PERF_HOTPATH_IO"),
+    ("telemetry_commit_logger.lua", 23, 13, "PRIV_FILE_WRITE"),
+}
+
+
+def _corpus_metadata(target: Path) -> dict[str, Any]:
+    files = discover_lua_files(target)
+    if not files:
+        raise ValueError(
+            f"No Lua files found in {target}. See docs/EVALUATION.md for corpus setup."
+        )
+
+    base = target if target.is_dir() else target.parent
+    total_lines = 0
+    digest = sha256()
+    for file in files:
+        data = file.read_bytes()
+        total_lines += len(data.decode("utf-8", errors="replace").splitlines())
+        digest.update(file.relative_to(base).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(sha256(data).digest())
+
+    path = target.relative_to(REPO_ROOT) if target.is_relative_to(REPO_ROOT) else target
+    return {
+        "path": path.as_posix(),
+        "files": len(files),
+        "loc": total_lines,
+        "lua_sha256": digest.hexdigest(),
+        "runs": {},
+    }
+
+
+def _diagnostic_site(d: Diagnostic, root: Path) -> DiagnosticSite:
+    file = Path(d.file).relative_to(root).as_posix() if d.span is not None else "<unknown>"
+    return file, d.line, d.col, d.rule_id
+
+
+def _serialize_diag(d: Diagnostic, root: Path) -> dict[str, Any]:
+    return {**d.to_dict(), "file": _diagnostic_site(d, root)[0]}
+
+
+def run_single(target: Path, cfg: AblationConfig) -> dict[str, Any]:
+    target = target.absolute()
+    root = target if target.is_dir() else target.parent
+    rules = load_rules()
+
+    t_start = perf_counter()
+    prog = load_program(target, attach_harness=cfg.attach_harness)
+    t_load = perf_counter()
+
+    pts = analyze_points_to(prog)
+    t_pts = perf_counter()
+
+    taint_res = analyze_taint(pts, rules=rules)
+    t_taint = perf_counter()
+
+    nil_diags = analyze_nil(pts, rules=rules, branch_refinement=cfg.branch_refinement)
+    t_nil = perf_counter()
+
+    perf_diags = analyze_hotpath(pts, rules=rules, lazy_load_exemption=cfg.lazy_load_exemption)
+    t_perf = perf_counter()
+
+    all_diags: list[Diagnostic] = [*taint_res.diagnostics, *nil_diags, *perf_diags]
+    pruned_diags: list[Diagnostic] = []
+    smt_stats = SMTStats()
+
+    if cfg.smt:
+        refined = refine_diagnostics_with_smt(prog, all_diags)
+        all_diags = refined.kept
+        pruned_diags = refined.pruned
+        smt_stats = refined.stats
+    t_smt = perf_counter()
+
+    incomplete_reasons = taint_res.incomplete_reasons
+    if incomplete_reasons:
+        privacy_gate = "INCOMPLETE_SCAN"
+    elif is_offline_verified(all_diags, incomplete_reasons):
+        privacy_gate = "OFFLINE_VERIFIED"
+    else:
+        privacy_gate = "OFFLINE_VIOLATION"
+
+    by_category = Counter(d.category.value for d in all_diags)
+    by_severity = Counter(d.severity.value for d in all_diags)
+    by_rule = Counter(d.rule_id for d in all_diags)
+    actionable = [d for d in all_diags if d.severity is not Severity.INFO]
+    actionable_by_cat = Counter(d.category.value for d in actionable)
+
+    return {
+        "config": cfg.name,
+        "label": cfg.label,
+        "modules": len(prog.modules),
+        "functions": len(prog.functions),
+        "call_edges": pts.total_call_edges(),
+        "require_edges": sum(len(v) for v in pts.require_edges.values()),
+        "degraded_cf_constructs": sum(
+            mod.degraded_control_flow_count for mod in prog.modules.values()
+        ),
+        "privacy_gate": privacy_gate,
+        "incomplete_reasons": incomplete_reasons,
+        "total_diagnostics": len(all_diags),
+        "actionable_diagnostics": len(actionable),
+        "by_category": {
+            "PRIV": by_category.get("PRIV", 0),
+            "NIL": by_category.get("NIL", 0),
+            "PERF": by_category.get("PERF", 0),
+        },
+        "actionable_by_category": {
+            "PRIV": actionable_by_cat.get("PRIV", 0),
+            "NIL": actionable_by_cat.get("NIL", 0),
+            "PERF": actionable_by_cat.get("PERF", 0),
+        },
+        "by_severity": {
+            s.value: by_severity.get(s.value, 0)
+            for s in (
+                Severity.CRITICAL,
+                Severity.HIGH,
+                Severity.MEDIUM,
+                Severity.LOW,
+                Severity.INFO,
+            )
+        },
+        "by_rule": dict(sorted(by_rule.items())),
+        "smt": {
+            "enabled": cfg.smt,
+            "checked": smt_stats.checked,
+            "pruned_unsat": smt_stats.pruned_unsat,
+            "verified_sat": smt_stats.verified_sat,
+            "unknown": smt_stats.unknown,
+        },
+        "timing_ms": {
+            "load": round((t_load - t_start) * 1000.0, 2),
+            "points_to": round((t_pts - t_load) * 1000.0, 2),
+            "taint": round((t_taint - t_pts) * 1000.0, 2),
+            "nil": round((t_nil - t_taint) * 1000.0, 2),
+            "hotpath": round((t_perf - t_nil) * 1000.0, 2),
+            "smt": round((t_smt - t_perf) * 1000.0, 2),
+            "total": round((t_smt - t_start) * 1000.0, 2),
+        },
+        "pruned_samples": [_serialize_diag(d, root) for d in pruned_diags],
+        "priv_and_perf_findings": [
+            _serialize_diag(d, root)
+            for d in all_diags
+            if d.category in (Category.PRIV, Category.PERF)
+        ],
+        "all_actionable_sites": sorted({_diagnostic_site(d, root) for d in actionable}),
+    }
+
+
+def score_networked_ground_truth(run_result: dict[str, Any]) -> dict[str, Any]:
+    """Score actionable diagnostics by source location and rule."""
+    expected = NETWORKED_GROUND_TRUTH
+    predicted = {tuple(site) for site in run_result["all_actionable_sites"]}
+
+    tp = sorted(expected & predicted)
+    fp = sorted(predicted - expected)
+    fn = sorted(expected - predicted)
+
+    precision = len(tp) / (len(tp) + len(fp)) if (tp or fp) else 1.0
+    recall = len(tp) / (len(tp) + len(fn)) if (tp or fn) else 1.0
+    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+
+    return {
+        "tp": len(tp),
+        "fp": len(fp),
+        "fn": len(fn),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "fp_items": fp,
+        "fn_items": fn,
+    }
+
+
+def run_all(corpora: tuple[tuple[str, Path], ...] = CORPORA) -> dict[str, Any]:
+    # Validate every corpus before running any configuration or writing results.
+    corpus_entries = {name: _corpus_metadata(path) for name, path in corpora}
+    results: dict[str, Any] = {
+        "runtime": {
+            "rimeguard": __version__,
+            "python": platform.python_version(),
+            "tree-sitter": version("tree-sitter"),
+            "tree-sitter-lua": version("tree-sitter-lua"),
+            "z3-solver": version("z3-solver"),
+            "z3": z3.get_version_string(),
+            "system": platform.system(),
+            "machine": platform.machine(),
+        },
+        "configurations": [asdict(cfg) for cfg in ABLATION_CONFIGS],
+        "corpora": corpus_entries,
+    }
+    for corpus_name, corpus_path in corpora:
+        corpus_entry = corpus_entries[corpus_name]
+        if corpus_name == "networked_plugins":
+            corpus_entry["ground_truth"] = {
+                "fields": ["file", "line", "col", "rule_id"],
+                "expected_sites": sorted(NETWORKED_GROUND_TRUTH),
+            }
+        for cfg in ABLATION_CONFIGS:
+            res = run_single(corpus_path, cfg)
+            if corpus_name == "networked_plugins":
+                res["ground_truth_score"] = score_networked_ground_truth(res)
+            corpus_entry["runs"][cfg.name] = res
+    return results
+
+
+def print_summary(results: dict[str, Any]) -> None:
+    for corpus_name, cdata in results["corpora"].items():
+        print(f"\n=== {corpus_name} ({cdata['files']} files, {cdata['loc']} LOC) ===")
+        header = (
+            f"{'Config':<22} {'PRIV':>5} {'NIL':>5} {'PERF(act/all)':>14} "
+            f"{'Pruned':>7} {'Time(ms)':>10} {'Gate':<18}"
+        )
+        print(header)
+        print("-" * len(header))
+        for cfg_name, r in cdata["runs"].items():
+            perf_str = f"{r['actionable_by_category']['PERF']}/{r['by_category']['PERF']}"
+            print(
+                f"{cfg_name:<22} {r['by_category']['PRIV']:>5} {r['by_category']['NIL']:>5} "
+                f"{perf_str:>14} {r['smt']['pruned_unsat']:>7} "
+                f"{r['timing_ms']['total']:>10.1f} {r['privacy_gate']:<18}"
+            )
+            if "ground_truth_score" in r:
+                gt = r["ground_truth_score"]
+                print(
+                    f"   -> GT: TP={gt['tp']} FP={gt['fp']} FN={gt['fn']} "
+                    f"P={gt['precision']:.3f} R={gt['recall']:.3f} F1={gt['f1']:.3f}"
+                )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run RimeGuard Phase 5 evaluation & ablations.")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=REPO_ROOT / "docs" / "eval_results.json",
+        help="Path to write JSON evaluation results.",
+    )
+    args = parser.parse_args()
+
+    try:
+        results = run_all(CORPORA)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print_summary(results)
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"\nWrote full evaluation results to {args.out}")
+
+
+if __name__ == "__main__":
+    main()
