@@ -9,7 +9,7 @@ This repository is developed collaboratively by the user and multiple coding age
 3. **Keystroke Hot-Path Lag** (Hot-Path Reachability + Control-Dependence Guarded Lazy-Load Exemption + Filter Streaming-Break Detection)
 4. **SMT Path Refinement** (Demand-driven Z3 over-approximate feasibility checking & candidate counterexamples)
 
-See [docs/SPEC.md](docs/SPEC.md) for the full specification and schedule (deadline: **2026-12-22**).
+See [docs/SPEC.md](docs/SPEC.md) for the full technical specification and milestone roadmap.
 
 ## Environment & Commands
 - **Python**: `3.11` (managed with `uv`, virtualenv at `.venv/`)

@@ -1,7 +1,6 @@
 # RimeGuard 技术规格说明书（定稿版）
 
-> **定位**：面向嵌入式 Lua 插件生态（以 Rime / `librime-lua` 为真实落地场景）的静态隐私、Nil 稳定性与热路径性能程序分析工具。  
-> **提交目标**：2026-12-22（高可读 GitHub 仓库 + 10 分钟含问答现场汇报）。
+> **定位**：面向嵌入式 Lua 插件生态（以 Rime / `librime-lua` 为真实落地场景）的静态隐私、Nil 稳定性与热路径性能程序分析工具。
 
 ---
 
@@ -50,17 +49,17 @@ if M.fini then M.fini(env) end
 
 ---
 
-## 3. 倒排实施计划（2026-11-29 至 2026-12-22）
+## 3. 分阶段实施路线（Milestones）
 
-| 阶段 | 日期 | 核心交付 | 优先级 |
-| :--- | :--- | :--- | :--- |
-| **Phase 0** | 11/29 – 11/30 | Lua 速通、仓库骨架、`tree-sitter-lua` 解析验证与 `rime-ice` 语法统计 | P0 |
-| **Phase 1** | 12/01 – 12/05 | TAC IR、CFG 构建（含 `or`/`and` 脱糖）、生命周期 Harness、DOT 导出 | P0 |
-| **Phase 2** | 12/06 – 12/09 | 表字段指向分析、跨文件 `require`、过程间 Call Graph | P0 |
-| **Phase 3** | 12/10 – 12/13 | Nil 抽象解释、过程间污点、热路径分析 + 25~30 个合成测试用例 | P0 闭环 |
-| **Phase 4** | 12/14 – 12/16 | Z3 路径精化、`rich` 彩色终端 + JSON/Markdown 报告 | P1 亮点 |
-| **Phase 5** | 12/17 – 12/19 | 真实仓库评测（`rime-ice`/`rime_wanxiang`/联网插件）+ 消融实验 + 精修 Repo 文档 | P0/P1 |
-| **Phase 6** | 12/20 – 12/21 | 7 分钟 PPT + 离线 Demo 彩排与录屏备胎 + Q&A 演练 + 缓冲 | 收官 |
+| 阶段 | 核心交付 | 优先级 |
+| :--- | :--- | :---: |
+| **Phase 0** | Lua 语法调研、仓库骨架、`tree-sitter-lua` 解析验证与真实语料语法统计 | P0 |
+| **Phase 1** | TAC IR、CFG 构建（含 `or`/`and` 脱糖）、生命周期 Harness、DOT 导出 | P0 |
+| **Phase 2** | 表字段指向分析、跨文件 `require`、过程间 Call Graph | P0 |
+| **Phase 3** | Nil 抽象解释、过程间污点、热路径分析 + 合成测试用例基准 | P0 闭环 |
+| **Phase 4** | Z3 路径精化、`rich` 彩色终端 + JSON/Markdown 报告 | P1 亮点 |
+| **Phase 5** | 真实仓库评测（`rime-ice`/`rime_wanxiang`/联网插件）+ 消融实验 + 精修 Repo 文档 | P0/P1 |
+| **Phase 6** | 演示材料整理、端到端离线 Demo 验证与文档收尾 | 收官 |
 
 ---
 
