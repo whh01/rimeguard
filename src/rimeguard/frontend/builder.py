@@ -477,6 +477,10 @@ class CFGBuilder:
                 self._lower_function_call(ctx, rhs, dsts=temps)
                 rhs_vals.extend(temps)
                 rhs_node_types.extend(["function_call"] * extra_count)
+            elif rhs.type == "vararg_expression" and idx == len(rhs_nodes) - 1:
+                count = max(1, len(lhs_nodes) - idx)
+                rhs_vals.extend(Vararg(i) for i in range(count))
+                rhs_node_types.extend([rhs.type] * count)
             else:
                 val = self._lower_expr(ctx, rhs)
                 rhs_vals.append(val)
@@ -966,8 +970,11 @@ class CFGBuilder:
             exprs = [c for c in expr_list.named_children if c.type != "comment"]
             if exprs:
                 first_expr_node = exprs[0]
-            for e in exprs:
-                ret_vals.append(self._lower_expr(ctx, e))
+            for index, e in enumerate(exprs):
+                if e.type == "vararg_expression" and index == len(exprs) - 1:
+                    ret_vals.append(Vararg(spread=True))
+                else:
+                    ret_vals.append(self._lower_expr(ctx, e))
 
         # Record module-level export metadata for Lifecycle Harness
         if ctx.is_top_level and first_expr_node is not None and ret_vals:
@@ -1210,8 +1217,11 @@ class CFGBuilder:
             if args_node.type in ("string", "table_constructor"):
                 arg_vals.append(self._lower_expr(ctx, args_node))
             else:
-                for arg in args_node.named_children:
-                    if arg.type != "comment":
+                args = [arg for arg in args_node.named_children if arg.type != "comment"]
+                for index, arg in enumerate(args):
+                    if arg.type == "vararg_expression" and index == len(args) - 1:
+                        arg_vals.append(Vararg(spread=True))
+                    else:
                         arg_vals.append(self._lower_expr(ctx, arg))
 
         if name_node is None:

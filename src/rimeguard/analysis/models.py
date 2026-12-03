@@ -80,6 +80,15 @@ def is_offline_verified(diagnostics: list[Diagnostic], incomplete_reasons: list[
     )
 
 
+def _default_sources() -> dict[str, list[str]]:
+    return {
+        "INPUT": ["param:input", "field:context.input", "method:get_preedit", "method:get_script_text"],
+        "COMMIT": ["method:get_commit_text", "callback:commit_notifier"],
+        "CANDIDATE": ["method:iter", "field:cand.text", "field:cand.comment"],
+        "NOTE_FILE": ["call:io.open:read"],
+    }
+
+
 @dataclass
 class RuleConfig:
     """Parsed rule set loaded from `rules/rime_default.yaml` (or custom YAML)."""
@@ -88,7 +97,7 @@ class RuleConfig:
     cold_functions: set[str] = field(default_factory=lambda: {"init", "fini"})
     event_registrars: set[str] = field(default_factory=lambda: {"connect"})
 
-    taint_sources: dict[str, list[str]] = field(default_factory=dict)
+    taint_sources: dict[str, list[str]] = field(default_factory=_default_sources)
     network_modules: set[str] = field(default_factory=set)
     network_functions: set[str] = field(default_factory=set)
     exec_functions: set[str] = field(default_factory=set)
@@ -168,7 +177,7 @@ def load_rules(path: Path | None = None) -> RuleConfig:
         hot_functions=set(entries.get("hot_functions", ["func"])),
         cold_functions=set(entries.get("cold_functions", ["init", "fini"])),
         event_registrars=set(entries.get("event_registrars", ["connect"])),
-        taint_sources=dict(taint.get("sources", {})),
+        taint_sources=dict(taint["sources"]) if "sources" in taint else _default_sources(),
         network_modules=set(sinks.get("network", {}).get("modules", [])),
         network_functions=set(sinks.get("network", {}).get("functions", [])),
         exec_functions=set(sinks.get("exec", {}).get("functions", [])),

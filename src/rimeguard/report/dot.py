@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from rimeguard.frontend.ir import Branch, IRFunction, IRModule, Jump
@@ -78,17 +79,23 @@ def function_to_dot(fn: IRFunction) -> str:
 
 def module_to_dot(module: IRModule) -> str:
     """Render all functions (and synthetic harness, if attached) of an IRModule into one DOT graph."""
+    return modules_to_dot([module], module.module_name)
+
+
+def modules_to_dot(modules: Iterable[IRModule], title: str) -> str:
+    """Render multiple modules in a single graph with unique function and block IDs."""
     lines = [
-        f'digraph "{_escape_dot(module.module_name)}" {{',
+        f'digraph "{_escape_dot(title)}" {{',
         '  graph [compound=true, fontname="Helvetica", fontsize=12];',
-        f'  label="RimeGuard CFG: {_escape_dot(module.module_name)}";',
+        f'  label="RimeGuard CFG: {_escape_dot(title)}";',
         '  node [fontname="Courier"];',
         '  edge [fontname="Helvetica", fontsize=9];',
     ]
-    for idx, fn in enumerate(module.functions.values()):
+    functions = ((m, f) for m in modules for f in m.functions.values())
+    for idx, (module, fn) in enumerate(functions):
         prefix = f"f{idx}"
         params_sig = ", ".join(fn.params + (["..."] if fn.has_vararg else []))
-        cluster_label = _escape_dot(f"{fn.func_id}({params_sig})")
+        cluster_label = _escape_dot(f"{module.module_name}::{fn.func_id}({params_sig})")
         lines.append(f"  subgraph cluster_{idx} {{")
         lines.append(f'    label="{cluster_label}";')
         if fn.is_synthetic:

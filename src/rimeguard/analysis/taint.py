@@ -15,18 +15,23 @@ from rimeguard.analysis.models import (
 )
 from rimeguard.analysis.points_to import (
     CallSiteId,
+    ExternalObj,
+    FileHandleObj,
+    FuncObj,
     LocalVar,
     PointsToResult,
     TableObj,
     VarKey,
     _var_key,
+    qualify_func_id,
 )
-from rimeguard.frontend.harness import RIME_INPUT
+from rimeguard.frontend.harness import RIME_INPUT, argument_bindings
 from rimeguard.frontend.ir import (
     Assign,
     BinaryOp,
     Call,
     Const,
+    FuncRef,
     GetField,
     GetIndex,
     IRFunction,
@@ -37,6 +42,8 @@ from rimeguard.frontend.ir import (
     SetIndex,
     UnaryOp,
     Var,
+    Vararg,
+    adjusted_values,
 )
 
 # Builtin functions that propagate argument taint into their return value
@@ -60,13 +67,6 @@ TAINT_PROPAGATING_BUILTINS: frozenset[str] = frozenset(
         "*:match",
     }
 )
-
-
-@dataclass(frozen=True)
-class _FileHandleInfo:
-    path_const: str | None
-    mode: str
-    is_whitelisted: bool
 
 
 @dataclass
@@ -96,7 +96,15 @@ class InterproceduralTaintAnalyzer:
 
         self.var_taint: dict[VarKey, set[str]] = defaultdict(set)
         self.field_taint: dict[tuple[str, str], set[str]] = defaultdict(set)
-        self.file_handles: dict[VarKey, _FileHandleInfo] = {}
+        self.source_labels: dict[str, set[str]] = defaultdict(set)
+        self.field_sources: dict[str, list[tuple[str, str]]] = defaultdict(list)
+        for label, patterns in self.rules.taint_sources.items():
+            for pattern in patterns:
+                self.source_labels[pattern].add(label)
+                if pattern.startswith("field:"):
+                    owner, _, name = pattern[6:].rpartition(".")
+                    self.field_sources[name].append((owner, label))
+        self.table_taint: dict[str, set[str]] = defaultdict(set)
 
         # Pre-index return statements per function
         self._func_returns: dict[str, list[Return]] = {}
@@ -118,12 +126,17 @@ class InterproceduralTaintAnalyzer:
     def _add_field_taint(self, site_id: str, field_name: str, labels: set[str]) -> bool:
         if not labels:
             return False
+        self.table_taint[site_id].update(labels)
         target = self.field_taint[(site_id, field_name)]
         before = len(target)
         target.update(labels)
         return len(target) > before
 
     def _eval_taint(self, mod_key: str, mod: IRModule, qfid: str, op: Operand) -> set[str]:
+        if isinstance(op, Vararg):
+            labels = set(self.var_taint.get(LocalVar(qfid, op.slot.name), ()))
+            labels.update(self.var_taint.get(LocalVar(qfid, "%forwarded_varargs"), ()))
+            return labels
         if isinstance(op, Var):
             key = _var_key(mod_key, qfid, op, mod)
             return set(self.var_taint.get(key, ()))
@@ -142,12 +155,14 @@ class InterproceduralTaintAnalyzer:
                 mod = self.program.modules[mod_key]
                 # Harness `%TaintedInput` carries INPUT taint
                 input_key = _var_key(mod_key, qfid, RIME_INPUT, mod)
-                self.var_taint[input_key].add("INPUT")
+                self.var_taint[input_key].update(self.source_labels.get("param:input", ()))
                 # Harness `%ctx` context table has tainted `.input` field
                 ctx_key = _var_key(mod_key, qfid, Var("%ctx", is_temp=True), mod)
                 for obj in self.pts.var_pts.get(ctx_key, ()):
                     if isinstance(obj, TableObj):
-                        self.field_taint[(obj.site_id, "input")].add("INPUT")
+                        for name, patterns in self.field_sources.items():
+                            labels = {label for owner, label in patterns if owner == "context"}
+                            self._add_field_taint(obj.site_id, name, labels)
 
     def analyze(self) -> TaintResult:
         """Run fixed-point taint propagation then inspect all sinks and external imports."""
@@ -192,6 +207,16 @@ class InterproceduralTaintAnalyzer:
                 reasons.append(
                     f"{mod_key}: {mod.degraded_control_flow_count} degraded control-flow construct(s)"
                 )
+        standard = {"io", "os", "string", "table", "math", "utf8", "coroutine", "debug", "package"}
+        flagged = self.rules.network_modules | self.rules.dynamic_exec_modules
+        for mod_key, imports in sorted(self.pts.external_requires.items()):
+            for name in sorted(imports):
+                flagged_import = any(name == m or name.startswith(f"{m}.") for m in flagged)
+                if name not in standard and not flagged_import:
+                    reasons.append(f"{mod_key}: dependency {name!r} could not be analyzed")
+        dynamic_modules = {self.program.func_to_module[s.qfunc_id] for s in self.pts.dynamic_imports}
+        for mod_key in sorted(dynamic_modules):
+            reasons.append(f"{mod_key}: dynamic require target could not be resolved")
         if not self.pts.converged:
             reasons.append(
                 f"points-to analysis did not converge within {self.pts.iterations} iterations"
@@ -215,12 +240,6 @@ class InterproceduralTaintAnalyzer:
                     dst_key = _var_key(mod_key, qfid, inst.dst, mod)
                     if self._add_var_taint(dst_key, labels):
                         changed = True
-                    # Propagate file handle metadata across copies
-                    if isinstance(inst.src, Var):
-                        src_key = _var_key(mod_key, qfid, inst.src, mod)
-                        if src_key in self.file_handles and dst_key not in self.file_handles:
-                            self.file_handles[dst_key] = self.file_handles[src_key]
-                            changed = True
 
                 elif isinstance(inst, UnaryOp):
                     labels = self._eval_taint(mod_key, mod, qfid, inst.operand)
@@ -262,25 +281,16 @@ class InterproceduralTaintAnalyzer:
                 elif isinstance(inst, GetField):
                     dst_key = _var_key(mod_key, qfid, inst.dst, mod)
                     labels: set[str] = set()
-                    # Source patterns: `ctx.input` -> INPUT, `cand.text`/`cand.comment` -> CANDIDATE
-                    if inst.field == "input" and isinstance(inst.base, Var):
-                        bname = inst.base.name.lower()
-                        if "ctx" in bname or "context" in bname or any(
-                            isinstance(o, TableObj) and "CTX_SITE" in o.site_id
-                            for o in self.pts.points_to(qfid, inst.base)
-                        ):
-                            labels.add("INPUT")
-                    elif (
-                        inst.field in ("text", "comment")
-                        and isinstance(inst.base, Var)
-                        and (
-                            "cand" in inst.base.name.lower()
-                            or "CANDIDATE" in self._eval_taint(mod_key, mod, qfid, inst.base)
-                        )
-                    ):
-                        labels.add("CANDIDATE")
-
                     if isinstance(inst.base, Var):
+                        bname = inst.base.name.lower()
+                        for owner, label in self.field_sources.get(inst.field, ()):
+                            context = owner == "context" and ("ctx" in bname or owner in bname)
+                            candidate = owner == "cand" and (
+                                "cand" in bname
+                                or label in self._eval_taint(mod_key, mod, qfid, inst.base)
+                            )
+                            if not owner or owner == bname or context or candidate:
+                                labels.add(label)
                         for obj in self.pts.points_to(qfid, inst.base):
                             if isinstance(obj, TableObj):
                                 labels.update(self.field_taint.get((obj.site_id, inst.field), ()))
@@ -299,7 +309,10 @@ class InterproceduralTaintAnalyzer:
                     if isinstance(inst.base, Var):
                         for obj in self.pts.points_to(qfid, inst.base):
                             if isinstance(obj, TableObj):
-                                labels.update(self.field_taint.get((obj.site_id, fld), ()))
+                                if fld == "*":
+                                    labels.update(self.table_taint.get(obj.site_id, ()))
+                                else:
+                                    labels.update(self.field_taint.get((obj.site_id, fld), ()))
                                 labels.update(self.field_taint.get((obj.site_id, "*"), ()))
                     if self._add_var_taint(dst_key, labels):
                         changed = True
@@ -323,44 +336,37 @@ class InterproceduralTaintAnalyzer:
         exts = self.pts.external_calls.get(site, set())
         targets = self.pts.call_targets.get(site, set())
 
-        # 1. Track `io.open(path, mode)` file handle metadata
-        if "io.open" in exts and inst.dsts:
-            path_const = (
-                str(inst.args[0].value)
-                if len(inst.args) >= 1
-                and isinstance(inst.args[0], Const)
-                and inst.args[0].kind == "string"
-                else None
-            )
-            mode = (
-                str(inst.args[1].value)
-                if len(inst.args) >= 2
-                and isinstance(inst.args[1], Const)
-                and inst.args[1].kind == "string"
-                else "r"
-            )
-            handle_key = _var_key(mod_key, caller_qfid, inst.dsts[0], mod)
-            info = _FileHandleInfo(
-                path_const=path_const,
-                mode=mode,
-                is_whitelisted=self._is_whitelisted_path(path_const),
-            )
-            if self.file_handles.get(handle_key) != info:
-                self.file_handles[handle_key] = info
-                changed = True
-
-        # 2. Taint sources from external APIs
         source_labels: set[str] = set()
-        if any(e in ("*:get_preedit", "*:get_script_text") for e in exts):
-            source_labels.add("INPUT")
-        if "*:get_commit_text" in exts:
-            source_labels.add("COMMIT")
-        if "*:iter" in exts:
-            source_labels.add("CANDIDATE")
-        if "*:read" in exts and inst.receiver is not None and isinstance(inst.receiver, Var):
-            rkey = _var_key(mod_key, caller_qfid, inst.receiver, mod)
-            if rkey in self.file_handles:
-                source_labels.add("NOTE_FILE")
+        for ext in exts:
+            source_labels.update(self.source_labels.get(f"call:{ext}", ()))
+        if isinstance(inst.callee, Var) and inst.callee.is_global and not targets:
+            source_labels.update(self.source_labels.get(f"call:{inst.callee.name}", ()))
+        if inst.is_method:
+            source_labels.update(self.source_labels.get(f"method:{inst.method_name}", ()))
+        if inst.method_name == "read" and isinstance(inst.receiver, Var) and any(
+            isinstance(obj, FileHandleObj) for obj in self.pts.points_to(caller_qfid, inst.receiver)
+        ):
+            source_labels.update(self.source_labels.get("call:io.open:read", ()))
+
+        if inst.method_name == "connect" and isinstance(inst.receiver, Var) and len(inst.args) >= 2:
+            callback_labels: set[str] = set()
+            for notifier in self.pts.points_to(caller_qfid, inst.receiver):
+                if isinstance(notifier, ExternalObj) and notifier.name.startswith("context."):
+                    name = notifier.name.removeprefix("context.")
+                    callback_labels.update(self.source_labels.get(f"callback:{name}", ()))
+            callback = inst.args[1]
+            if isinstance(callback, FuncRef):
+                callback_targets = {FuncObj(qualify_func_id(mod_key, callback.func_id))}
+            elif isinstance(callback, Var):
+                callback_targets = self.pts.points_to(caller_qfid, callback)
+            else:
+                callback_targets = set()
+            for obj in callback_targets:
+                if not isinstance(obj, FuncObj):
+                    continue
+                params = self.program.functions[obj.qfunc_id].params
+                if params and self._add_var_taint(LocalVar(obj.qfunc_id, params[0]), callback_labels):
+                    changed = True
 
         if source_labels and inst.dsts:
             for d in inst.dsts:
@@ -404,7 +410,7 @@ class InterproceduralTaintAnalyzer:
         forwarded_args = (
             inst.args[2:] if "xpcall" in exts else (inst.args[1:] if "pcall" in exts else inst.args)
         )
-        forwarded_dsts = inst.dsts[1:] if is_pcall and len(inst.dsts) > 1 else inst.dsts
+        forwarded_dsts = inst.dsts[1:] if is_pcall else inst.dsts
 
         for target_qfid in targets:
             target_fn = self.program.functions.get(target_qfid)
@@ -413,14 +419,17 @@ class InterproceduralTaintAnalyzer:
             target_mod_key = self.program.func_to_module[target_qfid]
             target_mod = self.program.modules[target_mod_key]
 
-            for param_name, arg_op in zip(target_fn.params, forwarded_args):
+            for param_name, arg_op in argument_bindings(target_fn, forwarded_args):
                 arg_taint = self._eval_taint(mod_key, mod, caller_qfid, arg_op)
+                if forwarded_args and forwarded_args[0] == RIME_INPUT:
+                    arg_taint.update(self.source_labels.get(f"param:{param_name}", ()))
                 if arg_taint and self._add_var_taint(LocalVar(target_qfid, param_name), arg_taint):
                     changed = True
 
             if forwarded_dsts and not is_sanitized:
                 for ret in self._func_returns.get(target_qfid, ()):
-                    for dst_var, ret_op in zip(forwarded_dsts, ret.values):
+                    returned = adjusted_values(ret.values, len(forwarded_dsts))
+                    for dst_var, ret_op in zip(forwarded_dsts, returned):
                         ret_taint = self._eval_taint(target_mod_key, target_mod, target_qfid, ret_op)
                         if ret_taint:
                             dkey = _var_key(mod_key, caller_qfid, dst_var, mod)
@@ -440,13 +449,8 @@ class InterproceduralTaintAnalyzer:
     def _diagnose_external_import(
         self, mod_key: str, site: CallSiteId, inst: Call
     ) -> Diagnostic | None:
-        if not inst.args:
-            return None
-        name = inst.args[0]
-        if not isinstance(name, Const) or name.kind != "string":
-            return None
-        req = str(name.value)
-        if req not in self.pts.external_requires.get(mod_key, ()):
+        req = self.pts.external_imports.get(site)
+        if req is None:
             return None
 
         if any(req == mod or req.startswith(f"{mod}.") for mod in self.rules.network_modules):
@@ -585,16 +589,19 @@ class InterproceduralTaintAnalyzer:
                         )
 
                     # Sink D: Non-whitelisted file write (`f:write(tainted)`)
-                    if "*:write" in exts and inst.receiver is not None and isinstance(inst.receiver, Var):
-                        rkey = _var_key(mod_key, qfid, inst.receiver, mod)
-                        handle = self.file_handles.get(rkey)
-                        if handle is not None and not handle.is_whitelisted:
+                    if inst.method_name == "write" and isinstance(inst.receiver, Var):
+                        paths = {
+                            obj.path or "<dynamic path>"
+                            for obj in self.pts.points_to(qfid, inst.receiver)
+                            if isinstance(obj, FileHandleObj) and not self._is_whitelisted_path(obj.path)
+                        }
+                        if paths:
                             write_taint: set[str] = set()
                             for a in inst.args[1:]:
                                 write_taint.update(self._eval_taint(mod_key, mod, qfid, a))
                             if write_taint:
                                 labels = ", ".join(sorted(write_taint))
-                                target_path = handle.path_const or "<dynamic path>"
+                                target_path = ", ".join(sorted(paths))
                                 diags.append(
                                     Diagnostic(
                                         rule_id="PRIV_FILE_WRITE",

@@ -22,6 +22,7 @@ taint:
       - method:get_commit_text
       - callback:commit_notifier
     CANDIDATE:
+      - method:iter
       - field:cand.text
       - field:cand.comment
     NOTE_FILE:

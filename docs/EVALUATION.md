@@ -1,6 +1,6 @@
 # RimeGuard 系统评测与消融实验报告（Phase 5 Evaluation & Ablation）
 
-评测于 2026-12-01 在 macOS arm64 上运行，使用 RimeGuard v0.1.0、Python 3.11.15、`tree-sitter` 0.27.0、`tree-sitter-lua` 0.5.0 和 `z3-solver` 5.4.1.0。运行版本、配置、告警位置和分阶段耗时均记录在 [eval_results.json](eval_results.json)。
+评测于 2026-12-03 在 macOS arm64 上运行，使用 RimeGuard v0.1.0、Python 3.11.15、`tree-sitter` 0.27.0、`tree-sitter-lua` 0.5.0 和 `z3-solver` 5.4.1.0。运行版本、配置、告警位置和分阶段耗时均记录在 [eval_results.json](eval_results.json)。
 
 真实语料用于观察告警、分析覆盖和耗时。合成基准用于按标注位置计算 Precision、Recall 和 F1。
 
@@ -26,12 +26,12 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 
 | 语料集 | 来源 / 定位 | Lua 文件数 | 代码行数 (LOC) | IR 函数数 | 调用图边数 | 跨文件 `require` 边 | 降级控制流 (`goto`/`label`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`rime-ice`** | `iDvel/rime-ice` 雾凇拼音 `lua/` | 29 | 2,708 | 184 | 115 | 3 | 4 |
-| **`rime_wanxiang`** | `amzxyz/rime_wanxiang` 万象拼音 `lua/` | 28 | 22,036 | 1,043 | 1,511 | 25 | 40 |
+| **`rime-ice`** | `iDvel/rime-ice` 雾凇拼音 `lua/` | 29 | 2,708 | 184 | 121 | 9 | 4 |
+| **`rime_wanxiang`** | `amzxyz/rime_wanxiang` 万象拼音 `lua/` | 28 | 22,036 | 1,043 | 1,530 | 28 | 40 |
 | **`networked_plugins`** | 含真值标注的合成样本与辅助模块 | 10 | 241 | 35 | 26 | 1 | 0 |
-| **合计** | **真实快照与合成基准** | **67** | **24,985** | **1,262** | **1,652** | **29** | **44** |
+| **合计** | **真实快照与合成基准** | **67** | **24,985** | **1,262** | **1,677** | **38** | **44** |
 
-三套语料的 15 次扫描均完成。两套真实语料都包含降级处理的 `goto` / `label`，因此门禁为 `INCOMPLETE_SCAN`。
+三套语料的 15 次扫描均完成。两个真实快照都含有降级控制流，门禁为 `INCOMPLETE_SCAN`。雾凇另有未解析的 `cold_word_drop/turn_down_words`，万象另有未解析的 `bit32`。
 
 ---
 
@@ -59,21 +59,21 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 
 | 配置 | PRIV | NIL | PERF（非 INFO / 总计） | Z3 裁剪（UNSAT） | 总耗时（ms） | 隐私门禁 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`full_smt`** | 1 | 30 | 1 / 1 | 2 | 1,011.8 | `INCOMPLETE_SCAN` |
-| `no_smt` | 1 | 32 | 1 / 1 | 0 | 111.7 | `INCOMPLETE_SCAN` |
-| `no_harness` | 1 | 32 | 1 / 1 | 0 | 87.4 | `INCOMPLETE_SCAN` |
-| `no_branch_refinement` | 1 | 72 | 1 / 1 | 0 | 123.0 | `INCOMPLETE_SCAN` |
-| `no_lazy_exemption` | 1 | 32 | 1 / 1 | 0 | 110.8 | `INCOMPLETE_SCAN` |
+| **`full_smt`** | 1 | 30 | 1 / 1 | 2 | 1,066.6 | `INCOMPLETE_SCAN` |
+| `no_smt` | 1 | 32 | 1 / 1 | 0 | 115.9 | `INCOMPLETE_SCAN` |
+| `no_harness` | 1 | 32 | 1 / 1 | 0 | 89.1 | `INCOMPLETE_SCAN` |
+| `no_branch_refinement` | 1 | 72 | 1 / 1 | 0 | 127.5 | `INCOMPLETE_SCAN` |
+| `no_lazy_exemption` | 1 | 32 | 1 / 1 | 0 | 114.7 | `INCOMPLETE_SCAN` |
 
 #### B. `rime_wanxiang`（28 文件，22,036 LOC）
 
 | 配置 | PRIV | NIL | PERF（非 INFO / 总计） | Z3 裁剪（UNSAT） | 总耗时（ms） | 隐私门禁 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`full_smt`** | 5 | 165 | 6 / 6 | 31 | 41,786.0 | `INCOMPLETE_SCAN` |
-| `no_smt` | 5 | 196 | 6 / 6 | 0 | 1,509.5 | `INCOMPLETE_SCAN` |
-| `no_harness` | 5 | 184 | 6 / 6 | 0 | 1,482.4 | `INCOMPLETE_SCAN` |
-| `no_branch_refinement` | 5 | 541 | 6 / 6 | 0 | 1,815.7 | `INCOMPLETE_SCAN` |
-| `no_lazy_exemption` | 5 | 196 | 6 / 6 | 0 | 1,569.3 | `INCOMPLETE_SCAN` |
+| **`full_smt`** | 5 | 163 | 6 / 6 | 31 | 41,027.7 | `INCOMPLETE_SCAN` |
+| `no_smt` | 5 | 194 | 6 / 6 | 0 | 1,533.0 | `INCOMPLETE_SCAN` |
+| `no_harness` | 5 | 185 | 6 / 6 | 0 | 1,519.6 | `INCOMPLETE_SCAN` |
+| `no_branch_refinement` | 5 | 545 | 6 / 6 | 0 | 1,827.3 | `INCOMPLETE_SCAN` |
+| `no_lazy_exemption` | 5 | 194 | 6 / 6 | 0 | 1,541.3 | `INCOMPLETE_SCAN` |
 
 ### 3.2 联网 / 恶意 / 对照插件基准（`networked_plugins`，10 文件，含真值标注）
 
@@ -81,11 +81,11 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 
 | 配置 | PRIV | NIL | PERF（非 INFO / 总计） | Z3 裁剪 | TP | FP | FN | Precision | Recall | **F1** | 耗时（ms） |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`full_smt`** | 10 | 2 | 6 / 7 | 4 | 18 | 0 | 0 | 1.000 | 1.000 | **1.000** | 83.2 |
-| `no_smt` | 11 | 3 | 8 / 9 | 0 | 18 | 4 | 0 | 0.818 | 1.000 | 0.900 | 5.5 |
-| `no_harness` | 11 | 3 | 9 / 9 | 0 | 15 | 8 | 3 | 0.652 | 0.833 | 0.732 | 4.2 |
-| `no_branch_refinement` | 11 | 11 | 8 / 9 | 0 | 18 | 12 | 0 | 0.600 | 1.000 | 0.750 | 5.3 |
-| `no_lazy_exemption` | 11 | 3 | 9 / 9 | 0 | 18 | 5 | 0 | 0.783 | 1.000 | 0.878 | 5.4 |
+| **`full_smt`** | 10 | 2 | 6 / 7 | 4 | 18 | 0 | 0 | 1.000 | 1.000 | **1.000** | 83.4 |
+| `no_smt` | 11 | 3 | 8 / 9 | 0 | 18 | 4 | 0 | 0.818 | 1.000 | 0.900 | 5.6 |
+| `no_harness` | 11 | 3 | 9 / 9 | 0 | 15 | 8 | 3 | 0.652 | 0.833 | 0.732 | 3.9 |
+| `no_branch_refinement` | 11 | 11 | 8 / 9 | 0 | 18 | 12 | 0 | 0.600 | 1.000 | 0.750 | 5.7 |
+| `no_lazy_exemption` | 11 | 3 | 9 / 9 | 0 | 18 | 5 | 0 | 0.783 | 1.000 | 0.878 | 5.1 |
 
 ---
 
@@ -93,11 +93,11 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 
 ### 4.1 分支精化降低 Nil 告警数
 
-与 `no_branch_refinement` 相比，`no_smt` 将雾凇的 Nil 告警从 72 条降至 32 条（−55.6%），将万象的 Nil 告警从 541 条降至 196 条（−63.8%）。合成基准保留全部 18 个标注点，少报 8 个未匹配的 Nil 告警点，精确率从 0.600 提升到 0.818。真实语料的精确率与召回率需要逐条标注后评估。
+与 `no_branch_refinement` 相比，`no_smt` 将雾凇的 Nil 告警从 72 条降至 32 条（−55.6%），将万象的 Nil 告警从 545 条降至 194 条（−64.4%）。合成基准保留全部 18 个标注点，少报 8 个未匹配的 Nil 告警点，精确率从 0.600 提升到 0.818。真实语料的精确率与召回率需要逐条标注后评估。
 
 ### 4.2 Lifecycle Harness 影响宿主输入的污点追踪
 
-关闭 Harness 后，雾凇和万象仍分别保留同一组 1 条和 6 条热路径 I/O 告警。万象按路径、行、列和规则对齐后，有 13 个 Nil 告警点消失、1 个新增，告警总数由 196 降至 184。
+关闭 Harness 后，雾凇和万象仍分别保留同一组 1 条和 6 条热路径 I/O 告警。万象的 Nil 告警总数由 194 降至 185。按路径、行、列和规则去重后，告警位置由 192 个降至 183 个，其中 10 个消失、1 个新增。
 
 合成基准的召回率由 1.000 降至 0.833。`cloud_pinyin_translator.lua`、`net_helper.lua` 和 `telemetry_commit_logger.lua` 的三个 `PRIV_NETWORK_EXFIL` 被同位置的 `PRIV_NETWORK_CALL` 取代。按精确规则计分，分别记入三个 FN 和三个 FP。`lazy_dict_cache.lua` 还因为缺少共享 `env` 抽象对象而多报一条非 INFO 告警。
 
@@ -110,7 +110,7 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 | 语料 | 检查数 | `PRUNED_UNSAT` | `VERIFIED_SAT_MODEL` | `UNKNOWN` |
 | :--- | ---: | ---: | ---: | ---: |
 | `rime-ice` | 34 | 2 | 26 | 6 |
-| `rime_wanxiang` | 207 | 31 | 93 | 83 |
+| `rime_wanxiang` | 205 | 31 | 90 | 84 |
 | `networked_plugins` | 23 | 4 | 19 | 0 |
 
 合成基准的检查数包含 1 条 INFO 诊断。SMT 裁剪了 `guarded_dead_branch.lua` 的全部 4 条告警，基准 F1 由 0.900 提升到 1.000。
@@ -140,17 +140,17 @@ end
 
 | 语料 | LOC | 加载/IR | Points-to | Taint | Nil AI | Hot-Path | **基础总耗时** | SMT 阶段 | **含 SMT 总耗时** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `networked_plugins` | 241 | 2.6 | 1.0 | 1.0 | 0.7 | 0.3 | **5.5** | 72.3 | **83.2** |
-| `rime-ice` | 2,708 | 32.8 | 19.1 | 25.6 | 32.8 | 1.3 | **111.7** | 894.4 | **1,011.8** |
-| `rime_wanxiang` | 22,036 | 228.6 | 226.2 | 252.4 | 792.8 | 9.5 | **1,509.5** | 40,240.5 | **41,786.0** |
+| `networked_plugins` | 241 | 2.3 | 1.4 | 1.0 | 0.7 | 0.3 | **5.6** | 73.2 | **83.4** |
+| `rime-ice` | 2,708 | 32.5 | 21.0 | 27.2 | 33.7 | 1.5 | **115.9** | 951.8 | **1,066.6** |
+| `rime_wanxiang` | 22,036 | 222.5 | 239.9 | 263.4 | 792.3 | 15.0 | **1,533.0** | 39,527.3 | **41,027.7** |
 
-万象基础扫描耗时 1.51 秒，约 14.6 kLOC/s。开启 SMT 后总耗时约为基础扫描的 27.7 倍。路径枚举优先探索距目标较近的后继，并使用 `max_steps=4096` 上限。遇到截断且未得到 SAT 候选时，保留告警并标记 `UNKNOWN`。
+万象基础扫描耗时 1.53 秒，约 14.4 kLOC/s。开启 SMT 后总耗时约为基础扫描的 26.8 倍。路径枚举优先探索距目标较近的后继，并使用 `max_steps=4096` 上限。遇到截断且未得到 SAT 候选时，保留告警并标记 `UNKNOWN`。
 
 ---
 
 ## 6. 威胁与局限性（Threats to Validity）
 
-1. 真实仓库只扫描了所列提交的 `lua/` 目录。降级控制流使两套扫描均不完整，告警数用于描述当前分析覆盖。
+1. 真实仓库只扫描了所列提交的 `lua/` 目录。降级控制流与未解析依赖使两套扫描均不完整，告警数用于描述当前分析覆盖。
 2. Precision、Recall 和 F1 来自这 10 个合成文件的 18 个标注点，适用于现有规则和样本。真实仓库的告警需要独立核验。
 3. 流式检测跟踪主候选流的局部复制和已解析调用的实参传递。惰性加载豁免要求证明缓存状态能保留到下次调用。
 4. 动态表键折叠到 `t[*]`，可能合并不同字段的数据流。SMT 的 SAT 模型描述已建模的路径约束，只提供候选反例。

@@ -63,12 +63,14 @@
           "label": "Full (Harness + BranchRef + LazyExempt + Z3 SMT)",
           "modules": 29,
           "functions": 184,
-          "call_edges": 115,
-          "require_edges": 3,
+          "call_edges": 121,
+          "require_edges": 9,
           "degraded_cf_constructs": 4,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
-            "search: 4 degraded control-flow construct(s)"
+            "search: 4 degraded control-flow construct(s)",
+            "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
+            "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
           "total_diagnostics": 32,
           "actionable_diagnostics": 32,
@@ -104,13 +106,13 @@
             "unknown": 6
           },
           "timing_ms": {
-            "load": 36.49,
-            "points_to": 19.7,
-            "taint": 26.02,
-            "nil": 33.84,
-            "hotpath": 1.36,
-            "smt": 894.41,
-            "total": 1011.81
+            "load": 30.58,
+            "points_to": 20.78,
+            "taint": 27.3,
+            "nil": 34.51,
+            "hotpath": 1.68,
+            "smt": 951.78,
+            "total": 1066.64
           },
           "pruned_samples": [
             {
@@ -396,12 +398,14 @@
           "label": "No SMT (Base Full Pipeline)",
           "modules": 29,
           "functions": 184,
-          "call_edges": 115,
-          "require_edges": 3,
+          "call_edges": 121,
+          "require_edges": 9,
           "degraded_cf_constructs": 4,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
-            "search: 4 degraded control-flow construct(s)"
+            "search: 4 degraded control-flow construct(s)",
+            "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
+            "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
           "total_diagnostics": 34,
           "actionable_diagnostics": 34,
@@ -437,13 +441,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 32.83,
-            "points_to": 19.08,
-            "taint": 25.64,
-            "nil": 32.82,
-            "hotpath": 1.26,
+            "load": 32.51,
+            "points_to": 21.02,
+            "taint": 27.19,
+            "nil": 33.66,
+            "hotpath": 1.53,
             "smt": 0.0,
-            "total": 111.65
+            "total": 115.91
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -700,13 +704,15 @@
           "label": "No Lifecycle Harness",
           "modules": 29,
           "functions": 155,
-          "call_edges": 49,
-          "require_edges": 3,
+          "call_edges": 55,
+          "require_edges": 9,
           "degraded_cf_constructs": 4,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
             "Rime lifecycle harness is disabled or missing",
-            "search: 4 degraded control-flow construct(s)"
+            "search: 4 degraded control-flow construct(s)",
+            "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
+            "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
           "total_diagnostics": 34,
           "actionable_diagnostics": 34,
@@ -742,13 +748,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 29.62,
-            "points_to": 10.38,
-            "taint": 13.95,
-            "nil": 32.24,
-            "hotpath": 1.19,
+            "load": 28.97,
+            "points_to": 11.15,
+            "taint": 14.68,
+            "nil": 32.82,
+            "hotpath": 1.52,
             "smt": 0.0,
-            "total": 87.37
+            "total": 89.13
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1004,12 +1010,14 @@
           "label": "No Branch Refinement",
           "modules": 29,
           "functions": 184,
-          "call_edges": 115,
-          "require_edges": 3,
+          "call_edges": 121,
+          "require_edges": 9,
           "degraded_cf_constructs": 4,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
-            "search: 4 degraded control-flow construct(s)"
+            "search: 4 degraded control-flow construct(s)",
+            "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
+            "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
           "total_diagnostics": 74,
           "actionable_diagnostics": 74,
@@ -1045,13 +1053,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 30.34,
-            "points_to": 19.06,
-            "taint": 25.75,
-            "nil": 46.61,
-            "hotpath": 1.25,
+            "load": 29.85,
+            "points_to": 21.19,
+            "taint": 27.39,
+            "nil": 47.53,
+            "hotpath": 1.55,
             "smt": 0.0,
-            "total": 123.0
+            "total": 127.51
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1548,12 +1556,14 @@
           "label": "No Lazy-Load Exemption",
           "modules": 29,
           "functions": 184,
-          "call_edges": 115,
-          "require_edges": 3,
+          "call_edges": 121,
+          "require_edges": 9,
           "degraded_cf_constructs": 4,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
-            "search: 4 degraded control-flow construct(s)"
+            "search: 4 degraded control-flow construct(s)",
+            "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
+            "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
           "total_diagnostics": 34,
           "actionable_diagnostics": 34,
@@ -1589,13 +1599,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 32.23,
-            "points_to": 18.91,
-            "taint": 25.65,
-            "nil": 32.83,
-            "hotpath": 1.23,
+            "load": 31.83,
+            "points_to": 20.5,
+            "taint": 27.55,
+            "nil": 33.55,
+            "hotpath": 1.24,
             "smt": 0.0,
-            "total": 110.85
+            "total": 114.66
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1860,8 +1870,8 @@
           "label": "Full (Harness + BranchRef + LazyExempt + Z3 SMT)",
           "modules": 28,
           "functions": 1043,
-          "call_edges": 1511,
-          "require_edges": 25,
+          "call_edges": 1530,
+          "require_edges": 28,
           "degraded_cf_constructs": 40,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
@@ -1872,50 +1882,52 @@
             "wanxiang/super_comment_preedit: 4 degraded control-flow construct(s)",
             "wanxiang/super_filter: 8 degraded control-flow construct(s)",
             "wanxiang/super_lookup: 9 degraded control-flow construct(s)",
-            "wanxiang/super_replacer: 5 degraded control-flow construct(s)"
+            "wanxiang/super_replacer: 5 degraded control-flow construct(s)",
+            "wanxiang/bit: dependency 'bit32' could not be analyzed",
+            "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 176,
-          "actionable_diagnostics": 176,
+          "total_diagnostics": 174,
+          "actionable_diagnostics": 174,
           "by_category": {
             "PRIV": 5,
-            "NIL": 165,
+            "NIL": 163,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 165,
+            "NIL": 163,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
-            "HIGH": 16,
-            "MEDIUM": 158,
+            "HIGH": 10,
+            "MEDIUM": 162,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 30,
-            "NIL_DEREF": 45,
-            "NIL_OP": 90,
+            "NIL_CALL": 28,
+            "NIL_DEREF": 44,
+            "NIL_OP": 91,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 207,
+            "checked": 205,
             "pruned_unsat": 31,
-            "verified_sat": 93,
-            "unknown": 83
+            "verified_sat": 90,
+            "unknown": 84
           },
           "timing_ms": {
-            "load": 228.9,
-            "points_to": 208.74,
-            "taint": 274.48,
-            "nil": 823.99,
-            "hotpath": 9.41,
-            "smt": 40240.5,
-            "total": 41786.02
+            "load": 225.51,
+            "points_to": 216.67,
+            "taint": 254.74,
+            "nil": 789.39,
+            "hotpath": 14.03,
+            "smt": 39527.33,
+            "total": 41027.66
           },
           "pruned_samples": [
             {
@@ -2838,12 +2850,6 @@
             ],
             [
               "wanxiang/force_upper_aux.lua",
-              176,
-              76,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
               185,
               29,
               "NIL_OP"
@@ -3444,24 +3450,6 @@
             ],
             [
               "wanxiang/super_lookup.lua",
-              402,
-              9,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              408,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              412,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
               1506,
               73,
               "NIL_DEREF"
@@ -3546,6 +3534,12 @@
             ],
             [
               "wanxiang/super_processor.lua",
+              525,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_processor.lua",
               602,
               22,
               "NIL_DEREF"
@@ -3590,6 +3584,12 @@
               "wanxiang/super_replacer.lua",
               429,
               31,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              496,
+              44,
               "NIL_OP"
             ],
             [
@@ -3803,8 +3803,8 @@
           "label": "No SMT (Base Full Pipeline)",
           "modules": 28,
           "functions": 1043,
-          "call_edges": 1511,
-          "require_edges": 25,
+          "call_edges": 1530,
+          "require_edges": 28,
           "degraded_cf_constructs": 40,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
@@ -3815,31 +3815,33 @@
             "wanxiang/super_comment_preedit: 4 degraded control-flow construct(s)",
             "wanxiang/super_filter: 8 degraded control-flow construct(s)",
             "wanxiang/super_lookup: 9 degraded control-flow construct(s)",
-            "wanxiang/super_replacer: 5 degraded control-flow construct(s)"
+            "wanxiang/super_replacer: 5 degraded control-flow construct(s)",
+            "wanxiang/bit: dependency 'bit32' could not be analyzed",
+            "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 207,
-          "actionable_diagnostics": 207,
+          "total_diagnostics": 205,
+          "actionable_diagnostics": 205,
           "by_category": {
             "PRIV": 5,
-            "NIL": 196,
+            "NIL": 194,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 196,
+            "NIL": 194,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
-            "HIGH": 16,
-            "MEDIUM": 189,
+            "HIGH": 10,
+            "MEDIUM": 193,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 34,
-            "NIL_DEREF": 54,
-            "NIL_OP": 108,
+            "NIL_CALL": 32,
+            "NIL_DEREF": 53,
+            "NIL_OP": 109,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -3852,13 +3854,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 228.55,
-            "points_to": 226.16,
-            "taint": 252.4,
-            "nil": 792.81,
-            "hotpath": 9.52,
-            "smt": 0.01,
-            "total": 1509.46
+            "load": 222.46,
+            "points_to": 239.91,
+            "taint": 263.35,
+            "nil": 792.27,
+            "hotpath": 15.03,
+            "smt": 0.0,
+            "total": 1533.02
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -4182,12 +4184,6 @@
               174,
               30,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              176,
-              76,
-              "NIL_OP"
             ],
             [
               "wanxiang/force_upper_aux.lua",
@@ -4923,24 +4919,6 @@
             ],
             [
               "wanxiang/super_lookup.lua",
-              402,
-              9,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              408,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              412,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
               1506,
               73,
               "NIL_DEREF"
@@ -5031,6 +5009,12 @@
             ],
             [
               "wanxiang/super_processor.lua",
+              525,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_processor.lua",
               602,
               22,
               "NIL_DEREF"
@@ -5093,6 +5077,12 @@
               "wanxiang/super_replacer.lua",
               432,
               31,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              496,
+              44,
               "NIL_OP"
             ],
             [
@@ -5330,8 +5320,8 @@
           "label": "No Lifecycle Harness",
           "modules": 28,
           "functions": 1015,
-          "call_edges": 1431,
-          "require_edges": 25,
+          "call_edges": 1450,
+          "require_edges": 28,
           "degraded_cf_constructs": 40,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
@@ -5343,31 +5333,33 @@
             "wanxiang/super_comment_preedit: 4 degraded control-flow construct(s)",
             "wanxiang/super_filter: 8 degraded control-flow construct(s)",
             "wanxiang/super_lookup: 9 degraded control-flow construct(s)",
-            "wanxiang/super_replacer: 5 degraded control-flow construct(s)"
+            "wanxiang/super_replacer: 5 degraded control-flow construct(s)",
+            "wanxiang/bit: dependency 'bit32' could not be analyzed",
+            "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 195,
-          "actionable_diagnostics": 195,
+          "total_diagnostics": 196,
+          "actionable_diagnostics": 196,
           "by_category": {
             "PRIV": 5,
-            "NIL": 184,
+            "NIL": 185,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 184,
+            "NIL": 185,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 12,
-            "MEDIUM": 183,
+            "MEDIUM": 184,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 30,
             "NIL_DEREF": 49,
-            "NIL_OP": 105,
+            "NIL_OP": 106,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -5380,13 +5372,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 228.61,
-            "points_to": 203.82,
-            "taint": 248.1,
-            "nil": 792.35,
-            "hotpath": 9.51,
-            "smt": 0.01,
-            "total": 1482.4
+            "load": 228.78,
+            "points_to": 218.94,
+            "taint": 260.54,
+            "nil": 796.3,
+            "hotpath": 15.03,
+            "smt": 0.0,
+            "total": 1519.59
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -6569,6 +6561,12 @@
             ],
             [
               "wanxiang/super_replacer.lua",
+              496,
+              44,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
               537,
               43,
               "NIL_DEREF"
@@ -6784,8 +6782,8 @@
           "label": "No Branch Refinement",
           "modules": 28,
           "functions": 1043,
-          "call_edges": 1511,
-          "require_edges": 25,
+          "call_edges": 1530,
+          "require_edges": 28,
           "degraded_cf_constructs": 40,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
@@ -6796,31 +6794,33 @@
             "wanxiang/super_comment_preedit: 4 degraded control-flow construct(s)",
             "wanxiang/super_filter: 8 degraded control-flow construct(s)",
             "wanxiang/super_lookup: 9 degraded control-flow construct(s)",
-            "wanxiang/super_replacer: 5 degraded control-flow construct(s)"
+            "wanxiang/super_replacer: 5 degraded control-flow construct(s)",
+            "wanxiang/bit: dependency 'bit32' could not be analyzed",
+            "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 552,
-          "actionable_diagnostics": 552,
+          "total_diagnostics": 556,
+          "actionable_diagnostics": 556,
           "by_category": {
             "PRIV": 5,
-            "NIL": 541,
+            "NIL": 545,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 541,
+            "NIL": 545,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
-            "HIGH": 25,
-            "MEDIUM": 525,
+            "HIGH": 17,
+            "MEDIUM": 537,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 125,
-            "NIL_DEREF": 163,
-            "NIL_OP": 253,
+            "NIL_CALL": 123,
+            "NIL_DEREF": 162,
+            "NIL_OP": 260,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -6833,13 +6833,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 223.15,
-            "points_to": 230.68,
-            "taint": 255.03,
-            "nil": 1096.81,
-            "hotpath": 10.0,
-            "smt": 0.01,
-            "total": 1815.69
+            "load": 235.38,
+            "points_to": 226.96,
+            "taint": 263.17,
+            "nil": 1086.44,
+            "hotpath": 15.31,
+            "smt": 0.0,
+            "total": 1827.27
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -7355,12 +7355,6 @@
               174,
               30,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              176,
-              76,
-              "NIL_OP"
             ],
             [
               "wanxiang/force_upper_aux.lua",
@@ -8127,6 +8121,48 @@
             [
               "wanxiang/shijian.lua",
               1622,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1727,
+              43,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1738,
+              21,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1747,
+              12,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1748,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1749,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1750,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1757,
               23,
               "NIL_OP"
             ],
@@ -8942,24 +8978,6 @@
             ],
             [
               "wanxiang/super_lookup.lua",
-              402,
-              9,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              408,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              412,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
               1023,
               27,
               "NIL_OP"
@@ -9520,6 +9538,12 @@
               "wanxiang/super_replacer.lua",
               432,
               31,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              496,
+              44,
               "NIL_OP"
             ],
             [
@@ -10375,8 +10399,8 @@
           "label": "No Lazy-Load Exemption",
           "modules": 28,
           "functions": 1043,
-          "call_edges": 1511,
-          "require_edges": 25,
+          "call_edges": 1530,
+          "require_edges": 28,
           "degraded_cf_constructs": 40,
           "privacy_gate": "INCOMPLETE_SCAN",
           "incomplete_reasons": [
@@ -10387,31 +10411,33 @@
             "wanxiang/super_comment_preedit: 4 degraded control-flow construct(s)",
             "wanxiang/super_filter: 8 degraded control-flow construct(s)",
             "wanxiang/super_lookup: 9 degraded control-flow construct(s)",
-            "wanxiang/super_replacer: 5 degraded control-flow construct(s)"
+            "wanxiang/super_replacer: 5 degraded control-flow construct(s)",
+            "wanxiang/bit: dependency 'bit32' could not be analyzed",
+            "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 207,
-          "actionable_diagnostics": 207,
+          "total_diagnostics": 205,
+          "actionable_diagnostics": 205,
           "by_category": {
             "PRIV": 5,
-            "NIL": 196,
+            "NIL": 194,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 196,
+            "NIL": 194,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
-            "HIGH": 16,
-            "MEDIUM": 189,
+            "HIGH": 10,
+            "MEDIUM": 193,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 34,
-            "NIL_DEREF": 54,
-            "NIL_OP": 108,
+            "NIL_CALL": 32,
+            "NIL_DEREF": 53,
+            "NIL_OP": 109,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -10424,13 +10450,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 228.46,
-            "points_to": 214.13,
-            "taint": 261.42,
-            "nil": 855.07,
-            "hotpath": 10.24,
+            "load": 226.08,
+            "points_to": 247.1,
+            "taint": 264.04,
+            "nil": 793.62,
+            "hotpath": 10.42,
             "smt": 0.0,
-            "total": 1569.32
+            "total": 1541.27
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -10754,12 +10780,6 @@
               174,
               30,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              176,
-              76,
-              "NIL_OP"
             ],
             [
               "wanxiang/force_upper_aux.lua",
@@ -11495,24 +11515,6 @@
             ],
             [
               "wanxiang/super_lookup.lua",
-              402,
-              9,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              408,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              412,
-              9,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
               1506,
               73,
               "NIL_DEREF"
@@ -11603,6 +11605,12 @@
             ],
             [
               "wanxiang/super_processor.lua",
+              525,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_processor.lua",
               602,
               22,
               "NIL_DEREF"
@@ -11665,6 +11673,12 @@
               "wanxiang/super_replacer.lua",
               432,
               31,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              496,
+              44,
               "NIL_OP"
             ],
             [
@@ -11954,13 +11968,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 7.93,
-            "points_to": 1.01,
-            "taint": 0.99,
+            "load": 6.85,
+            "points_to": 1.34,
+            "taint": 1.01,
             "nil": 0.67,
-            "hotpath": 0.29,
-            "smt": 72.34,
-            "total": 83.22
+            "hotpath": 0.3,
+            "smt": 73.23,
+            "total": 83.41
           },
           "pruned_samples": [
             {
@@ -12569,13 +12583,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.63,
-            "points_to": 0.99,
-            "taint": 0.98,
-            "nil": 0.67,
-            "hotpath": 0.27,
+            "load": 2.27,
+            "points_to": 1.35,
+            "taint": 1.02,
+            "nil": 0.68,
+            "hotpath": 0.29,
             "smt": 0.0,
-            "total": 5.54
+            "total": 5.6
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -13198,13 +13212,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.35,
+            "load": 1.93,
             "points_to": 0.53,
-            "taint": 0.45,
-            "nil": 0.63,
-            "hotpath": 0.23,
+            "taint": 0.44,
+            "nil": 0.69,
+            "hotpath": 0.26,
             "smt": 0.0,
-            "total": 4.19
+            "total": 3.85
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -13865,13 +13879,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.33,
-            "points_to": 0.98,
-            "taint": 0.96,
-            "nil": 0.79,
-            "hotpath": 0.26,
+            "load": 2.22,
+            "points_to": 1.34,
+            "taint": 1.03,
+            "nil": 0.8,
+            "hotpath": 0.27,
             "smt": 0.0,
-            "total": 5.32
+            "total": 5.67
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -14588,13 +14602,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.54,
-            "points_to": 1.03,
-            "taint": 1.03,
-            "nil": 0.67,
-            "hotpath": 0.13,
+            "load": 2.03,
+            "points_to": 1.31,
+            "taint": 0.99,
+            "nil": 0.65,
+            "hotpath": 0.12,
             "smt": 0.0,
-            "total": 5.4
+            "total": 5.1
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [

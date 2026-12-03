@@ -21,7 +21,7 @@ from rimeguard.analysis.taint import analyze_taint
 from rimeguard.frontend.builder import build_ir_from_file
 from rimeguard.frontend.harness import attach_rime_harness
 from rimeguard.frontend.parser import discover_lua_files, parse_lua_file
-from rimeguard.report.dot import call_graph_to_dot, function_to_dot, module_to_dot
+from rimeguard.report.dot import call_graph_to_dot, function_to_dot, module_to_dot, modules_to_dot
 from rimeguard.report.reporter import ScanReport, render_json, render_markdown, render_rich
 
 app = typer.Typer(
@@ -151,18 +151,29 @@ def cfg(
         return
 
     # Directory batch mode
+    if func is not None:
+        raise typer.BadParameter("--func requires a single Lua file.")
+    export_modules = []
     total_funcs = 0
     total_blocks = 0
     total_insts = 0
     total_unsupported = 0
     for lua_file in files:
-        mod = build_ir_from_file(lua_file)
+        name = lua_file.relative_to(target).with_suffix("").as_posix()
+        mod = build_ir_from_file(lua_file, module_name=name)
         if harness:
             attach_rime_harness(mod)
         total_funcs += len(mod.functions)
         total_blocks += mod.total_blocks()
         total_insts += mod.total_instructions()
         total_unsupported += mod.unsupported_count
+        if out is not None:
+            export_modules.append(mod)
+
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(modules_to_dot(export_modules, target.name), encoding="utf-8")
+        console.print(f"[green]Wrote DOT graph to {out}[/green]")
 
     console.print(
         f"[bold green]Built IR/CFG for {len(files)}/{len(files)} Lua file(s) cleanly[/bold green]\n"

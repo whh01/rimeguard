@@ -26,6 +26,7 @@ from rimeguard.frontend.ir import (
     SetIndex,
     UnaryOp,
     Var,
+    Vararg,
 )
 
 # Operators that raise a runtime error in Lua when applied to `nil`
@@ -76,7 +77,9 @@ class _NilState:
             field_vals=dict(self.field_vals),
         )
 
-    def join_from(self, other: _NilState) -> bool:
+    def join_from(
+        self, other: _NilState, initial_fields: dict[tuple[str, str], tuple[NilVal, str]]
+    ) -> bool:
         """In-place lattice join. Returns True if any variable value or origin changed."""
         changed = False
         all_keys = set(self.values) | set(other.values)
@@ -101,11 +104,12 @@ class _NilState:
 
         # Join tracked table-field Nil states (used for init -> func field summary)
         for fk in set(self.field_vals) | set(other.field_vals):
-            fv1, fo1 = self.field_vals.get(fk, (NilVal.BOTTOM, None))
-            fv2, fo2 = other.field_vals.get(fk, (NilVal.BOTTOM, None))
+            default = initial_fields.get(fk, (NilVal.NON_NIL, None))
+            fv1, fo1 = self.field_vals.get(fk, default)
+            fv2, fo2 = other.field_vals.get(fk, default)
             fjoined = fv1.join(fv2)
             forig = (fo1 or fo2) if fjoined in (NilVal.NIL, NilVal.MAYBE_NIL) else None
-            if (fjoined, forig) != (fv1, fo1):
+            if (fjoined, forig) != self.field_vals.get(fk):
                 self.field_vals[fk] = (fjoined, forig)
                 changed = True
 
@@ -114,6 +118,7 @@ class _NilState:
             for k in list(self.cond_facts):
                 if other.cond_facts.get(k) != self.cond_facts[k]:
                     del self.cond_facts[k]
+                    changed = True
         return changed
 
 
@@ -135,22 +140,19 @@ class NilAbstractInterpreter:
         self.program = pts_result.program
         self.rules = rules or load_rules()
         self.branch_refinement = branch_refinement
-        # Fields known to be initialized to non-nil values on shared tables (e.g., ENV_SITE in init)
-        self._init_non_nil_fields: set[tuple[str, str]] = self._collect_initialized_fields()
+        self._init_targets = {
+            target for site, targets in self.pts.call_targets.items()
+            if self.program.functions[site.qfunc_id].is_synthetic
+            and self.program.functions[site.qfunc_id].blocks[site.block_id].label == "init_call"
+            for target in targets
+        }
         # Fields written with nullable values in `init` / `<top>` (e.g., `env.f = io.open(...)`)
         self._init_nullable_fields: dict[tuple[str, str], tuple[NilVal, str]] = {}
 
-    def _collect_initialized_fields(self) -> set[tuple[str, str]]:
-        """Record (table_site_id, field) pairs that receive non-nil objects in points-to."""
-        initialized: set[tuple[str, str]] = set()
-        for (site_id, field_name), objs in self.pts.field_pts.items():
-            if objs and field_name != "*":
-                initialized.add((site_id, field_name))
-        return initialized
-
-    def _is_init_like(self, fn: IRFunction) -> bool:
+    def _is_init_like(self, qfid: str, fn: IRFunction) -> bool:
         return (
-            fn.name == "<top>"
+            qfid in self._init_targets
+            or fn.name == "<top>"
             or fn.name == "init"
             or fn.name.endswith(".init")
             or fn.name.endswith(":init")
@@ -162,12 +164,12 @@ class NilAbstractInterpreter:
         init_funcs = [
             (qfid, fn)
             for qfid, fn in self.program.functions.items()
-            if not fn.is_synthetic and self._is_init_like(fn)
+            if not fn.is_synthetic and self._is_init_like(qfid, fn)
         ]
         other_funcs = [
             (qfid, fn)
             for qfid, fn in self.program.functions.items()
-            if not fn.is_synthetic and not self._is_init_like(fn)
+            if not fn.is_synthetic and not self._is_init_like(qfid, fn)
         ]
 
         for qfid, fn in init_funcs:
@@ -198,6 +200,8 @@ class NilAbstractInterpreter:
         return None
 
     def _eval_operand(self, state: _NilState, op: Operand) -> tuple[NilVal, str | None]:
+        if isinstance(op, Vararg):
+            return NilVal.MAYBE_NIL, op.pretty()
         if isinstance(op, Const):
             return (NilVal.NIL, "nil literal") if op.kind == "nil" else (NilVal.NON_NIL, None)
         if isinstance(op, FuncRef):
@@ -310,18 +314,21 @@ class NilAbstractInterpreter:
                     inst=inst,
                 )
             # Inherit nullable field state written in `init` (e.g. `env.f = io.open(...)`)
-            res_val = NilVal.NON_NIL
+            res_val = NilVal.BOTTOM
             res_origin: str | None = None
             if isinstance(inst.base, Var):
                 objs = self.pts.points_to(qfid, inst.base)
                 for o in objs:
                     if isinstance(o, TableObj):
                         key = (o.site_id, inst.field)
-                        if key in self._init_nullable_fields:
-                            f_val, f_orig = self._init_nullable_fields[key]
-                            res_val = f_val
+                        f_val, f_orig = state.field_vals.get(
+                            key, self._init_nullable_fields.get(key, (NilVal.NON_NIL, None))
+                        )
+                        res_val = res_val.join(f_val)
+                        if f_orig and (res_origin is None or f_orig < res_origin):
                             res_origin = f_orig
-                            break
+            if res_val is NilVal.BOTTOM:
+                res_val = NilVal.NON_NIL
             self._set_var(state, inst.dst.name, res_val, res_origin)
             return
 
@@ -341,15 +348,19 @@ class NilAbstractInterpreter:
                 )
             if isinstance(inst.base, Var):
                 v_val, v_orig = self._eval_operand(state, inst.value)
-                for obj in self.pts.points_to(qfid, inst.base):
+                objects = self.pts.points_to(qfid, inst.base)
+                for obj in objects:
                     if isinstance(obj, TableObj):
-                        if v_val in (NilVal.NIL, NilVal.MAYBE_NIL) and v_orig is not None:
-                            state.field_vals[(obj.site_id, inst.field)] = (
-                                v_val,
-                                f"{v_orig} via {inst.base.name}.{inst.field}",
+                        key = (obj.site_id, inst.field)
+                        value = v_val
+                        origin = v_orig
+                        if len(objects) > 1:
+                            prior, prior_origin = state.field_vals.get(
+                                key, self._init_nullable_fields.get(key, (NilVal.NON_NIL, None))
                             )
-                        else:
-                            state.field_vals[(obj.site_id, inst.field)] = (NilVal.NON_NIL, None)
+                            value = prior.join(value)
+                            origin = origin or prior_origin
+                        state.field_vals[key] = (value, origin)
             return
 
         if isinstance(inst, GetIndex):
@@ -576,7 +587,10 @@ class NilAbstractInterpreter:
                     if succ_id not in in_queue:
                         worklist.append(succ_id)
                         in_queue.add(succ_id)
-                elif in_states[succ_id].join_from(out_state) and succ_id not in in_queue:
+                elif (
+                    in_states[succ_id].join_from(out_state, self._init_nullable_fields)
+                    and succ_id not in in_queue
+                ):
                     worklist.append(succ_id)
                     in_queue.add(succ_id)
 

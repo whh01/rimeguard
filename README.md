@@ -57,7 +57,7 @@ uv run rimeguard cfg benchmarks/synthetic/sample_rime_plugin.lua --out cfg.dot
 uv run rimeguard cg benchmarks/networked_plugins --out cg.dot
 ```
 
-With `--fail-on-violation`, incomplete scans exit with code 2 and complete scans with HIGH or CRITICAL findings exit with code 1. `--no-harness` marks a `scan` as incomplete and remains available for ablation.
+With `--fail-on-violation`, incomplete scans exit with code 2 and complete scans with HIGH or CRITICAL findings exit with code 1. `--no-harness` marks a `scan` as incomplete and remains available for ablation. Single-file scans follow local literal dependencies. Unresolved imports outside the modeled libraries make a scan incomplete.
 
 To reproduce all 15 Phase 5 runs, prepare the two pinned snapshots from the [corpus setup guide](docs/EVALUATION.md#1-评测语料与复现). The evaluator checks all three corpora before replacing the output.
 
@@ -78,13 +78,13 @@ uv run python scripts/evaluate.py --out docs/eval_results.json
 
 ## Evaluation & Ablation Highlights
 
-All 15 runs completed across **67 Lua files (24,985 LOC, 1,262 IR functions)**. Both real-world snapshots reported `INCOMPLETE_SCAN` because they contain degraded `goto` and label constructs. The synthetic benchmark scores 18 labeled findings by relative path, line, column, and rule ID.
+All 15 runs completed across **67 Lua files (24,985 LOC, 1,262 IR functions)**. Both real-world snapshots reported `INCOMPLETE_SCAN` due to degraded control flow and unresolved dependencies. The synthetic benchmark scores 18 labeled findings by relative path, line, column, and rule ID.
 
 | Corpus | Files / LOC | Base Time (ms) | With SMT (ms) | Z3 Pruned / Checked | Full Pipeline Findings |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`rime-ice`** | 29 / 2,708 | 111.7 | 1,011.8 | **2 / 34** | 1 dynamic execution, 30 Nil, and 1 hot-path I/O diagnostic |
-| **`rime_wanxiang`** | 28 / 22,036 | 1,509.5 | 41,786.0 | **31 / 207** | 5 privacy, 165 Nil, and 6 hot-path I/O diagnostics |
-| **`networked_plugins`** | 10 / 241 | 5.5 | 83.2 | **4 / 23** | All 18 labeled findings matched |
+| **`rime-ice`** | 29 / 2,708 | 115.9 | 1,066.6 | **2 / 34** | 1 dynamic execution, 30 Nil, and 1 hot-path I/O diagnostic |
+| **`rime_wanxiang`** | 28 / 22,036 | 1,533.0 | 41,027.7 | **31 / 205** | 5 privacy, 163 Nil, and 6 hot-path I/O diagnostics |
+| **`networked_plugins`** | 10 / 241 | 5.6 | 83.4 | **4 / 23** | All 18 labeled findings matched |
 
 ### Ablation Summary on Ground-Truth `networked_plugins` & Real-World Corpora
 
@@ -92,11 +92,11 @@ All 15 runs completed across **67 Lua files (24,985 LOC, 1,262 IR functions)**. 
 
 | Configuration | `rime-ice` NIL | `rime_wanxiang` NIL | `rime_wanxiang` PERF | `networked_plugins` P / R / **F1** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Full + Z3 SMT** | **30** | **165** | **6** | **1.000 / 1.000 / 1.000** |
-| No SMT | 32 | 196 | 6 | 0.818 / 1.000 / 0.900 |
-| No Lifecycle Harness | 32 | 184 | 6 | 0.652 / 0.833 / 0.732 |
-| No Branch Refinement | 72 | 541 | 6 | 0.600 / 1.000 / 0.750 |
-| No Lazy-Load Exemption | 32 | 196 | 6 | 0.783 / 1.000 / 0.878 |
+| **Full + Z3 SMT** | **30** | **163** | **6** | **1.000 / 1.000 / 1.000** |
+| No SMT | 32 | 194 | 6 | 0.818 / 1.000 / 0.900 |
+| No Lifecycle Harness | 32 | 185 | 6 | 0.652 / 0.833 / 0.732 |
+| No Branch Refinement | 72 | 545 | 6 | 0.600 / 1.000 / 0.750 |
+| No Lazy-Load Exemption | 32 | 194 | 6 | 0.783 / 1.000 / 0.878 |
 
 See the full report in [docs/EVALUATION.md](docs/EVALUATION.md) and raw metrics in [docs/eval_results.json](docs/eval_results.json).
 

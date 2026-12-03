@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
-from collections import deque
+from collections import defaultdict, deque
 
 from rimeguard.analysis.models import Category, Diagnostic, RuleConfig, Severity, load_rules
-from rimeguard.analysis.points_to import CallSiteId, PointsToResult, TableObj, qualify_func_id
-from rimeguard.frontend.harness import RIME_INPUT
+from rimeguard.analysis.points_to import (
+    CallSiteId,
+    PointsToResult,
+    TableObj,
+    VarKey,
+    qualify_func_id,
+)
+from rimeguard.frontend.harness import RIME_INPUT, argument_bindings
 from rimeguard.frontend.ir import (
     Assign,
     BinaryOp,
@@ -24,6 +30,8 @@ from rimeguard.frontend.ir import (
     UnaryOp,
     Var,
 )
+
+CacheSlot = VarKey | tuple[TableObj, str]
 
 # Harness basic-block labels that represent the per-keystroke hot event loop
 HOT_HARNESS_LABELS: frozenset[str] = frozenset(
@@ -421,7 +429,7 @@ class HotPathAnalyzer:
                         callee = self.program.functions[target]
                         stream_args = {
                             Var(param, owner_func=callee.func_id)
-                            for param, arg in zip(callee.params, args)
+                            for param, arg in argument_bindings(callee, args)
                             if arg in aliases
                         }
                         propagate(target, callee.entry_id, stream_args)
@@ -460,13 +468,47 @@ class HotPathAnalyzer:
                 return "file:read"
         return None
 
-    def _check_lazy_load_guard(self, qfid: str, fn: IRFunction, target_bb_id: int) -> str | None:
+    def _cache_writers(self, hot_functions: dict[str, list[str]]) -> dict[CacheSlot, set[str]]:
+        """Index cache writes that can occur between successive hot callbacks."""
+        writers: dict[CacheSlot, set[str]] = defaultdict(set)
+        for qfid in hot_functions:
+            fn = self.program.functions[qfid]
+            for bb in fn.blocks:
+                for inst in bb.instructions:
+                    if isinstance(inst, (SetField, SetIndex)) and isinstance(inst.base, Var):
+                        if _is_definitely_truthy_const(inst.value):
+                            continue
+                        field = inst.field if isinstance(inst, SetField) else "*"
+                        for obj in self.pts.points_to(qfid, inst.base):
+                            if isinstance(obj, TableObj):
+                                writers[(obj, field)].add(qfid)
+                    else:
+                        if isinstance(inst, Assign) and _is_definitely_truthy_const(inst.src):
+                            continue
+                        dsts = inst.dsts if isinstance(inst, Call) else (getattr(inst, "dst", None),)
+                        for dst in dsts:
+                            if isinstance(dst, Var) and (dst.is_upvalue or dst.name in fn.captured_vars):
+                                writers[self.pts.var_key(qfid, dst)].add(qfid)
+        return writers
+
+    def _check_lazy_load_guard(
+        self, qfid: str, fn: IRFunction, target_bb_id: int, writers: dict[CacheSlot, set[str]]
+    ) -> str | None:
         """Return persistent state name if `target_bb_id` is guarded by a lazy-load cache check."""
         if fn.has_degraded_control_flow:
             return None
         for branch_bb_id, guarded_entry_id in _control_dependence_guards(fn, target_bb_id):
             cache = _falsy_cache_guard(fn, branch_bb_id, guarded_entry_id)
             if cache is None:
+                continue
+            if isinstance(cache, Var):
+                slots = [self.pts.var_key(qfid, cache)]
+            else:
+                slots = [
+                    (obj, field) for obj in self.pts.points_to(qfid, cache.base)
+                    if isinstance(obj, TableObj) for field in (cache.field, "*")
+                ]
+            if any(writers.get(slot, set()) - {qfid} for slot in slots):
                 continue
             if _cache_prevents_repeat_io(
                 fn, qfid, self.pts, cache, branch_bb_id, guarded_entry_id, target_bb_id
@@ -622,6 +664,7 @@ class HotPathAnalyzer:
         roots, input_roots = self._discover_hot_roots()
         input_iterators = self._input_stream_iterators(input_roots)
         hot_paths = self._compute_hot_paths(roots)
+        writers = self._cache_writers(hot_paths) if self.lazy_load_exemption else {}
         diags: list[Diagnostic] = []
 
         for qfid, call_chain in hot_paths.items():
@@ -643,7 +686,7 @@ class HotPathAnalyzer:
                     # A helper's cache can still be invalidated by its caller.
                     # The proof covers the hot callback through its own exit.
                     guard_state = (
-                        self._check_lazy_load_guard(qfid, fn, bb.id)
+                        self._check_lazy_load_guard(qfid, fn, bb.id, writers)
                         if (self.lazy_load_exemption and len(call_chain) == 1)
                         else None
                     )

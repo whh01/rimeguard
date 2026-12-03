@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import defaultdict, deque
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from rimeguard.frontend.builder import build_ir_from_file, build_ir_from_source
-from rimeguard.frontend.harness import attach_rime_harness
+from rimeguard.frontend.harness import argument_bindings, attach_rime_harness
 from rimeguard.frontend.ir import (
     Assign,
     Call,
@@ -23,6 +24,8 @@ from rimeguard.frontend.ir import (
     SetField,
     SetIndex,
     Var,
+    Vararg,
+    adjusted_values,
 )
 from rimeguard.frontend.parser import SourceSpan, discover_lua_files
 
@@ -116,7 +119,17 @@ class ExternalObj:
         return f"Ext({self.name})"
 
 
-AbstractObj = TableObj | FuncObj | ExternalObj
+@dataclass(frozen=True)
+class FileHandleObj:
+    """Possible handle returned by io.open, propagated like other Lua objects."""
+
+    path: str | None
+
+    def pretty(self) -> str:
+        return f"File({self.path or '<dynamic path>'})"
+
+
+AbstractObj = TableObj | FuncObj | ExternalObj | FileHandleObj
 
 
 @dataclass(frozen=True)
@@ -173,6 +186,8 @@ class Program:
     functions: dict[str, IRFunction] = field(default_factory=dict)
     func_to_module: dict[str, str] = field(default_factory=dict)
     _stem_index: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
+    # Set only for a file scan. Aliased calls to require may resolve during points-to.
+    dependency_harness: bool | None = None
 
     def add_module(self, module_key: str, module: IRModule) -> None:
         self.modules[module_key] = module
@@ -185,59 +200,94 @@ class Program:
 
     def resolve_require(self, req_name: str, from_module: str) -> str | None:
         """Resolve a static Lua `require("...")` string to a loaded module key."""
-        norm = req_name.strip().replace(".", "/").lstrip("/").removesuffix(".lua")
-
-        candidates = [
-            norm,
-            f"{norm}/init",
-            f"lua/{norm}",
-            f"lua/{norm}/init",
-        ]
-        # Relative to the caller's directory
-        if "/" in from_module:
-            parent = from_module.rsplit("/", 1)[0]
-            candidates.insert(1, f"{parent}/{norm}")
-
-        for cand in candidates:
+        for cand in _require_candidates(req_name, from_module):
             if cand in self.modules:
                 return cand
-
-        # Suffix match (e.g. `require("wanxiang")` matching `wanxiang/wanxiang`)
-        for key in self.modules:
-            if key.endswith(f"/{norm}"):
+            if self.dependency_harness is not None and self.root_dir is not None:
+                path = self.root_dir / f"{cand}.lua"
+                try:
+                    if not path.is_file():
+                        continue
+                    relative = path.resolve().relative_to(self.root_dir.resolve())
+                except (ValueError, OSError, RuntimeError):
+                    continue
+                key = relative.with_suffix("").as_posix()
+                if key not in self.modules:
+                    self.load_module(self.root_dir / relative, self.dependency_harness)
                 return key
-
-        # Unique basename match
-        stem = norm.split("/")[-1]
-        matches = self._stem_index.get(stem, [])
+        if self.dependency_harness is not None:
+            return None
+        norm = req_name.removesuffix(".lua").replace(".", "/")
+        matches = [
+            key for key in self._stem_index.get(norm.rsplit("/", 1)[-1], ())
+            if key.endswith(f"/{norm}")
+        ]
         if len(matches) == 1:
             return matches[0]
         return None
 
+    def load_module(self, path: Path, harness: bool) -> IRModule:
+        assert self.root_dir is not None
+        key = path.relative_to(self.root_dir).with_suffix("").as_posix()
+        mod = build_ir_from_file(path, module_name=key)
+        if harness:
+            attach_rime_harness(mod)
+        self.add_module(key, mod)
+        return mod
 
-def _compute_module_key(file_path: Path, base_dir: Path) -> str:
-    """Compute a normalized Rime Lua module key relative to `base_dir` (stripping leading `lua/`)."""
-    try:
-        rel = file_path.resolve().relative_to(base_dir.resolve())
-    except ValueError:
-        return file_path.stem
-    parts = list(rel.with_suffix("").parts)
-    if parts and parts[0] == "lua" and len(parts) > 1:
-        parts = parts[1:]
-    return "/".join(parts)
+
+def _require_candidates(name: str, caller: str) -> Iterator[str]:
+    """Search the module root, caller's directory and Rime's lua/ tree."""
+    norm = name.removesuffix(".lua").replace(".", "/")
+    if not all(norm.split("/")) or "\x00" in norm:
+        return
+    bases = [norm]
+    if "/" in caller:
+        bases.append(f"{caller.rsplit('/', 1)[0]}/{norm}")
+    bases.append(f"lua/{norm}")
+    for base in bases:
+        yield base
+        yield f"{base}/init"
+
+
+def _literal_requires(module: IRModule) -> Iterator[str]:
+    for fn in module.functions.values():
+        for bb in fn.blocks:
+            for inst in bb.instructions:
+                if not isinstance(inst, Call):
+                    continue
+                args = inst.args
+                callee = inst.callee
+                if callee in (Var("pcall", is_global=True), Var("xpcall", is_global=True)) and args:
+                    callee, args = args[0], args[2:] if callee.name == "xpcall" else args[1:]
+                if callee == Var("require", is_global=True) and args:
+                    name = args[0]
+                    if isinstance(name, Const) and name.kind == "string":
+                        yield str(name.value)
 
 
 def load_program(target: Path, *, attach_harness: bool = True) -> Program:
     """Load a single `.lua` file or directory of `.lua` files into a Program."""
-    files = discover_lua_files(target)
-    base_dir = target.parent if target.is_file() else target
-    prog = Program(root_dir=base_dir)
-    for lua_file in files:
-        key = _compute_module_key(lua_file, base_dir)
-        mod = build_ir_from_file(lua_file, module_name=key)
-        if attach_harness:
-            attach_rime_harness(mod)
-        prog.add_module(key, mod)
+    single_file = target.is_file()
+    if single_file:
+        target = target.absolute()
+        base_dir = next((p for p in target.parents if p.name == "lua"), target.parent)
+    else:
+        base_dir = target
+    prog = Program(root_dir=base_dir, dependency_harness=attach_harness if single_file else None)
+    for path in discover_lua_files(target):
+        prog.load_module(path, attach_harness)
+    if not single_file:
+        return prog
+    pending = deque(prog.modules)
+    seen = set(prog.modules)
+    while pending:
+        key = pending.popleft()
+        for name in _literal_requires(prog.modules[key]):
+            dep = prog.resolve_require(name, key)
+            if dep is not None and dep not in seen:
+                seen.add(dep)
+                pending.append(dep)
     return prog
 
 
@@ -270,6 +320,7 @@ class PointsToResult:
     field_pts: dict[tuple[str, str], set[AbstractObj]] = field(
         default_factory=lambda: defaultdict(set)
     )
+    all_fields: dict[str, set[AbstractObj]] = field(default_factory=lambda: defaultdict(set))
     metatable_index: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     call_graph: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     call_targets: dict[CallSiteId, set[str]] = field(default_factory=lambda: defaultdict(set))
@@ -277,23 +328,36 @@ class PointsToResult:
     call_spans: dict[CallSiteId, SourceSpan | None] = field(default_factory=dict)
     require_edges: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     external_requires: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
+    external_imports: dict[CallSiteId, str] = field(default_factory=dict)
+    dynamic_imports: set[CallSiteId] = field(default_factory=set)
     connect_callbacks: set[str] = field(default_factory=set)
     iterations: int = 0
     converged: bool = True
 
     def points_to(self, qfunc_id: str, var: Var) -> set[AbstractObj]:
         """Query the points-to set of a Var in the context of `qfunc_id`."""
+        return self.var_pts.get(self.var_key(qfunc_id, var), set())
+
+    def var_key(self, qfunc_id: str, var: Var) -> VarKey:
         mod_key = self.program.func_to_module[qfunc_id]
-        key = _var_key(mod_key, qfunc_id, var, self.program.modules[mod_key])
-        return self.var_pts.get(key, set())
+        return _var_key(mod_key, qfunc_id, var, self.program.modules[mod_key])
 
     def field_points_to(self, site_id: str, field_name: str) -> set[AbstractObj]:
         """Query the points-to set of `site_id.field_name` (including wildcard `*` and `__index`)."""
         out: set[AbstractObj] = set()
-        out.update(self.field_pts.get((site_id, field_name), ()))
-        out.update(self.field_pts.get((site_id, "*"), ()))
-        for proto in self.metatable_index.get(site_id, ()):
-            out.update(self.field_pts.get((proto, field_name), ()))
+        pending = [site_id]
+        visited = set()
+        while pending:
+            site = pending.pop()
+            if site in visited:
+                continue
+            visited.add(site)
+            if field_name == "*":
+                out.update(self.all_fields.get(site, ()))
+            else:
+                out.update(self.field_pts.get((site, field_name), ()))
+                out.update(self.field_pts.get((site, "*"), ()))
+            pending.extend(self.metatable_index.get(site, ()))
         return out
 
     def total_call_edges(self) -> int:
@@ -336,14 +400,8 @@ class PointsToAnalyzer:
         self.program = program
         self.max_iterations = max_iterations
         self.result = PointsToResult(program=program)
-        # Pre-index return statements per function for fast return-value propagation
+        # Aliased literal imports may add functions while solving a single-file scan.
         self._func_returns: dict[str, list[Return]] = {}
-        for qfid, fn in program.functions.items():
-            rets: list[Return] = []
-            for bb in fn.blocks:
-                if isinstance(bb.terminator, Return) and bb.terminator.values:
-                    rets.append(bb.terminator)
-            self._func_returns[qfid] = rets
 
     def analyze(self) -> PointsToResult:
         """Run fixed-point iteration until points-to sets and call graph stabilize."""
@@ -352,7 +410,7 @@ class PointsToAnalyzer:
         converged = False
         for it in range(1, self.max_iterations + 1):
             changed = False
-            for qfid, fn in self.program.functions.items():
+            for qfid, fn in list(self.program.functions.items()):
                 mod_key = self.program.func_to_module[qfid]
                 mod = self.program.modules[mod_key]
                 if self._process_function(mod_key, mod, qfid, fn):
@@ -383,6 +441,7 @@ class PointsToAnalyzer:
         target = self.result.field_pts[(site_id, field_name)]
         before = len(target)
         target.update(objs)
+        self.result.all_fields[site_id].update(objs)
         return len(target) > before
 
     def _eval_operand(
@@ -392,6 +451,10 @@ class PointsToAnalyzer:
         qfid: str,
         op: Operand,
     ) -> set[AbstractObj]:
+        if isinstance(op, Vararg):
+            objs = set(self.result.var_pts.get(LocalVar(qfid, op.slot.name), ()))
+            objs.update(self.result.var_pts.get(LocalVar(qfid, "%forwarded_varargs"), ()))
+            return objs
         if isinstance(op, Var):
             key = _var_key(mod_key, qfid, op, mod)
             return set(self.result.var_pts.get(key, ()))
@@ -437,6 +500,8 @@ class PointsToAnalyzer:
                     for obj in base_objs:
                         if isinstance(obj, TableObj):
                             collected.update(self.result.field_points_to(obj.site_id, inst.field))
+                            if obj.site_id.startswith("CTX_SITE@") and inst.field.endswith("_notifier"):
+                                collected.add(ExternalObj(f"context.{inst.field}"))
                         elif isinstance(obj, ExternalObj):
                             collected.add(ExternalObj(f"{obj.name}.{inst.field}"))
                     if self._add_var_objs(dst_key, collected):
@@ -494,8 +559,12 @@ class PointsToAnalyzer:
         # Handle special built-in calls (`require`, `setmetatable`, `pcall`, `xpcall`)
         for obj in list(callee_objs):
             if isinstance(obj, ExternalObj):
-                if obj.name == "require":
-                    if self._handle_require(mod_key, mod, caller_qfid, site, inst):
+                if obj.name == "io.open" and inst.dsts:
+                    dst = self.result.var_key(caller_qfid, inst.dsts[0])
+                    if self._add_file_handle(dst, inst.args):
+                        changed = True
+                elif obj.name == "require":
+                    if self._handle_require(mod_key, mod, caller_qfid, site, inst.args, inst.dsts):
                         changed = True
                 elif obj.name == "setmetatable":
                     if self._handle_setmetatable(mod_key, mod, caller_qfid, inst):
@@ -588,7 +657,7 @@ class PointsToAnalyzer:
         target_mod = self.program.modules[target_mod_key]
 
         # Propagate arguments -> formal parameters
-        for param_name, arg_op in zip(target_fn.params, args):
+        for param_name, arg_op in argument_bindings(target_fn, args):
             arg_objs = self._eval_operand(caller_mod_key, caller_mod, caller_qfid, arg_op)
             if arg_objs:
                 p_key = LocalVar(target_qfid, param_name)
@@ -597,8 +666,12 @@ class PointsToAnalyzer:
 
         # Propagate return values -> call destinations
         if dsts:
-            for ret in self._func_returns.get(target_qfid, ()):
-                for dst_var, ret_op in zip(dsts, ret.values):
+            if target_qfid not in self._func_returns:
+                self._func_returns[target_qfid] = [
+                    bb.terminator for bb in target_fn.blocks if isinstance(bb.terminator, Return)
+                ]
+            for ret in self._func_returns[target_qfid]:
+                for dst_var, ret_op in zip(dsts, adjusted_values(ret.values, len(dsts))):
                     ret_objs = self._eval_operand(target_mod_key, target_mod, target_qfid, ret_op)
                     if ret_objs:
                         dst_key = _var_key(caller_mod_key, caller_qfid, dst_var, caller_mod)
@@ -607,17 +680,24 @@ class PointsToAnalyzer:
 
         return changed
 
+    def _add_file_handle(self, dst: VarKey, args: tuple[Operand, ...]) -> bool:
+        path = args[0] if args else None
+        literal = str(path.value) if isinstance(path, Const) and path.kind == "string" else None
+        return self._add_var_objs(dst, {FileHandleObj(literal)})
+
     def _handle_require(
         self,
         mod_key: str,
         mod: IRModule,
         caller_qfid: str,
         site: CallSiteId,
-        inst: Call,
+        args: tuple[Operand, ...],
+        dsts: tuple[Var, ...],
     ) -> bool:
-        if not inst.args or not isinstance(inst.args[0], Const) or inst.args[0].kind != "string":
+        if not args or not isinstance(args[0], Const) or args[0].kind != "string":
+            self.result.dynamic_imports.add(site)
             return False
-        req_name = str(inst.args[0].value)
+        req_name = str(args[0].value)
         target_mod_key = self.program.resolve_require(req_name, from_module=mod_key)
 
         changed = False
@@ -634,15 +714,16 @@ class PointsToAnalyzer:
                 site,
                 target_qfid=target_top_qfid,
                 args=(),
-                dsts=inst.dsts,
+                dsts=dsts,
             ):
                 changed = True
         else:
+            self.result.external_imports[site] = req_name
             if req_name not in self.result.external_requires[mod_key]:
                 self.result.external_requires[mod_key].add(req_name)
                 changed = True
-            if inst.dsts:
-                dst_key = _var_key(mod_key, caller_qfid, inst.dsts[0], mod)
+            if dsts:
+                dst_key = _var_key(mod_key, caller_qfid, dsts[0], mod)
                 if self._add_var_objs(dst_key, {ExternalObj(req_name)}):
                     changed = True
         return changed
@@ -714,9 +795,18 @@ class PointsToAnalyzer:
                     dsts=forwarded_dsts,
                 ):
                     changed = True
-            elif isinstance(obj, ExternalObj) and obj.name not in self.result.external_calls[site]:
-                self.result.external_calls[site].add(obj.name)
-                changed = True
+            elif isinstance(obj, ExternalObj):
+                if obj.name == "io.open" and forwarded_dsts:
+                    dst = self.result.var_key(caller_qfid, forwarded_dsts[0])
+                    if self._add_file_handle(dst, forwarded_args):
+                        changed = True
+                if obj.name == "require" and self._handle_require(
+                    mod_key, mod, caller_qfid, site, forwarded_args, forwarded_dsts
+                ):
+                    changed = True
+                if obj.name not in self.result.external_calls[site]:
+                    self.result.external_calls[site].add(obj.name)
+                    changed = True
 
         return changed
 

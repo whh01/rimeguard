@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from rimeguard.frontend.ir import (
     BasicBlock,
     Branch,
@@ -16,6 +18,8 @@ from rimeguard.frontend.ir import (
     Operand,
     SetField,
     Var,
+    Vararg,
+    adjusted_values,
 )
 
 RIME_INPUT = Var("%TaintedInput", is_temp=True)
@@ -44,21 +48,22 @@ def _discover_connect_callbacks(module: IRModule) -> list[Operand]:
     return callbacks
 
 
-def _infer_func_arity(module: IRModule) -> int:
-    """Infer whether the module's hot `func` takes 2 args (filter/processor) or 3 args (translator)."""
-    if module.exported_kind == "function" and module.exported_func_id:
-        fn = module.functions.get(module.exported_func_id)
-        if fn is not None:
-            return len(fn.params)
-
-    for fn in module.functions.values():
-        if fn.is_synthetic:
-            continue
-        if fn.name == "func" or fn.name.endswith(".func") or fn.name.endswith(":func"):
-            # Account for implicit `self` if defined with `:`
-            effective = len(fn.params) - (1 if fn.is_method else 0)
-            return effective
-    return 3
+def argument_bindings(fn: IRFunction, args: tuple[Operand, ...]) -> Iterator[tuple[str, Operand]]:
+    """Bind a static call, choosing the Rime ABI for the resolved entry function."""
+    if args and args[0] == RIME_INPUT and len(fn.params) - int(fn.is_method) == 2:
+        args = (args[0], args[-1])
+    yield from zip(fn.params, adjusted_values(args, len(fn.params)))
+    if not fn.has_vararg:
+        return
+    for index, arg in enumerate(args[len(fn.params):]):
+        if not (isinstance(arg, Vararg) and arg.spread):
+            yield Vararg(index).slot.name, arg
+            yield "%varargs", arg
+    if args and isinstance(args[-1], Vararg) and args[-1].spread:
+        # A forwarded pack can contain arbitrarily many values. Join its possible
+        # contents for positions beyond the explicitly supplied arguments.
+        yield "%forwarded_varargs", args[-1]
+        yield "%varargs", args[-1]
 
 
 def attach_rime_harness(module: IRModule) -> IRFunction:
@@ -94,7 +99,6 @@ def attach_rime_harness(module: IRModule) -> IRFunction:
         return bb
 
     callbacks = _discover_connect_callbacks(module)
-    func_arity = _infer_func_arity(module)
 
     # Shared abstract Rime runtime objects
     mod_var = Var("%M", is_temp=True)
@@ -104,9 +108,7 @@ def attach_rime_harness(module: IRModule) -> IRFunction:
     seg_var = Var("%Seg", is_temp=True)
     loop_cond = Var("%RimeEventLoop", is_temp=True)
 
-    hot_call_args: tuple[Operand, ...] = (
-        (RIME_INPUT, env_var) if func_arity == 2 else (RIME_INPUT, seg_var, env_var)
-    )
+    hot_call_args: tuple[Operand, ...] = (RIME_INPUT, seg_var, env_var)
 
     entry = new_bb("harness_entry")
     # 1. Execute module top-level chunk

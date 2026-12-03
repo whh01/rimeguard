@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -56,10 +57,17 @@ class FuncRef:
 
 @dataclass(frozen=True)
 class Vararg:
-    """Lua vararg expression `...`."""
+    """One value from Lua's vararg pack, indexed from zero."""
+
+    index: int = 0
+    spread: bool = False
+
+    @property
+    def slot(self) -> Var:
+        return Var("%varargs" if self.spread else f"%vararg{self.index + 1}", is_temp=True)
 
     def pretty(self) -> str:
-        return "..."
+        return "..." if self.spread else f"...[{self.index + 1}]"
 
 
 @dataclass(frozen=True)
@@ -74,6 +82,15 @@ class OpaqueExpr:
 
 
 Operand = Var | Const | FuncRef | Vararg | OpaqueExpr
+
+
+def adjusted_values(values: tuple[Operand, ...], count: int) -> Iterator[Operand]:
+    """Expand an unparenthesized trailing vararg to the number of values consumed."""
+    for index, operand in enumerate(values[:count]):
+        if isinstance(operand, Vararg) and operand.spread:
+            yield from (Vararg(i) for i in range(count - index))
+            return
+        yield operand
 
 
 # ---------------------------------------------------------------------------
