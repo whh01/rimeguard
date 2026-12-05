@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-lint:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Run Ruff linter
+        run: uv run ruff check src tests scripts
+
+      - name: Run pytest suite
+        run: uv run pytest
+
+  offline-gate-smoke:
+    name: RimeGuard Offline Gate & CLI Smoke
+    runs-on: ubuntu-latest
+    needs: test-and-lint
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Verify clean offline plugin passes gate (exit 0)
+        run: >
+          uv run rimeguard scan
+          benchmarks/networked_plugins/offline_whitelisted_logger.lua
+          --smt --fail-on-violation
+
+      - name: Verify violating plugin triggers gate (exit 1)
+        run: |
+          set +e
+          uv run rimeguard scan benchmarks/networked_plugins/cloud_pinyin_translator.lua --smt --fail-on-violation
+          rc=$?
+          set -e
+          if [ "$rc" -ne 1 ]; then
+            echo "Expected exit code 1 for violating plugin, got $rc"
+            exit 1
+          fi
+
+      - name: Export Markdown, JSON, CFG, and Call Graph artifacts
+        run: |
+          mkdir -p /tmp/rimeguard-ci-out
+          uv run rimeguard scan benchmarks/networked_plugins --smt --show-info --format markdown --out /tmp/rimeguard-ci-out/report.md
+          uv run rimeguard scan benchmarks/networked_plugins --smt --format json --out /tmp/rimeguard-ci-out/report.json
+          uv run rimeguard cfg benchmarks/synthetic/sample_rime_plugin.lua --out /tmp/rimeguard-ci-out/cfg.dot
+          uv run rimeguard cg benchmarks/networked_plugins --out /tmp/rimeguard-ci-out/cg.dot
+          test -s /tmp/rimeguard-ci-out/report.md
+          test -s /tmp/rimeguard-ci-out/report.json
+          test -s /tmp/rimeguard-ci-out/cfg.dot
+          test -s /tmp/rimeguard-ci-out/cg.dot

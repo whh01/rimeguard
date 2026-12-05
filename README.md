@@ -103,8 +103,10 @@ See the full report in [docs/EVALUATION.md](docs/EVALUATION.md) and raw metrics 
 ---
 
 ## Documentation
+- [Sample Audit Report (Markdown + Mermaid + Z3)](docs/SAMPLE_REPORT.md)
 - [Evaluation & Ablation Report (Phase 5)](docs/EVALUATION.md)
 - [Technical Specification & Roadmap](docs/SPEC.md)
 - [Real-World Corpus Baseline (Phase 0)](docs/CORPUS_BASELINE.md)
 - [Lua & Rime Plugin Quick Cheatsheet](docs/LUA_RIME_CHEATSHEET.md)
+- [CI Workflow Example (GitHub Actions)](.github/workflows/ci.yml)
 - [Multi-Agent Collaboration Guide](AGENTS.md)
