@@ -82,9 +82,9 @@ All 15 runs completed across **67 Lua files (24,985 LOC, 1,262 IR functions)**. 
 
 | Corpus | Files / LOC | Base Time (ms) | With SMT (ms) | Z3 Pruned / Checked | Full Pipeline Findings |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`rime-ice`** | 29 / 2,708 | 115.9 | 1,066.6 | **2 / 34** | 1 dynamic execution, 30 Nil, and 1 hot-path I/O diagnostic |
-| **`rime_wanxiang`** | 28 / 22,036 | 1,533.0 | 41,027.7 | **31 / 205** | 5 privacy, 163 Nil, and 6 hot-path I/O diagnostics |
-| **`networked_plugins`** | 10 / 241 | 5.6 | 83.4 | **4 / 23** | All 18 labeled findings matched |
+| **`rime-ice`** | 29 / 2,708 | 155.0 | 314.7 | **0 / 22** | 1 dynamic execution, 20 Nil, and 1 hot-path I/O diagnostic |
+| **`rime_wanxiang`** | 28 / 22,036 | 3,226.4 | 31,261.1 | **0 / 134** | 5 privacy, 123 Nil, and 6 hot-path I/O diagnostics |
+| **`networked_plugins`** | 10 / 241 | 6.6 | 86.6 | **4 / 23** | All 18 labeled findings matched |
 
 ### Ablation Summary on Ground-Truth `networked_plugins` & Real-World Corpora
 
@@ -92,11 +92,11 @@ All 15 runs completed across **67 Lua files (24,985 LOC, 1,262 IR functions)**. 
 
 | Configuration | `rime-ice` NIL | `rime_wanxiang` NIL | `rime_wanxiang` PERF | `networked_plugins` P / R / **F1** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Full + Z3 SMT** | **30** | **163** | **6** | **1.000 / 1.000 / 1.000** |
-| No SMT | 32 | 194 | 6 | 0.818 / 1.000 / 0.900 |
-| No Lifecycle Harness | 32 | 185 | 6 | 0.652 / 0.833 / 0.732 |
-| No Branch Refinement | 72 | 545 | 6 | 0.600 / 1.000 / 0.750 |
-| No Lazy-Load Exemption | 32 | 194 | 6 | 0.783 / 1.000 / 0.878 |
+| **Full + Z3 SMT** | **20** | **123** | **6** | **1.000 / 1.000 / 1.000** |
+| No SMT | 20 | 123 | 6 | 0.818 / 1.000 / 0.900 |
+| No Lifecycle Harness | 20 | 115 | 6 | 0.652 / 0.833 / 0.732 |
+| No Branch Refinement | 76 | 572 | 6 | 0.600 / 1.000 / 0.750 |
+| No Lazy-Load Exemption | 20 | 123 | 6 | 0.783 / 1.000 / 0.878 |
 
 See the full report in [docs/EVALUATION.md](docs/EVALUATION.md) and raw metrics in [docs/eval_results.json](docs/eval_results.json).
 

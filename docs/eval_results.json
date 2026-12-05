@@ -72,88 +72,49 @@
             "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
             "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
-          "total_diagnostics": 32,
-          "actionable_diagnostics": 32,
+          "total_diagnostics": 22,
+          "actionable_diagnostics": 22,
           "by_category": {
             "PRIV": 1,
-            "NIL": 30,
+            "NIL": 20,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 30,
+            "NIL": 20,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 30,
+            "MEDIUM": 20,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 4,
-            "NIL_DEREF": 3,
-            "NIL_OP": 23,
+            "NIL_CALL": 1,
+            "NIL_DEREF": 1,
+            "NIL_OP": 18,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 34,
-            "pruned_unsat": 2,
-            "verified_sat": 26,
-            "unknown": 6
+            "checked": 22,
+            "pruned_unsat": 0,
+            "verified_sat": 22,
+            "unknown": 0
           },
           "timing_ms": {
-            "load": 30.58,
-            "points_to": 20.78,
-            "taint": 27.3,
-            "nil": 34.51,
-            "hotpath": 1.68,
-            "smt": 951.78,
-            "total": 1066.64
+            "load": 31.76,
+            "points_to": 21.84,
+            "taint": 28.14,
+            "nil": 77.04,
+            "hotpath": 1.73,
+            "smt": 154.19,
+            "total": 314.7
           },
-          "pruned_samples": [
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `delimiter` of method `:sub` without nil guard (origin: *:get_string())",
-              "file": "corrector.lua",
-              "line": 20,
-              "col": 41,
-              "function": "corrector::M.init",
-              "trace": [
-                "origin: *:get_string()",
-                "corrector::M.init (BB5): %t11 = %mfn12(delimiter, 1, 1)"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `delimiter` of method `:sub` without nil guard (origin: *:get_string())",
-              "file": "corrector.lua",
-              "line": 21,
-              "col": 25,
-              "function": "corrector::M.init",
-              "trace": [
-                "origin: *:get_string()",
-                "corrector::M.init (BB8): %t14 = %mfn15(delimiter, 1, 1)"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            }
-          ],
+          "pruned_samples": [],
           "priv_and_perf_findings": [
             {
               "rule_id": "PRIV_DYNAMIC_EXEC",
@@ -230,12 +191,6 @@
               "NIL_OP"
             ],
             [
-              "corrector.lua",
-              274,
-              37,
-              "NIL_CALL"
-            ],
-            [
               "date_translator.lua",
               50,
               12,
@@ -303,68 +258,14 @@
             ],
             [
               "number_translator.lua",
-              45,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              46,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               54,
               30,
               "NIL_OP"
             ],
             [
               "number_translator.lua",
-              66,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              101,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              137,
-              75,
-              "NIL_OP"
-            ],
-            [
-              "search.lua",
-              150,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              150,
-              78,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              177,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              177,
-              59,
               "NIL_CALL"
             ],
             [
@@ -407,29 +308,29 @@
             "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
             "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
-          "total_diagnostics": 34,
-          "actionable_diagnostics": 34,
+          "total_diagnostics": 22,
+          "actionable_diagnostics": 22,
           "by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 32,
+            "MEDIUM": 20,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 6,
-            "NIL_DEREF": 3,
-            "NIL_OP": 23,
+            "NIL_CALL": 1,
+            "NIL_DEREF": 1,
+            "NIL_OP": 18,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -441,13 +342,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 32.51,
-            "points_to": 21.02,
-            "taint": 27.19,
-            "nil": 33.66,
-            "hotpath": 1.53,
+            "load": 30.99,
+            "points_to": 21.79,
+            "taint": 28.6,
+            "nil": 71.92,
+            "hotpath": 1.67,
             "smt": 0.0,
-            "total": 115.91
+            "total": 154.96
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -524,24 +425,6 @@
               "NIL_OP"
             ],
             [
-              "corrector.lua",
-              20,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              21,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              274,
-              37,
-              "NIL_CALL"
-            ],
-            [
               "date_translator.lua",
               50,
               12,
@@ -609,68 +492,14 @@
             ],
             [
               "number_translator.lua",
-              45,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              46,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               54,
               30,
               "NIL_OP"
             ],
             [
               "number_translator.lua",
-              66,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              101,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              137,
-              75,
-              "NIL_OP"
-            ],
-            [
-              "search.lua",
-              150,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              150,
-              78,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              177,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              177,
-              59,
               "NIL_CALL"
             ],
             [
@@ -714,29 +543,29 @@
             "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
             "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
-          "total_diagnostics": 34,
-          "actionable_diagnostics": 34,
+          "total_diagnostics": 22,
+          "actionable_diagnostics": 22,
           "by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 2,
-            "MEDIUM": 32,
+            "MEDIUM": 20,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 6,
-            "NIL_DEREF": 3,
-            "NIL_OP": 23,
+            "NIL_CALL": 1,
+            "NIL_DEREF": 1,
+            "NIL_OP": 18,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -748,13 +577,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 28.97,
-            "points_to": 11.15,
-            "taint": 14.68,
-            "nil": 32.82,
-            "hotpath": 1.52,
+            "load": 33.33,
+            "points_to": 11.39,
+            "taint": 15.41,
+            "nil": 63.11,
+            "hotpath": 1.63,
             "smt": 0.0,
-            "total": 89.13
+            "total": 124.87
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -830,24 +659,6 @@
               "NIL_OP"
             ],
             [
-              "corrector.lua",
-              20,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              21,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              274,
-              37,
-              "NIL_CALL"
-            ],
-            [
               "date_translator.lua",
               50,
               12,
@@ -915,68 +726,14 @@
             ],
             [
               "number_translator.lua",
-              45,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              46,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               54,
               30,
               "NIL_OP"
             ],
             [
               "number_translator.lua",
-              66,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              101,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              137,
-              75,
-              "NIL_OP"
-            ],
-            [
-              "search.lua",
-              150,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              150,
-              78,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              177,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              177,
-              59,
               "NIL_CALL"
             ],
             [
@@ -1019,29 +776,29 @@
             "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
             "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
-          "total_diagnostics": 74,
-          "actionable_diagnostics": 74,
+          "total_diagnostics": 78,
+          "actionable_diagnostics": 78,
           "by_category": {
             "PRIV": 1,
-            "NIL": 72,
+            "NIL": 76,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 72,
+            "NIL": 76,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 72,
+            "MEDIUM": 76,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 23,
+            "NIL_CALL": 29,
             "NIL_DEREF": 12,
-            "NIL_OP": 37,
+            "NIL_OP": 35,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -1053,13 +810,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 29.85,
-            "points_to": 21.19,
-            "taint": 27.39,
-            "nil": 47.53,
-            "hotpath": 1.55,
+            "load": 30.91,
+            "points_to": 21.95,
+            "taint": 28.48,
+            "nil": 74.16,
+            "hotpath": 1.66,
             "smt": 0.0,
-            "total": 127.51
+            "total": 157.15
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1281,32 +1038,8 @@
             ],
             [
               "number_translator.lua",
-              45,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              46,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               54,
               30,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              66,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              101,
-              8,
               "NIL_OP"
             ],
             [
@@ -1341,6 +1074,12 @@
             ],
             [
               "pin_cand_filter.lua",
+              75,
+              29,
+              "NIL_OP"
+            ],
+            [
+              "pin_cand_filter.lua",
               76,
               17,
               "NIL_CALL"
@@ -1362,6 +1101,30 @@
               110,
               12,
               "NIL_OP"
+            ],
+            [
+              "pin_cand_filter.lua",
+              110,
+              29,
+              "NIL_OP"
+            ],
+            [
+              "pin_cand_filter.lua",
+              113,
+              16,
+              "NIL_CALL"
+            ],
+            [
+              "pin_cand_filter.lua",
+              114,
+              25,
+              "NIL_CALL"
+            ],
+            [
+              "pin_cand_filter.lua",
+              116,
+              25,
+              "NIL_CALL"
             ],
             [
               "pin_cand_filter.lua",
@@ -1389,8 +1152,26 @@
             ],
             [
               "pin_cand_filter.lua",
+              131,
+              60,
+              "NIL_CALL"
+            ],
+            [
+              "pin_cand_filter.lua",
+              133,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "pin_cand_filter.lua",
               134,
               26,
+              "NIL_CALL"
+            ],
+            [
+              "pin_cand_filter.lua",
+              134,
+              58,
               "NIL_CALL"
             ],
             [
@@ -1565,29 +1346,29 @@
             "cold_word_drop/filter: dependency 'cold_word_drop/turn_down_words' could not be analyzed",
             "cold_word_drop/processor: dependency 'cold_word_drop/turn_down_words' could not be analyzed"
           ],
-          "total_diagnostics": 34,
-          "actionable_diagnostics": 34,
+          "total_diagnostics": 22,
+          "actionable_diagnostics": 22,
           "by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 32,
+            "NIL": 20,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 32,
+            "MEDIUM": 20,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 6,
-            "NIL_DEREF": 3,
-            "NIL_OP": 23,
+            "NIL_CALL": 1,
+            "NIL_DEREF": 1,
+            "NIL_OP": 18,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -1599,13 +1380,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.83,
-            "points_to": 20.5,
-            "taint": 27.55,
-            "nil": 33.55,
-            "hotpath": 1.24,
+            "load": 30.69,
+            "points_to": 25.13,
+            "taint": 28.54,
+            "nil": 71.63,
+            "hotpath": 1.41,
             "smt": 0.0,
-            "total": 114.66
+            "total": 157.4
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1682,24 +1463,6 @@
               "NIL_OP"
             ],
             [
-              "corrector.lua",
-              20,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              21,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "corrector.lua",
-              274,
-              37,
-              "NIL_CALL"
-            ],
-            [
               "date_translator.lua",
               50,
               12,
@@ -1767,68 +1530,14 @@
             ],
             [
               "number_translator.lua",
-              45,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              46,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               54,
               30,
               "NIL_OP"
             ],
             [
               "number_translator.lua",
-              66,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              101,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              137,
-              75,
-              "NIL_OP"
-            ],
-            [
-              "search.lua",
-              150,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              150,
-              78,
-              "NIL_CALL"
-            ],
-            [
-              "search.lua",
-              177,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "search.lua",
-              177,
-              59,
               "NIL_CALL"
             ],
             [
@@ -1886,640 +1595,50 @@
             "wanxiang/bit: dependency 'bit32' could not be analyzed",
             "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 174,
-          "actionable_diagnostics": 174,
+          "total_diagnostics": 134,
+          "actionable_diagnostics": 134,
           "by_category": {
             "PRIV": 5,
-            "NIL": 163,
+            "NIL": 123,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 163,
+            "NIL": 123,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 162,
+            "MEDIUM": 122,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 28,
-            "NIL_DEREF": 44,
-            "NIL_OP": 91,
+            "NIL_CALL": 23,
+            "NIL_DEREF": 36,
+            "NIL_OP": 64,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 205,
-            "pruned_unsat": 31,
-            "verified_sat": 90,
-            "unknown": 84
+            "checked": 134,
+            "pruned_unsat": 0,
+            "verified_sat": 92,
+            "unknown": 42
           },
           "timing_ms": {
-            "load": 225.51,
-            "points_to": 216.67,
-            "taint": 254.74,
-            "nil": 789.39,
-            "hotpath": 14.03,
-            "smt": 39527.33,
-            "total": 41027.66
+            "load": 235.35,
+            "points_to": 231.32,
+            "taint": 267.82,
+            "nil": 2063.75,
+            "hotpath": 14.85,
+            "smt": 28447.98,
+            "total": 31261.07
           },
-          "pruned_samples": [
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `sources_list` when reading `.size` without nil guard (origin: *:get_list())",
-              "file": "wanxiang/super_lookup.lua",
-              "line": 1593,
-              "col": 20,
-              "function": "wanxiang/super_lookup::f.init",
-              "trace": [
-                "origin: *:get_list()",
-                "wanxiang/super_lookup::f.init (BB9): %t17 = sources_list.size"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `cand` when reading `.text` without nil guard (origin: nil literal)",
-              "file": "wanxiang/context_reorder.lua",
-              "line": 486,
-              "col": 26,
-              "function": "wanxiang/context_reorder::wanxiang/context_reorder.<anon_3>",
-              "trace": [
-                "origin: nil literal",
-                "wanxiang/context_reorder::wanxiang/context_reorder.<anon_3> (BB7): %t11 = cand.text"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `t` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/input_statistics.lua",
-              "line": 175,
-              "col": 21,
-              "function": "wanxiang/input_statistics::parse_tail",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/input_statistics::parse_tail (BB17): %t19 = t < 0"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `month` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1211,
-              "col": 44,
-              "function": "wanxiang/shijian::get_ganzhi_info",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::get_ganzhi_info (BB15): %t18 = month < 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `month` of `>` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1211,
-              "col": 57,
-              "function": "wanxiang/shijian::get_ganzhi_info",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::get_ganzhi_info (BB18): %t20 = month > 12"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `month` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1390,
-              "col": 44,
-              "function": "wanxiang/shijian::is_valid_gregorian_date",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::is_valid_gregorian_date (BB9): %t10 = month < 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `month` of `>` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1390,
-              "col": 57,
-              "function": "wanxiang/shijian::is_valid_gregorian_date",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::is_valid_gregorian_date (BB12): %t12 = month > 12"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `day` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1390,
-              "col": 71,
-              "function": "wanxiang/shijian::is_valid_gregorian_date",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::is_valid_gregorian_date (BB15): %t14 = day < 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `day` of `<=` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1392,
-              "col": 31,
-              "function": "wanxiang/shijian::is_valid_gregorian_date",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::is_valid_gregorian_date (BB18): %t17 = day <= max_day"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `year` of `>` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1472,
-              "col": 35,
-              "function": "wanxiang/shijian::get_lunar_year_info",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::get_lunar_year_info (BB6): %t5 = year > 2100"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `year` of `-` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1474,
-              "col": 29,
-              "function": "wanxiang/shijian::get_lunar_year_info",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::get_lunar_year_info (BB9): %t9 = year - 1898"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `solar_year` of `>` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1508,
-              "col": 47,
-              "function": "wanxiang/shijian::GregorianToLunarInfo",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::GregorianToLunarInfo (BB11): %t14 = solar_year > 2100"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `solar_year` of `-` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1517,
-              "col": 22,
-              "function": "wanxiang/shijian::GregorianToLunarInfo",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::GregorianToLunarInfo (BB20): %t22 = solar_year - 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `year` of `>` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1558,
-              "col": 35,
-              "function": "wanxiang/shijian::LunarToGregorianInfo",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::LunarToGregorianInfo (BB14): %t18 = year > 2100"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `month` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1558,
-              "col": 63,
-              "function": "wanxiang/shijian::LunarToGregorianInfo",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::LunarToGregorianInfo (BB20): %t22 = month < 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `custom_formats` when reading `.size` without nil guard (origin: *:get_list())",
-              "file": "wanxiang/shijian.lua",
-              "line": 1882,
-              "col": 24,
-              "function": "wanxiang/shijian::QueryLunarInfo",
-              "trace": [
-                "origin: *:get_list()",
-                "wanxiang/shijian::QueryLunarInfo (BB15): %t26 = custom_formats.size"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `n` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/shijian.lua",
-              "line": 2127,
-              "col": 59,
-              "function": "wanxiang/shijian::get_nth_weekday",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/shijian::get_nth_weekday (BB18): %t17 = n < 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `configured` when reading `.size` without nil guard (origin: *:get_list())",
-              "file": "wanxiang/shijian.lua",
-              "line": 2303,
-              "col": 20,
-              "function": "wanxiang/shijian::build_configured_format_candidates",
-              "trace": [
-                "origin: *:get_list()",
-                "wanxiang/shijian::build_configured_format_candidates (BB5): %t6 = configured.size"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `diff_left` of method `:sub` without nil guard (origin: diff_left ~= nil (false))",
-              "file": "wanxiang/shijian.lua",
-              "line": 2489,
-              "col": 45,
-              "function": "wanxiang/shijian::translator",
-              "trace": [
-                "origin: diff_left ~= nil (false)",
-                "wanxiang/shijian::translator (BB21): %t36 = %mfn37(diff_left, 1, 4)"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `diff_left` of method `:sub` without nil guard (origin: diff_left ~= nil (false))",
-              "file": "wanxiang/shijian.lua",
-              "line": 2489,
-              "col": 76,
-              "function": "wanxiang/shijian::translator",
-              "trace": [
-                "origin: diff_left ~= nil (false)",
-                "wanxiang/shijian::translator (BB21): %t39 = %mfn40(diff_left, 5, 6)"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `diff_left` of method `:sub` without nil guard (origin: diff_left ~= nil (false))",
-              "file": "wanxiang/shijian.lua",
-              "line": 2489,
-              "col": 107,
-              "function": "wanxiang/shijian::translator",
-              "trace": [
-                "origin: diff_left ~= nil (false)",
-                "wanxiang/shijian::translator (BB21): %t42 = %mfn43(diff_left, 7, 8)"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `correction` when reading `.comment` without nil guard (origin: nil literal)",
-              "file": "wanxiang/super_comment_preedit.lua",
-              "line": 121,
-              "col": 12,
-              "function": "wanxiang/super_comment_preedit::CR.get_comment",
-              "trace": [
-                "origin: nil literal",
-                "wanxiang/super_comment_preedit::CR.get_comment (BB12): %t17 = correction.comment"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `correction` when reading `.comment` without nil guard (origin: nil literal)",
-              "file": "wanxiang/super_comment_preedit.lua",
-              "line": 118,
-              "col": 44,
-              "function": "wanxiang/super_comment_preedit::CR.get_comment",
-              "trace": [
-                "origin: nil literal",
-                "wanxiang/super_comment_preedit::CR.get_comment (BB13): %t13 = correction.comment"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `algebra_list` when reading `.size` without nil guard (origin: *:get_list())",
-              "file": "wanxiang/super_lookup.lua",
-              "line": 371,
-              "col": 16,
-              "function": "wanxiang/super_lookup::parse_and_separate_rules",
-              "trace": [
-                "origin: *:get_list()",
-                "wanxiang/super_lookup::parse_and_separate_rules (BB11): %t17 = algebra_list.size"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `seg` when reading `.selected_index` without nil guard (origin: *:back())",
-              "file": "wanxiang/super_processor.lua",
-              "line": 670,
-              "col": 23,
-              "function": "wanxiang/super_processor::handle_letter_select",
-              "trace": [
-                "origin: *:back()",
-                "wanxiang/super_processor::handle_letter_select (BB25): %t28 = seg.selected_index"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `pos` of `-` without nil guard (origin: string.find())",
-              "file": "wanxiang/super_replacer.lua",
-              "line": 431,
-              "col": 32,
-              "function": "wanxiang/super_replacer::parse_source_line",
-              "trace": [
-                "origin: string.find()",
-                "wanxiang/super_replacer::parse_source_line (BB1): %t7 = pos - 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `pos` of `+` without nil guard (origin: string.find())",
-              "file": "wanxiang/super_replacer.lua",
-              "line": 432,
-              "col": 31,
-              "function": "wanxiang/super_replacer::parse_source_line",
-              "trace": [
-                "origin: string.find()",
-                "wanxiang/super_replacer::parse_source_line (BB1): %t8 = pos + 1"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `value` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/super_sequence.lua",
-              "line": 75,
-              "col": 13,
-              "function": "wanxiang/super_sequence::to_integer",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/super_sequence::to_integer (BB1): %t11 = value < 0"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_OP",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on left operand `tick` of `<` without nil guard (origin: tonumber())",
-              "file": "wanxiang/super_sequence.lua",
-              "line": 91,
-              "col": 24,
-              "function": "wanxiang/super_sequence::parse_record_tail",
-              "trace": [
-                "origin: tonumber()",
-                "wanxiang/super_sequence::parse_record_tail (BB17): %t19 = tick < 0"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_CALL",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on receiver `db_name` of method `:gsub` without nil guard (origin: nil literal)",
-              "file": "wanxiang/super_sequence.lua",
-              "line": 159,
-              "col": 15,
-              "function": "wanxiang/super_sequence::resolve_db_name",
-              "trace": [
-                "origin: nil literal",
-                "wanxiang/super_sequence::resolve_db_name (BB7): %t8 = %mfn9(db_name, '\\\\', '/')"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            },
-            {
-              "rule_id": "NIL_DEREF",
-              "category": "NIL",
-              "severity": "MEDIUM",
-              "message": "Potential nil dereference on table `selected_candidate` when reading `.text` without nil guard (origin: *:get_selected_candidate())",
-              "file": "wanxiang/super_sequence.lua",
-              "line": 652,
-              "col": 16,
-              "function": "wanxiang/super_sequence::P.func",
-              "trace": [
-                "origin: *:get_selected_candidate()",
-                "wanxiang/super_sequence::P.func (BB11): %t24 = selected_candidate.text"
-              ],
-              "tags": [
-                "maybe-nil"
-              ],
-              "smt_status": "PRUNED_UNSAT",
-              "witness": null
-            }
-          ],
+          "pruned_samples": [],
           "priv_and_perf_findings": [
             {
               "rule_id": "PRIV_DYNAMIC_EXEC",
@@ -2777,12 +1896,6 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/auto_phrase.lua",
-              309,
-              5,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
@@ -2831,18 +1944,6 @@
               "NIL_CALL"
             ],
             [
-              "wanxiang/context_reorder.lua",
-              449,
-              97,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/custom_phrase.lua",
-              92,
-              37,
-              "NIL_DEREF"
-            ],
-            [
               "wanxiang/force_upper_aux.lua",
               174,
               30,
@@ -2858,12 +1959,6 @@
               "wanxiang/force_upper_aux.lua",
               207,
               25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              746,
-              59,
               "NIL_DEREF"
             ],
             [
@@ -2958,18 +2053,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1211,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              82,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1242,
               26,
               "NIL_OP"
@@ -3048,54 +2131,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1530,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              96,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1531,
-              43,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              76,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              101,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              112,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1571,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1572,
-              14,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1602,
               12,
               "NIL_OP"
@@ -3114,20 +2149,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              56,
-              "NIL_OP"
+              1935,
+              28,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1883,
-              36,
+              1937,
+              27,
               "NIL_CALL"
             ],
             [
@@ -3138,24 +2167,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2127,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              81,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2129,
-              52,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               2151,
               5,
               "NIL_OP"
@@ -3192,45 +2203,57 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2304,
-              25,
+              2475,
+              53,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2479,
+              13,
+              "NIL_DEREF"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2479,
+              28,
+              "NIL_DEREF"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2481,
+              13,
+              "NIL_DEREF"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2481,
+              28,
+              "NIL_DEREF"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2488,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
+              45,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2424,
-              19,
-              "NIL_OP"
+              2490,
+              77,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2424,
-              34,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2479,
-              13,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2479,
-              28,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2481,
-              13,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2481,
-              28,
-              "NIL_DEREF"
+              2490,
+              109,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
@@ -3246,14 +2269,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2639,
-              26,
+              2824,
+              35,
               "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
-              2827,
-              38,
+              2824,
+              53,
               "NIL_OP"
             ],
             [
@@ -3378,6 +2401,12 @@
             ],
             [
               "wanxiang/super_calculator.lua",
+              2807,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_calculator.lua",
               2898,
               16,
               "NIL_OP"
@@ -3402,12 +2431,6 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
-              95,
-              24,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
               99,
               24,
               "NIL_CALL"
@@ -3415,7 +2438,7 @@
             [
               "wanxiang/super_comment_preedit.lua",
               118,
-              16,
+              44,
               "NIL_OP"
             ],
             [
@@ -3431,22 +2454,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_filter.lua",
-              751,
-              33,
-              "NIL_OP"
-            ],
-            [
               "wanxiang/super_lookup.lua",
               211,
               49,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              372,
-              22,
-              "NIL_CALL"
             ],
             [
               "wanxiang/super_lookup.lua",
@@ -3485,36 +2496,6 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_lookup.lua",
-              1594,
-              23,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1622,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1623,
-              51,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1645,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1646,
-              35,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_processor.lua",
               199,
               39,
@@ -3531,12 +2512,6 @@
               283,
               32,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              525,
-              23,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_processor.lua",
@@ -3558,12 +2533,6 @@
             ],
             [
               "wanxiang/super_processor.lua",
-              672,
-              19,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
               705,
               48,
               "NIL_DEREF"
@@ -3579,18 +2548,6 @@
               283,
               31,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              429,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              496,
-              44,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -3667,12 +2624,6 @@
             [
               "wanxiang/super_replacer.lua",
               1543,
-              10,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1543,
               26,
               "NIL_OP"
             ],
@@ -3696,18 +2647,6 @@
             ],
             [
               "wanxiang/super_replacer.lua",
-              1554,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1555,
-              22,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
               1558,
               16,
               "NIL_OP"
@@ -3719,70 +2658,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_replacer.lua",
-              1681,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1682,
-              38,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              71,
-              34,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_symbols.lua",
               166,
               87,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              595,
-              20,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              91,
-              40,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              92,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              93,
-              42,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              511,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              512,
-              13,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              513,
-              20,
-              "NIL_CALL"
             ],
             [
               "wanxiang/wanxiang.lua",
@@ -3819,29 +2698,29 @@
             "wanxiang/bit: dependency 'bit32' could not be analyzed",
             "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 205,
-          "actionable_diagnostics": 205,
+          "total_diagnostics": 134,
+          "actionable_diagnostics": 134,
           "by_category": {
             "PRIV": 5,
-            "NIL": 194,
+            "NIL": 123,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 194,
+            "NIL": 123,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 193,
+            "MEDIUM": 122,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 32,
-            "NIL_DEREF": 53,
-            "NIL_OP": 109,
+            "NIL_CALL": 23,
+            "NIL_DEREF": 36,
+            "NIL_OP": 64,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -3854,13 +2733,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 222.46,
-            "points_to": 239.91,
-            "taint": 263.35,
-            "nil": 792.27,
-            "hotpath": 15.03,
-            "smt": 0.0,
-            "total": 1533.02
+            "load": 232.06,
+            "points_to": 242.98,
+            "taint": 267.19,
+            "nil": 2467.89,
+            "hotpath": 16.3,
+            "smt": 0.01,
+            "total": 3226.43
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -4108,12 +2987,6 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/auto_phrase.lua",
-              309,
-              5,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
@@ -4162,24 +3035,6 @@
               "NIL_CALL"
             ],
             [
-              "wanxiang/context_reorder.lua",
-              449,
-              97,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/context_reorder.lua",
-              486,
-              26,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/custom_phrase.lua",
-              92,
-              37,
-              "NIL_DEREF"
-            ],
-            [
               "wanxiang/force_upper_aux.lua",
               174,
               30,
@@ -4195,18 +3050,6 @@
               "wanxiang/force_upper_aux.lua",
               207,
               25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              175,
-              21,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              746,
-              59,
               "NIL_DEREF"
             ],
             [
@@ -4301,30 +3144,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1211,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              82,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1242,
               26,
               "NIL_OP"
@@ -4345,30 +3164,6 @@
               "wanxiang/shijian.lua",
               1273,
               24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1392,
-              31,
               "NIL_OP"
             ],
             [
@@ -4427,90 +3222,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1474,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1508,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1517,
-              22,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              96,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1531,
-              43,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              63,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              76,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              101,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              112,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1571,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1572,
-              14,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1602,
               12,
               "NIL_OP"
@@ -4529,26 +3240,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              56,
-              "NIL_OP"
+              1935,
+              28,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1882,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1883,
-              36,
+              1937,
+              27,
               "NIL_CALL"
             ],
             [
@@ -4559,30 +3258,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2127,
-              59,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              81,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2129,
-              52,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               2151,
               5,
               "NIL_OP"
@@ -4619,26 +3294,8 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2303,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2304,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              19,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              34,
+              2475,
+              53,
               "NIL_OP"
             ],
             [
@@ -4667,20 +3324,26 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
+              2488,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
               45,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              76,
+              2490,
+              77,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              107,
+              2490,
+              109,
               "NIL_CALL"
             ],
             [
@@ -4697,14 +3360,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2639,
-              26,
+              2824,
+              35,
               "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
-              2827,
-              38,
+              2824,
+              53,
               "NIL_OP"
             ],
             [
@@ -4829,6 +3492,12 @@
             ],
             [
               "wanxiang/super_calculator.lua",
+              2807,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_calculator.lua",
               2898,
               16,
               "NIL_OP"
@@ -4853,12 +3522,6 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
-              95,
-              24,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
               99,
               24,
               "NIL_CALL"
@@ -4866,20 +3529,8 @@
             [
               "wanxiang/super_comment_preedit.lua",
               118,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              118,
               44,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              121,
-              12,
-              "NIL_DEREF"
+              "NIL_OP"
             ],
             [
               "wanxiang/super_comment_preedit.lua",
@@ -4894,28 +3545,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_filter.lua",
-              751,
-              33,
-              "NIL_OP"
-            ],
-            [
               "wanxiang/super_lookup.lua",
               211,
               49,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              371,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              372,
-              22,
-              "NIL_CALL"
             ],
             [
               "wanxiang/super_lookup.lua",
@@ -4954,42 +3587,6 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_lookup.lua",
-              1593,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1594,
-              23,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1622,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1623,
-              51,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1645,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1646,
-              35,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_processor.lua",
               199,
               39,
@@ -5006,12 +3603,6 @@
               283,
               32,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              525,
-              23,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_processor.lua",
@@ -5033,18 +3624,6 @@
             ],
             [
               "wanxiang/super_processor.lua",
-              670,
-              23,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              672,
-              19,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
               705,
               48,
               "NIL_DEREF"
@@ -5060,30 +3639,6 @@
               283,
               31,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              429,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              431,
-              32,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              432,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              496,
-              44,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -5160,12 +3715,6 @@
             [
               "wanxiang/super_replacer.lua",
               1543,
-              10,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1543,
               26,
               "NIL_OP"
             ],
@@ -5189,18 +3738,6 @@
             ],
             [
               "wanxiang/super_replacer.lua",
-              1554,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1555,
-              22,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
               1558,
               16,
               "NIL_OP"
@@ -5212,94 +3749,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_replacer.lua",
-              1681,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1682,
-              38,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              75,
-              13,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              91,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              159,
-              15,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              652,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              71,
-              34,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_symbols.lua",
               166,
               87,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              595,
-              20,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              91,
-              40,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              92,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              93,
-              42,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              511,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              512,
-              13,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              513,
-              20,
-              "NIL_CALL"
             ],
             [
               "wanxiang/wanxiang.lua",
@@ -5337,29 +3790,29 @@
             "wanxiang/bit: dependency 'bit32' could not be analyzed",
             "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 196,
-          "actionable_diagnostics": 196,
+          "total_diagnostics": 126,
+          "actionable_diagnostics": 126,
           "by_category": {
             "PRIV": 5,
-            "NIL": 185,
+            "NIL": 115,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 185,
+            "NIL": 115,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 12,
-            "MEDIUM": 184,
+            "MEDIUM": 114,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 30,
-            "NIL_DEREF": 49,
-            "NIL_OP": 106,
+            "NIL_CALL": 22,
+            "NIL_DEREF": 31,
+            "NIL_OP": 62,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -5372,13 +3825,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 228.78,
-            "points_to": 218.94,
-            "taint": 260.54,
-            "nil": 796.3,
-            "hotpath": 15.03,
+            "load": 234.48,
+            "points_to": 219.56,
+            "taint": 266.4,
+            "nil": 1708.06,
+            "hotpath": 15.44,
             "smt": 0.0,
-            "total": 1519.59
+            "total": 2443.95
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -5666,40 +4119,10 @@
               "NIL_CALL"
             ],
             [
-              "wanxiang/context_reorder.lua",
-              449,
-              97,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/context_reorder.lua",
-              486,
-              26,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/custom_phrase.lua",
-              92,
-              37,
-              "NIL_DEREF"
-            ],
-            [
               "wanxiang/force_upper_aux.lua",
               174,
               30,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              175,
-              21,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              746,
-              59,
-              "NIL_DEREF"
             ],
             [
               "wanxiang/key_binder.lua",
@@ -5793,30 +4216,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1211,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              82,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1242,
               26,
               "NIL_OP"
@@ -5837,30 +4236,6 @@
               "wanxiang/shijian.lua",
               1273,
               24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1392,
-              31,
               "NIL_OP"
             ],
             [
@@ -5919,90 +4294,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1474,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1508,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1517,
-              22,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              96,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1531,
-              43,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              63,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              76,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              101,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              112,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1571,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1572,
-              14,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1602,
               12,
               "NIL_OP"
@@ -6021,26 +4312,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              56,
-              "NIL_OP"
+              1935,
+              28,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1882,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1883,
-              36,
+              1937,
+              27,
               "NIL_CALL"
             ],
             [
@@ -6051,30 +4330,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2127,
-              59,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              81,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2129,
-              52,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               2151,
               5,
               "NIL_OP"
@@ -6111,26 +4366,8 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2303,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2304,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              19,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              34,
+              2475,
+              53,
               "NIL_OP"
             ],
             [
@@ -6159,20 +4396,26 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
+              2488,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
               45,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              76,
+              2490,
+              77,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              107,
+              2490,
+              109,
               "NIL_CALL"
             ],
             [
@@ -6189,14 +4432,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2639,
-              26,
+              2824,
+              35,
               "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
-              2827,
-              38,
+              2824,
+              53,
               "NIL_OP"
             ],
             [
@@ -6321,6 +4564,12 @@
             ],
             [
               "wanxiang/super_calculator.lua",
+              2807,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_calculator.lua",
               2898,
               16,
               "NIL_OP"
@@ -6345,27 +4594,9 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
-              95,
-              24,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
               99,
               24,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              118,
-              44,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              121,
-              12,
-              "NIL_DEREF"
             ],
             [
               "wanxiang/super_english.lua",
@@ -6374,28 +4605,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_filter.lua",
-              751,
-              33,
-              "NIL_OP"
-            ],
-            [
               "wanxiang/super_lookup.lua",
               211,
               49,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              371,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              372,
-              22,
-              "NIL_CALL"
             ],
             [
               "wanxiang/super_lookup.lua",
@@ -6432,48 +4645,6 @@
               1536,
               60,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1593,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1594,
-              23,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1622,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1623,
-              51,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1645,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1646,
-              35,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1757,
-              50,
-              "NIL_DEREF"
             ],
             [
               "wanxiang/super_processor.lua",
@@ -6513,18 +4684,6 @@
             ],
             [
               "wanxiang/super_processor.lua",
-              670,
-              23,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              672,
-              19,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
               705,
               48,
               "NIL_DEREF"
@@ -6540,30 +4699,6 @@
               283,
               31,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              429,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              431,
-              32,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              432,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              496,
-              44,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -6640,26 +4775,8 @@
             [
               "wanxiang/super_replacer.lua",
               1543,
-              10,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1543,
               26,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1554,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1555,
-              22,
-              "NIL_DEREF"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -6674,94 +4791,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_replacer.lua",
-              1681,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1682,
-              38,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              75,
-              13,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              91,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              159,
-              15,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              652,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              71,
-              34,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_symbols.lua",
               166,
               87,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              595,
-              20,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              91,
-              40,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              92,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              93,
-              42,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              511,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              512,
-              13,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              513,
-              20,
-              "NIL_CALL"
             ],
             [
               "wanxiang/wanxiang.lua",
@@ -6798,29 +4831,29 @@
             "wanxiang/bit: dependency 'bit32' could not be analyzed",
             "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 556,
-          "actionable_diagnostics": 556,
+          "total_diagnostics": 583,
+          "actionable_diagnostics": 583,
           "by_category": {
             "PRIV": 5,
-            "NIL": 545,
+            "NIL": 572,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 545,
+            "NIL": 572,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
-            "HIGH": 17,
-            "MEDIUM": 537,
+            "HIGH": 11,
+            "MEDIUM": 570,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 123,
+            "NIL_CALL": 135,
             "NIL_DEREF": 162,
-            "NIL_OP": 260,
+            "NIL_OP": 275,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -6833,13 +4866,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 235.38,
-            "points_to": 226.96,
-            "taint": 263.17,
-            "nil": 1086.44,
-            "hotpath": 15.31,
-            "smt": 0.0,
-            "total": 1827.27
+            "load": 299.19,
+            "points_to": 270.92,
+            "taint": 285.73,
+            "nil": 1519.79,
+            "hotpath": 16.21,
+            "smt": 0.01,
+            "total": 2391.84
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -7430,6 +5463,18 @@
             ],
             [
               "wanxiang/input_statistics.lua",
+              506,
+              31,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              514,
+              27,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
               576,
               20,
               "NIL_DEREF"
@@ -7460,8 +5505,32 @@
             ],
             [
               "wanxiang/input_statistics.lua",
+              706,
+              48,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              706,
+              58,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              706,
+              64,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
               713,
               21,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              713,
+              26,
               "NIL_OP"
             ],
             [
@@ -7473,7 +5542,19 @@
             [
               "wanxiang/input_statistics.lua",
               720,
+              47,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              720,
               58,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/input_statistics.lua",
+              720,
+              63,
               "NIL_OP"
             ],
             [
@@ -8198,6 +6279,18 @@
             ],
             [
               "wanxiang/shijian.lua",
+              1935,
+              28,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              1937,
+              27,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
               1950,
               45,
               "NIL_OP"
@@ -8312,6 +6405,12 @@
             ],
             [
               "wanxiang/shijian.lua",
+              2475,
+              53,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
               2479,
               13,
               "NIL_DEREF"
@@ -8333,6 +6432,12 @@
               2481,
               28,
               "NIL_DEREF"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2488,
+              16,
+              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -8350,6 +6455,24 @@
               "wanxiang/shijian.lua",
               2489,
               107,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
+              45,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
+              77,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
+              109,
               "NIL_CALL"
             ],
             [
@@ -8380,6 +6503,30 @@
               "wanxiang/shijian.lua",
               2639,
               26,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2816,
+              37,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2821,
+              42,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2824,
+              35,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2824,
+              53,
               "NIL_OP"
             ],
             [
@@ -8540,6 +6687,12 @@
             ],
             [
               "wanxiang/super_calculator.lua",
+              2807,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_calculator.lua",
               2888,
               45,
               "NIL_OP"
@@ -8588,6 +6741,18 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
+              96,
+              24,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_comment_preedit.lua",
+              97,
+              39,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_comment_preedit.lua",
               98,
               27,
               "NIL_CALL"
@@ -8624,6 +6789,12 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
+              118,
+              44,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_comment_preedit.lua",
               121,
               12,
               "NIL_DEREF"
@@ -8651,6 +6822,12 @@
               324,
               33,
               "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_comment_preedit.lua",
+              405,
+              16,
+              "NIL_OP"
             ],
             [
               "wanxiang/super_comment_preedit.lua",
@@ -8716,6 +6893,18 @@
               "wanxiang/super_filter.lua",
               196,
               32,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_filter.lua",
+              196,
+              40,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_filter.lua",
+              196,
+              49,
               "NIL_OP"
             ],
             [
@@ -8932,6 +7121,12 @@
               "wanxiang/super_lookup.lua",
               238,
               44,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_lookup.lua",
+              239,
+              40,
               "NIL_OP"
             ],
             [
@@ -10415,29 +8610,29 @@
             "wanxiang/bit: dependency 'bit32' could not be analyzed",
             "wanxiang/random_tools: dependency 'bit32' could not be analyzed"
           ],
-          "total_diagnostics": 205,
-          "actionable_diagnostics": 205,
+          "total_diagnostics": 134,
+          "actionable_diagnostics": 134,
           "by_category": {
             "PRIV": 5,
-            "NIL": 194,
+            "NIL": 123,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 194,
+            "NIL": 123,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 193,
+            "MEDIUM": 122,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 32,
-            "NIL_DEREF": 53,
-            "NIL_OP": 109,
+            "NIL_CALL": 23,
+            "NIL_DEREF": 36,
+            "NIL_OP": 64,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -10450,13 +8645,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 226.08,
-            "points_to": 247.1,
-            "taint": 264.04,
-            "nil": 793.62,
-            "hotpath": 10.42,
+            "load": 229.76,
+            "points_to": 254.91,
+            "taint": 282.07,
+            "nil": 2105.23,
+            "hotpath": 10.38,
             "smt": 0.0,
-            "total": 1541.27
+            "total": 2882.34
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -10704,12 +8899,6 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/auto_phrase.lua",
-              309,
-              5,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
@@ -10758,24 +8947,6 @@
               "NIL_CALL"
             ],
             [
-              "wanxiang/context_reorder.lua",
-              449,
-              97,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/context_reorder.lua",
-              486,
-              26,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/custom_phrase.lua",
-              92,
-              37,
-              "NIL_DEREF"
-            ],
-            [
               "wanxiang/force_upper_aux.lua",
               174,
               30,
@@ -10791,18 +8962,6 @@
               "wanxiang/force_upper_aux.lua",
               207,
               25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              175,
-              21,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/input_statistics.lua",
-              746,
-              59,
               "NIL_DEREF"
             ],
             [
@@ -10897,30 +9056,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1211,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1211,
-              82,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1242,
               26,
               "NIL_OP"
@@ -10941,30 +9076,6 @@
               "wanxiang/shijian.lua",
               1273,
               24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              57,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1390,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1392,
-              31,
               "NIL_OP"
             ],
             [
@@ -11023,90 +9134,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1474,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1508,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1517,
-              22,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1530,
-              96,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1531,
-              43,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              63,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              76,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              101,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1558,
-              112,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1571,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1572,
-              14,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1602,
               12,
               "NIL_OP"
@@ -11125,26 +9152,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              56,
-              "NIL_OP"
+              1935,
+              28,
+              "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              1832,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1882,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1883,
-              36,
+              1937,
+              27,
               "NIL_CALL"
             ],
             [
@@ -11155,30 +9170,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2127,
-              59,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              68,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2127,
-              81,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2129,
-              52,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               2151,
               5,
               "NIL_OP"
@@ -11215,26 +9206,8 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2303,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2304,
-              25,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              19,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2424,
-              34,
+              2475,
+              53,
               "NIL_OP"
             ],
             [
@@ -11263,20 +9236,26 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
+              2488,
+              16,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/shijian.lua",
+              2490,
               45,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              76,
+              2490,
+              77,
               "NIL_CALL"
             ],
             [
               "wanxiang/shijian.lua",
-              2489,
-              107,
+              2490,
+              109,
               "NIL_CALL"
             ],
             [
@@ -11293,14 +9272,14 @@
             ],
             [
               "wanxiang/shijian.lua",
-              2639,
-              26,
+              2824,
+              35,
               "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
-              2827,
-              38,
+              2824,
+              53,
               "NIL_OP"
             ],
             [
@@ -11425,6 +9404,12 @@
             ],
             [
               "wanxiang/super_calculator.lua",
+              2807,
+              20,
+              "NIL_CALL"
+            ],
+            [
+              "wanxiang/super_calculator.lua",
               2898,
               16,
               "NIL_OP"
@@ -11449,12 +9434,6 @@
             ],
             [
               "wanxiang/super_comment_preedit.lua",
-              95,
-              24,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
               99,
               24,
               "NIL_CALL"
@@ -11462,20 +9441,8 @@
             [
               "wanxiang/super_comment_preedit.lua",
               118,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              118,
               44,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              121,
-              12,
-              "NIL_DEREF"
+              "NIL_OP"
             ],
             [
               "wanxiang/super_comment_preedit.lua",
@@ -11490,28 +9457,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_filter.lua",
-              751,
-              33,
-              "NIL_OP"
-            ],
-            [
               "wanxiang/super_lookup.lua",
               211,
               49,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              371,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              372,
-              22,
-              "NIL_CALL"
             ],
             [
               "wanxiang/super_lookup.lua",
@@ -11550,42 +9499,6 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_lookup.lua",
-              1593,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1594,
-              23,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1622,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1623,
-              51,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1645,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_lookup.lua",
-              1646,
-              35,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_processor.lua",
               199,
               39,
@@ -11602,12 +9515,6 @@
               283,
               32,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              525,
-              23,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_processor.lua",
@@ -11629,18 +9536,6 @@
             ],
             [
               "wanxiang/super_processor.lua",
-              670,
-              23,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              672,
-              19,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
               705,
               48,
               "NIL_DEREF"
@@ -11656,30 +9551,6 @@
               283,
               31,
               "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              429,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              431,
-              32,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              432,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              496,
-              44,
-              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -11756,12 +9627,6 @@
             [
               "wanxiang/super_replacer.lua",
               1543,
-              10,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1543,
               26,
               "NIL_OP"
             ],
@@ -11785,18 +9650,6 @@
             ],
             [
               "wanxiang/super_replacer.lua",
-              1554,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1555,
-              22,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
               1558,
               16,
               "NIL_OP"
@@ -11808,94 +9661,10 @@
               "NIL_DEREF"
             ],
             [
-              "wanxiang/super_replacer.lua",
-              1681,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              1682,
-              38,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              75,
-              13,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              91,
-              24,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              159,
-              15,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_sequence.lua",
-              652,
-              16,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              71,
-              34,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_symbols.lua",
               166,
               87,
               "NIL_OP"
-            ],
-            [
-              "wanxiang/super_symbols.lua",
-              595,
-              20,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              91,
-              40,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              92,
-              47,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_tips.lua",
-              93,
-              42,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              511,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              512,
-              13,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/unicode_conversion.lua",
-              513,
-              20,
-              "NIL_CALL"
             ],
             [
               "wanxiang/wanxiang.lua",
@@ -11968,13 +9737,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 6.85,
-            "points_to": 1.34,
-            "taint": 1.01,
-            "nil": 0.67,
-            "hotpath": 0.3,
-            "smt": 73.23,
-            "total": 83.41
+            "load": 6.89,
+            "points_to": 1.39,
+            "taint": 1.07,
+            "nil": 1.43,
+            "hotpath": 0.32,
+            "smt": 75.47,
+            "total": 86.58
           },
           "pruned_samples": [
             {
@@ -12583,13 +10352,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.27,
-            "points_to": 1.35,
-            "taint": 1.02,
-            "nil": 0.68,
-            "hotpath": 0.29,
+            "load": 2.39,
+            "points_to": 1.39,
+            "taint": 1.05,
+            "nil": 1.47,
+            "hotpath": 0.3,
             "smt": 0.0,
-            "total": 5.6
+            "total": 6.61
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -13212,13 +10981,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 1.93,
-            "points_to": 0.53,
-            "taint": 0.44,
-            "nil": 0.69,
-            "hotpath": 0.26,
+            "load": 2.02,
+            "points_to": 0.6,
+            "taint": 0.45,
+            "nil": 1.27,
+            "hotpath": 0.3,
             "smt": 0.0,
-            "total": 3.85
+            "total": 4.65
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -13879,13 +11648,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.22,
-            "points_to": 1.34,
-            "taint": 1.03,
-            "nil": 0.8,
-            "hotpath": 0.27,
+            "load": 2.17,
+            "points_to": 1.38,
+            "taint": 1.04,
+            "nil": 1.58,
+            "hotpath": 0.31,
             "smt": 0.0,
-            "total": 5.67
+            "total": 6.47
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -14602,13 +12371,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 2.03,
-            "points_to": 1.31,
-            "taint": 0.99,
-            "nil": 0.65,
-            "hotpath": 0.12,
+            "load": 2.18,
+            "points_to": 1.37,
+            "taint": 1.03,
+            "nil": 1.43,
+            "hotpath": 0.13,
             "smt": 0.0,
-            "total": 5.1
+            "total": 6.14
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
