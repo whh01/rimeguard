@@ -81,3 +81,9 @@ jobs:
           test -s /tmp/rimeguard-ci-out/report.json
           test -s /tmp/rimeguard-ci-out/cfg.dot
           test -s /tmp/rimeguard-ci-out/cg.dot
+
+      - name: Run end-to-end offline demo and verify wheel build
+        run: |
+          bash scripts/demo.sh /tmp/rimeguard-ci-demo
+          uv build --out-dir /tmp/rimeguard-ci-dist
+          test -n "$(ls -1 /tmp/rimeguard-ci-dist/*.whl)"
