@@ -78,6 +78,7 @@ class TaintResult:
     iterations: int = 0
     converged: bool = True
     incomplete_reasons: list[str] = field(default_factory=list)
+    assumed_absent: set[str] = field(default_factory=set)
 
 
 class InterproceduralTaintAnalyzer:
@@ -88,11 +89,13 @@ class InterproceduralTaintAnalyzer:
         pts_result: PointsToResult,
         rules: RuleConfig | None = None,
         max_iterations: int = 256,
+        absent_optional_modules: frozenset[str] = frozenset(),
     ) -> None:
         self.pts = pts_result
         self.program = pts_result.program
         self.rules = rules or load_rules()
         self.max_iterations = max_iterations
+        self.absent_optional_modules = absent_optional_modules
 
         self.var_taint: dict[VarKey, set[str]] = defaultdict(set)
         self.field_taint: dict[tuple[str, str], set[str]] = defaultdict(set)
@@ -183,16 +186,20 @@ class InterproceduralTaintAnalyzer:
                 break
 
         diags = self._collect_sink_diagnostics()
-        incomplete_reasons = self._incomplete_reasons(converged, iterations)
+        assumed_absent: set[str] = set()
+        incomplete_reasons = self._incomplete_reasons(converged, iterations, assumed_absent)
         return TaintResult(
             diagnostics=diags,
             offline_verified=is_offline_verified(diags, incomplete_reasons),
             iterations=iterations,
             converged=converged,
             incomplete_reasons=incomplete_reasons,
+            assumed_absent=assumed_absent,
         )
 
-    def _incomplete_reasons(self, converged: bool, iterations: int) -> list[str]:
+    def _incomplete_reasons(
+        self, converged: bool, iterations: int, assumed_absent: set[str]
+    ) -> list[str]:
         reasons: list[str] = []
         if not self.program.modules:
             reasons.append("no Lua modules were loaded")
@@ -207,12 +214,20 @@ class InterproceduralTaintAnalyzer:
                 reasons.append(
                     f"{mod_key}: {mod.degraded_control_flow_count} degraded control-flow construct(s)"
                 )
-        standard = {"io", "os", "string", "table", "math", "utf8", "coroutine", "debug", "package"}
+        standard = {
+            "io", "os", "string", "table", "math", "utf8", "coroutine", "debug", "package", "bit32"
+        }
         flagged = self.rules.network_modules | self.rules.dynamic_exec_modules
         for mod_key, imports in sorted(self.pts.external_requires.items()):
             for name in sorted(imports):
                 flagged_import = any(name == m or name.startswith(f"{m}.") for m in flagged)
                 if name not in standard and not flagged_import:
+                    if (
+                        name in self.absent_optional_modules
+                        and (mod_key, name) not in self.pts.required_externals
+                    ):
+                        assumed_absent.add(name)
+                        continue
                     reasons.append(f"{mod_key}: dependency {name!r} could not be analyzed")
         dynamic_modules = {self.program.func_to_module[s.qfunc_id] for s in self.pts.dynamic_imports}
         for mod_key in sorted(dynamic_modules):
@@ -632,10 +647,12 @@ def analyze_taint(
     rules: RuleConfig | None = None,
     *,
     max_iterations: int = 256,
+    absent_optional_modules: frozenset[str] = frozenset(),
 ) -> TaintResult:
     """Run interprocedural privacy taint analysis over a Program."""
     return InterproceduralTaintAnalyzer(
         pts_result,
         rules=rules,
         max_iterations=max_iterations,
+        absent_optional_modules=absent_optional_modules,
     ).analyze()

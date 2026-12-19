@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -190,6 +191,17 @@ def _parse_number(raw: str) -> int | float:
 
 
 @dataclass
+class _LabelScope:
+    # A goto in a child block sees its parent's current statement position.
+    position: int = 0
+    targets: dict[str, tuple[BasicBlock, int] | None] = field(default_factory=dict)
+
+
+def _jump_name(node: Node) -> str:
+    return next((_node_text(n) for n in node.named_children if n.type == "identifier"), "")
+
+
+@dataclass
 class _FuncCtx:
     """Mutable lowering context for a single IRFunction."""
 
@@ -201,6 +213,7 @@ class _FuncCtx:
     scopes: list[dict[str, str]] = field(default_factory=list)
     local_name_counts: dict[str, int] = field(default_factory=dict)
     all_declared_ir_names: set[str] = field(default_factory=set)
+    label_scopes: list[_LabelScope] = field(default_factory=list)
     break_targets: list[int] = field(default_factory=list)
     current_bb: BasicBlock = field(init=False)
 
@@ -329,7 +342,21 @@ class CFGBuilder:
         self.module.functions[top_id] = top_fn
 
         ctx = _FuncCtx(func=top_fn, outer_locals={}, is_top_level=True)
-        self._lower_block_children(ctx, root.children)
+        try:
+            self._lower_block_children(ctx, root.children)
+        except RecursionError:
+            # Discard partial CFGs and exports when nested statements exhaust the stack.
+            module = CFGBuilder(self.parse_result, self.module_name).module
+            module.top_level_id = top_id
+            stub = IRFunction(func_id=top_id, name="<top>", span=self._span(root))
+            module.functions[top_id] = stub
+            ctx = _FuncCtx(func=stub, outer_locals={}, is_top_level=True)
+            stub.has_degraded_control_flow = True
+            module.unsupported_count = module.degraded_control_flow_count = 1
+            module.warnings.append(f"{self.file_path}:1: nesting limit exceeded")
+            ctx.emit(UnsupportedStmt(kind="nesting_limit", raw_text=_node_text(root), span=stub.span))
+            ctx.terminate(Exit(span=stub.span))
+            return module
         if not ctx.current_bb.is_terminated:
             ctx.terminate(Exit(span=self._span(root)))
 
@@ -340,13 +367,55 @@ class CFGBuilder:
     # Statements
     # -----------------------------------------------------------------------
 
-    def _lower_block_children(self, ctx: _FuncCtx, children: list[Node]) -> None:
-        for child in children:
-            if not child.is_named:
-                continue
-            if child.type in ("comment", "empty_statement"):
-                continue
+    def _lower_block_children(
+        self, ctx: _FuncCtx, children: list[Node], *, repeat_body: bool = False
+    ) -> None:
+        statements = [
+            n for n in children if n.is_named and n.type not in ("comment", "empty_statement")
+        ]
+        scope = _LabelScope()
+        # Trailing labels are outside locals' scope except in repeat bodies
+        # where declarations remain visible in the until condition.
+        last_statement = next(
+            (i for i in reversed(range(len(statements))) if statements[i].type != "label_statement"),
+            -1,
+        )
+        last_local = -1
+        for i, child in enumerate(statements):
+            if child.type == "variable_declaration" or (
+                child.type == "function_declaration" and child.children[0].type == "local"
+            ):
+                last_local = i
+            elif child.type == "label_statement":
+                name = _jump_name(child)
+                if not name or name in scope.targets or any(
+                    name in outer.targets for outer in ctx.label_scopes
+                ):
+                    scope.targets[name] = None
+                    continue
+                barrier = last_local if repeat_body or i < last_statement else -1
+                scope.targets[name] = (ctx.new_block(f"label_{name}"), barrier)
+
+        ctx.label_scopes.append(scope)
+        for i, child in enumerate(statements):
+            scope.position = i
+            if child.type == "label_statement":
+                target = scope.targets[_jump_name(child)]
+                if target is not None:
+                    bb, _ = target
+                    ctx.terminate(Jump(target=bb.id, span=self._span(child)))
+                    ctx.switch_to(bb)
+                    continue
+            if child.type == "goto_statement":
+                name = _jump_name(child)
+                owner = next((s for s in reversed(ctx.label_scopes) if name in s.targets), None)
+                if owner and (target := owner.targets[name]) and owner.position > target[1]:
+                    ctx.terminate(Jump(target=target[0].id, span=self._span(child)))
+                    ctx.switch_to(ctx.new_block("unreachable"))
+                    continue
+            # Missing, ambiguous, or illegal jumps use the explicit degraded IR.
             self._lower_stmt(ctx, child)
+        ctx.label_scopes.pop()
 
     def _lower_block_node(self, ctx: _FuncCtx, block_node: Node | None, new_scope: bool = True) -> None:
         if block_node is None:
@@ -946,7 +1015,7 @@ class CFGBuilder:
         ctx.push_scope()
         ctx.break_targets.append(exit_bb.id)
         if body_node is not None:
-            self._lower_block_children(ctx, body_node.children)
+            self._lower_block_children(ctx, body_node.children, repeat_body=True)
         ctx.break_targets.pop()
 
         if not ctx.current_bb.is_terminated:
@@ -1099,77 +1168,50 @@ class CFGBuilder:
         return OpaqueExpr(reason=ntype, raw_text=_node_text(node))
 
     def _lower_binary_expr(self, ctx: _FuncCtx, node: Node) -> Operand:
-        op_node = node.child_by_field_name("operator")
-        left_node = node.child_by_field_name("left")
-        right_node = node.child_by_field_name("right")
-        op = _node_text(op_node)
+        """Drive suspended operands iteratively for both left- and right-deep chains."""
+        stack = [self._binary_frame(ctx, node)]
+        value = None
+        while stack:
+            try:
+                child = next(stack[-1]) if value is None else stack[-1].send(value)
+            except StopIteration as done:
+                value = done.value
+                stack.pop()
+                continue
+            if child is not None and child.type == "binary_expression":
+                stack.append(self._binary_frame(ctx, child))
+                value = None
+            else:
+                value = self._lower_expr(ctx, child) if child is not None else Const(None, "nil")
+        assert value is not None
+        return value
+
+    def _binary_frame(
+        self, ctx: _FuncCtx, node: Node
+    ) -> Generator[Node | None, Operand, Operand]:
+        op = _node_text(node.child_by_field_name("operator"))
         span = self._span(node)
+        lhs = yield node.child_by_field_name("left")
+        if op not in ("or", "and"):
+            rhs = yield node.child_by_field_name("right")
+            dst = ctx.new_temp()
+            ctx.emit(BinaryOp(dst=dst, op=op, left=lhs, right=rhs, span=span))
+            return dst
 
-        # Lua short-circuit value-returning `or` / `and` desugared into CFG branches
-        if op == "or":
-            return self._lower_short_circuit_or(ctx, left_node, right_node, span)
-        if op == "and":
-            return self._lower_short_circuit_and(ctx, left_node, right_node, span)
-
-        left = self._lower_expr(ctx, left_node) if left_node else Const(None, "nil")
-        right = self._lower_expr(ctx, right_node) if right_node else Const(None, "nil")
-        dst = ctx.new_temp()
-        ctx.emit(BinaryOp(dst=dst, op=op, left=left, right=right, span=span))
-        return dst
-
-    def _lower_short_circuit_or(
-        self,
-        ctx: _FuncCtx,
-        left_node: Node | None,
-        right_node: Node | None,
-        span: SourceSpan,
-    ) -> Var:
-        lhs = self._lower_expr(ctx, left_node) if left_node else Const(None, "nil")
-        res = ctx.new_temp("%or")
-
-        true_bb = ctx.new_block("or_lhs")
-        rhs_bb = ctx.new_block("or_rhs")
-        merge_bb = ctx.new_block("or_merge")
-
-        ctx.terminate(Branch(cond=lhs, true_target=true_bb.id, false_target=rhs_bb.id, span=span))
-
-        ctx.switch_to(true_bb)
+        # Short-circuit results retain the selected operand's value.
+        res = ctx.new_temp(f"%{op}")
+        lhs_bb = ctx.new_block(f"{op}_lhs")
+        rhs_bb = ctx.new_block(f"{op}_rhs")
+        merge_bb = ctx.new_block(f"{op}_merge")
+        yes, no = (lhs_bb, rhs_bb) if op == "or" else (rhs_bb, lhs_bb)
+        ctx.terminate(Branch(cond=lhs, true_target=yes.id, false_target=no.id, span=span))
+        ctx.switch_to(lhs_bb)
         ctx.emit(Assign(dst=res, src=lhs, span=span))
         ctx.terminate(Jump(target=merge_bb.id, span=span))
-
         ctx.switch_to(rhs_bb)
-        rhs = self._lower_expr(ctx, right_node) if right_node else Const(None, "nil")
+        rhs = yield node.child_by_field_name("right")
         ctx.emit(Assign(dst=res, src=rhs, span=span))
         ctx.terminate(Jump(target=merge_bb.id, span=span))
-
-        ctx.switch_to(merge_bb)
-        return res
-
-    def _lower_short_circuit_and(
-        self,
-        ctx: _FuncCtx,
-        left_node: Node | None,
-        right_node: Node | None,
-        span: SourceSpan,
-    ) -> Var:
-        lhs = self._lower_expr(ctx, left_node) if left_node else Const(None, "nil")
-        res = ctx.new_temp("%and")
-
-        rhs_bb = ctx.new_block("and_rhs")
-        false_bb = ctx.new_block("and_lhs")
-        merge_bb = ctx.new_block("and_merge")
-
-        ctx.terminate(Branch(cond=lhs, true_target=rhs_bb.id, false_target=false_bb.id, span=span))
-
-        ctx.switch_to(rhs_bb)
-        rhs = self._lower_expr(ctx, right_node) if right_node else Const(None, "nil")
-        ctx.emit(Assign(dst=res, src=rhs, span=span))
-        ctx.terminate(Jump(target=merge_bb.id, span=span))
-
-        ctx.switch_to(false_bb)
-        ctx.emit(Assign(dst=res, src=lhs, span=span))
-        ctx.terminate(Jump(target=merge_bb.id, span=span))
-
         ctx.switch_to(merge_bb)
         return res
 

@@ -328,6 +328,7 @@ class PointsToResult:
     call_spans: dict[CallSiteId, SourceSpan | None] = field(default_factory=dict)
     require_edges: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     external_requires: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
+    required_externals: set[tuple[str, str]] = field(default_factory=set)
     external_imports: dict[CallSiteId, str] = field(default_factory=dict)
     dynamic_imports: set[CallSiteId] = field(default_factory=set)
     connect_callbacks: set[str] = field(default_factory=set)
@@ -693,6 +694,8 @@ class PointsToAnalyzer:
         site: CallSiteId,
         args: tuple[Operand, ...],
         dsts: tuple[Var, ...],
+        *,
+        protected: bool = False,
     ) -> bool:
         if not args or not isinstance(args[0], Const) or args[0].kind != "string":
             self.result.dynamic_imports.add(site)
@@ -718,6 +721,8 @@ class PointsToAnalyzer:
             ):
                 changed = True
         else:
+            if not protected:
+                self.result.required_externals.add((mod_key, req_name))
             self.result.external_imports[site] = req_name
             if req_name not in self.result.external_requires[mod_key]:
                 self.result.external_requires[mod_key].add(req_name)
@@ -801,7 +806,7 @@ class PointsToAnalyzer:
                     if self._add_file_handle(dst, forwarded_args):
                         changed = True
                 if obj.name == "require" and self._handle_require(
-                    mod_key, mod, caller_qfid, site, forwarded_args, forwarded_dsts
+                    mod_key, mod, caller_qfid, site, forwarded_args, forwarded_dsts, protected=True
                 ):
                     changed = True
                 if obj.name not in self.result.external_calls[site]:

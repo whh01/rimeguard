@@ -24,7 +24,7 @@ def scan(target: Path, *options: str):
 
 def test_directory_module_ids_are_lossless(tmp_path: Path):
     (tmp_path / "lua").mkdir()
-    (tmp_path / "plugin.lua").write_text("goto done\n::done::\nreturn {}")
+    (tmp_path / "plugin.lua").write_text("goto missing\n::done::\nreturn {}")
     (tmp_path / "lua/plugin.lua").write_text("return {}")
     code, report = scan(tmp_path)
     assert code == 2
@@ -43,8 +43,8 @@ def test_single_file_loads_transitive_dependencies_once(tmp_path: Path, load: st
     entry = root / "entry.lua"
     entry.write_text("local import = require\nreturn " + load)
     (root / "pkg/init.lua").write_text('return require("child")')
-    (root / "pkg/child.lua").write_text('goto done\n::done::\nreturn require("entry")')
-    (root / "unrelated.lua").write_text("goto other\n::other::")
+    (root / "pkg/child.lua").write_text('goto missing\n::done::\nreturn require("entry")')
+    (root / "unrelated.lua").write_text("goto missing\n::other::")
     code, report = scan(entry)
     assert code == 2
     assert report["summary"]["modules"] == 3

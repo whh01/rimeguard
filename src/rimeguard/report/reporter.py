@@ -47,6 +47,7 @@ class ScanReport:
     elapsed_ms: float = 0.0
     require_edges: dict[str, set[str]] = field(default_factory=dict)
     incomplete_reasons: list[str] = field(default_factory=list)
+    assumed_absent: list[str] = field(default_factory=list)
 
     @property
     def is_complete(self) -> bool:
@@ -91,6 +92,7 @@ class ScanReport:
                 "offline_verified": self.offline_verified and self.is_complete,
                 "complete": self.is_complete,
                 "incomplete_reasons": list(self.incomplete_reasons),
+                "assumed_absent": list(self.assumed_absent),
                 "counts": {
                     "total": len(self.diagnostics),
                     "priv": cats["PRIV"],
@@ -170,6 +172,9 @@ def render_rich(
         f"PERF=[bold]{cats['PERF']}[/bold]  (Pruned UNSAT: {len(report.pruned_diagnostics)})\n"
         f"{smt_line}"
     )
+    if report.assumed_absent:
+        names = rich_escape(", ".join(report.assumed_absent))
+        panel_body += f"\n[yellow]Optional modules assumed absent:[/yellow] {names}"
     if report.incomplete_reasons:
         reasons = "; ".join(report.incomplete_reasons[:3])
         panel_body += f"\n[yellow]Incomplete Reasons:[/yellow] {rich_escape(reasons)}"
@@ -254,6 +259,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
         "",
     ]
 
+    if report.assumed_absent:
+        lines.extend(["Optional modules assumed absent: " + ", ".join(report.assumed_absent), ""])
     if report.incomplete_reasons:
         lines.extend(["## Incomplete Scan Warnings", ""])
         for reason in report.incomplete_reasons:

@@ -79,7 +79,13 @@ def test_networked_plugins_benchmark_full_pipeline_with_smt() -> None:
     ]
     refined = refine_diagnostics_with_smt(prog, diags)
 
-    assert refined.stats.pruned_unsat == 4
+    assert refined.stats.pruned_unsat == 5
+    assert [(d.line, d.rule_id) for d in refined.pruned if Path(d.file).name == "mode_guard.lua"] == [
+        (6, "PERF_HOTPATH_IO")
+    ]
+    assert [(d.line, d.rule_id) for d in refined.kept if Path(d.file).name == "mode_guard.lua"] == [
+        (10, "PERF_HOTPATH_IO")
+    ]
     kept_rules = {(Path(d.file).name, d.rule_id) for d in refined.kept}
     assert ("cloud_pinyin_translator.lua", "PRIV_NETWORK_EXFIL") in kept_rules
     assert ("telemetry_commit_logger.lua", "PRIV_NETWORK_EXFIL") in kept_rules
@@ -191,7 +197,7 @@ def test_evaluation_scores_individual_diagnostic_sites() -> None:
     run = evaluator["run_single"](NETWORKED_DIR, evaluator["ABLATION_CONFIGS"][0])
     score = evaluator["score_networked_ground_truth"]
     baseline = score(run)
-    assert (baseline["tp"], baseline["fp"], baseline["fn"]) == (18, 0, 0)
+    assert (baseline["tp"], baseline["fp"], baseline["fn"]) == (27, 0, 0)
 
     missing = ("obfuscated_loader.lua", 10, 16, "PRIV_DYNAMIC_EXEC")
     run["all_actionable_sites"].remove(missing)
@@ -226,3 +232,27 @@ def test_evaluation_checks_all_corpora_before_writing(
     assert failure.value.code == 2
     assert f"No Lua files found in {second}" in capsys.readouterr().err
     assert output.read_text(encoding="utf-8") == "previous results\n"
+
+
+def test_real_review_excludes_unlabelled_predictions():
+    evaluator = run_path(str(EVALUATOR))
+    digest = evaluator["ICE_HASH"]
+    positive, negative = evaluator["REVIEWED_SITES"][digest]
+    fp = min(negative)
+    fn = min(positive)
+    run = {"all_actionable_sites": [*(positive - {fn}), fp, ("unknown.lua", 1, 1, "NIL_OP")]}
+    score = evaluator["score_reviewed_sites"](run, digest)
+    assert score["fp_items"] == [fp] and score["fn_items"] == [fn]
+    assert score["unreviewed_predictions"] == 1
+
+
+def test_repeated_evaluation_only_applies_assumptions_to_pinned_tree(tmp_path: Path):
+    evaluator = run_path(str(EVALUATOR))
+    (tmp_path / "entry.lua").write_text('return pcall(require, "cold_word_drop/turn_down_words")')
+    results = evaluator["run_all"]((("rime-ice", tmp_path),), repeat=2)
+    entry = results["corpora"]["rime-ice"]
+    assert "reviewed_sites" not in entry
+    run = entry["runs"]["full_smt"]
+    assert run["privacy_gate"] == "INCOMPLETE_SCAN" and not run["assumed_absent"]
+    a, b = run["timing_samples_ms"]
+    assert run["timing_ms"]["total"] == (a["total"] + b["total"]) / 2

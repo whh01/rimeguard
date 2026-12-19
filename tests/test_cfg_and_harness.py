@@ -180,7 +180,8 @@ def test_unsupported_goto_degrades_gracefully_without_crash() -> None:
     -- 中文注释测试 UTF-8 偏移
     local function with_goto(n)
         for i = 1, n do
-            if i == 2 then goto continue end
+            if i == 2 then goto missing end
+            if i == 3 then goto unknown end
             ::continue::
         end
         return "完成"

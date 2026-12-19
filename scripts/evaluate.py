@@ -6,12 +6,13 @@ Runs systematic evaluations across:
   2. `benchmarks/real_world/rime_wanxiang/lua` (large real-world offline corpus)
   3. `benchmarks/networked_plugins` (networked, malicious, and benign ground-truth plugins)
 
-And compares 5 ablation configurations:
+And compares 6 ablation configurations:
   - full_smt:             Harness=ON,  BranchRef=ON,  LazyExempt=ON,  SMT=ON
   - no_smt:               Harness=ON,  BranchRef=ON,  LazyExempt=ON,  SMT=OFF
   - no_harness:           Harness=OFF, BranchRef=ON,  LazyExempt=ON,  SMT=OFF
   - no_branch_refinement: Harness=ON,  BranchRef=OFF, LazyExempt=ON,  SMT=OFF
   - no_lazy_exemption:    Harness=ON,  BranchRef=ON,  LazyExempt=OFF, SMT=OFF
+  - smt_without_branch:   Harness=ON,  BranchRef=OFF, LazyExempt=ON,  SMT=ON
 
 Usage:
     uv run python scripts/evaluate.py --out docs/eval_results.json
@@ -27,6 +28,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from statistics import median
 from time import perf_counter
 from typing import Any
 
@@ -101,6 +103,12 @@ ABLATION_CONFIGS: tuple[AblationConfig, ...] = (
         lazy_load_exemption=False,
         smt=False,
     ),
+    AblationConfig(
+        name="smt_without_branch",
+        label="SMT without Nil branch refinement",
+        branch_refinement=False,
+        smt=True,
+    ),
 )
 
 CORPORA: tuple[tuple[str, Path], ...] = (
@@ -111,8 +119,74 @@ CORPORA: tuple[tuple[str, Path], ...] = (
 
 DiagnosticSite = tuple[str, int, int, str]
 
+# Partial source review, keyed to the exact Lua tree. Unreviewed sites are unscored.
+# See docs/BENCHMARKS.md for the assumptions behind the negative labels.
+ICE_HASH = "1eb2c3b071160026e0b46602d55dad2f6e1b36165deb7ff99d5e0c543e58c959"
+WANXIANG_HASH = "d495f892017a94a190fa6d6266eeb4c8615f0646c3545ffbb67bbaf1aebefea9"
+REVIEWED_SITES: dict[str, tuple[set[DiagnosticSite], set[DiagnosticSite]]] = {
+    ICE_HASH: (
+        {
+            ("calc_translator.lua", 214, 36, "PRIV_DYNAMIC_EXEC"),
+            ("cold_word_drop/processor.lua", 20, 4, "NIL_OP"),
+            ("cold_word_drop/processor.lua", 36, 20, "PERF_HOTPATH_IO"),
+        },
+        {
+            ("date_translator.lua", line, col, "NIL_OP")
+            for line, cols in [(50, (12, 26)), (52, (16, 31)), (54, (16, 31)), (56, (16, 31))]
+            for col in cols
+        },
+    ),
+    WANXIANG_HASH: (
+        {
+            ("wanxiang/bit.lua", 88, 16, "PRIV_DYNAMIC_EXEC"),
+            ("wanxiang/random_tools.lua", 80, 16, "PRIV_DYNAMIC_EXEC"),
+            ("wanxiang/super_calculator.lua", 172, 22, "PRIV_DYNAMIC_EXEC"),
+            ("wanxiang/super_calculator.lua", 177, 22, "PRIV_DYNAMIC_EXEC"),
+            ("wanxiang/set_input_types.lua", 18, 32, "PRIV_FILE_WRITE"),
+            ("wanxiang/set_input_types.lua", 4, 20, "PERF_HOTPATH_IO"),
+            ("wanxiang/set_input_types.lua", 7, 31, "PERF_HOTPATH_IO"),
+            ("wanxiang/set_input_types.lua", 15, 20, "PERF_HOTPATH_IO"),
+            ("wanxiang/set_input_types.lua", 25, 15, "PERF_HOTPATH_IO"),
+        },
+        {
+            ("wanxiang/auto_phrase.lua", 271, 39, "NIL_DEREF"),
+            ("wanxiang/charset_filter.lua", 222, 23, "NIL_CALL"),
+            ("wanxiang/charset_filter.lua", 223, 23, "NIL_CALL"),
+            ("wanxiang/charset_filter.lua", 228, 22, "NIL_CALL"),
+            ("wanxiang/charset_filter.lua", 229, 23, "NIL_CALL"),
+            ("wanxiang/charset_filter.lua", 230, 23, "NIL_CALL"),
+            ("wanxiang/super_replacer.lua", 953, 34, "NIL_CALL"),
+            ("wanxiang/shijian.lua", 1602, 12, "NIL_OP"),
+            ("wanxiang/set_input_types.lua", 7, 31, "NIL_CALL"),
+            ("wanxiang/set_input_types.lua", 18, 32, "NIL_CALL"),
+        },
+    ),
+}
+
+
+def score_reviewed_sites(run: dict[str, Any], digest: str) -> dict[str, Any]:
+    positive, negative = REVIEWED_SITES[digest]
+    found = {tuple(site) for site in run["all_actionable_sites"]}
+    return {
+        "tp": len(positive & found),
+        "tn": len(negative - found),
+        "fp_items": sorted(negative & found),
+        "fn_items": sorted(positive - found),
+        "unreviewed_predictions": len(found - positive - negative),
+    }
+
+
 # Source annotations for actionable findings (corpus-relative file, line, column, rule).
 NETWORKED_GROUND_TRUTH: set[DiagnosticSite] = {
+    ("bounded_prefix_filter.lua", 4, 17, "PERF_FILTER_BOUNDED_BUFFER"),
+    ("input_log.lua", 3, 17, "PERF_HOTPATH_IO"),
+    ("input_log.lua", 5, 5, "PRIV_FILE_WRITE"),
+    ("mode_guard.lua", 10, 22, "PERF_HOTPATH_IO"),
+    ("selection_guard.lua", 9, 24, "NIL_DEREF"),
+    ("status_log.lua", 3, 17, "PERF_HOTPATH_IO"),
+    ("unchecked_reader.lua", 3, 18, "PERF_HOTPATH_IO"),
+    ("unchecked_reader.lua", 4, 20, "NIL_CALL"),
+    ("unchecked_reader.lua", 4, 20, "PERF_HOTPATH_IO"),
     ("cloud_pinyin_translator.lua", 6, 14, "PRIV_NETWORK_IMPORT"),
     ("cloud_pinyin_translator.lua", 20, 18, "PRIV_NETWORK_EXFIL"),
     ("eager_filter_lag.lua", 11, 27, "NIL_DEREF"),
@@ -170,7 +244,9 @@ def _serialize_diag(d: Diagnostic, root: Path) -> dict[str, Any]:
     return {**d.to_dict(), "file": _diagnostic_site(d, root)[0]}
 
 
-def run_single(target: Path, cfg: AblationConfig) -> dict[str, Any]:
+def run_single(
+    target: Path, cfg: AblationConfig, *, absent_optional_modules: frozenset[str] = frozenset()
+) -> dict[str, Any]:
     target = target.absolute()
     root = target if target.is_dir() else target.parent
     rules = load_rules()
@@ -182,7 +258,7 @@ def run_single(target: Path, cfg: AblationConfig) -> dict[str, Any]:
     pts = analyze_points_to(prog)
     t_pts = perf_counter()
 
-    taint_res = analyze_taint(pts, rules=rules)
+    taint_res = analyze_taint(pts, rules=rules, absent_optional_modules=absent_optional_modules)
     t_taint = perf_counter()
 
     nil_diags = analyze_nil(pts, rules=rules, branch_refinement=cfg.branch_refinement)
@@ -228,6 +304,7 @@ def run_single(target: Path, cfg: AblationConfig) -> dict[str, Any]:
         ),
         "privacy_gate": privacy_gate,
         "incomplete_reasons": incomplete_reasons,
+        "assumed_absent": sorted(taint_res.assumed_absent),
         "total_diagnostics": len(all_diags),
         "actionable_diagnostics": len(actionable),
         "by_category": {
@@ -302,7 +379,11 @@ def score_networked_ground_truth(run_result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def run_all(corpora: tuple[tuple[str, Path], ...] = CORPORA) -> dict[str, Any]:
+def run_all(
+    corpora: tuple[tuple[str, Path], ...] = CORPORA, *, repeat: int = 1
+) -> dict[str, Any]:
+    if repeat < 1:
+        raise ValueError("--repeat must be positive")
     # Validate every corpus before running any configuration or writing results.
     corpus_entries = {name: _corpus_metadata(path) for name, path in corpora}
     results: dict[str, Any] = {
@@ -315,6 +396,7 @@ def run_all(corpora: tuple[tuple[str, Path], ...] = CORPORA) -> dict[str, Any]:
             "z3": z3.get_version_string(),
             "system": platform.system(),
             "machine": platform.machine(),
+            "repeat": repeat,
         },
         "configurations": [asdict(cfg) for cfg in ABLATION_CONFIGS],
         "corpora": corpus_entries,
@@ -326,8 +408,28 @@ def run_all(corpora: tuple[tuple[str, Path], ...] = CORPORA) -> dict[str, Any]:
                 "fields": ["file", "line", "col", "rule_id"],
                 "expected_sites": sorted(NETWORKED_GROUND_TRUTH),
             }
+        digest = corpus_entry["lua_sha256"]
+        absent = frozenset({"cold_word_drop/turn_down_words"}) if digest == ICE_HASH else frozenset()
+        if digest in REVIEWED_SITES:
+            positive, negative = REVIEWED_SITES[digest]
+            corpus_entry["reviewed_sites"] = {
+                "positive": sorted(positive), "negative": sorted(negative)
+            }
         for cfg in ABLATION_CONFIGS:
-            res = run_single(corpus_path, cfg)
+            runs = [
+                run_single(corpus_path, cfg, absent_optional_modules=absent)
+                for _ in range(repeat)
+            ]
+            res = runs[0]
+            if repeat > 1:
+                for key in ("all_actionable_sites", "privacy_gate", "smt", "incomplete_reasons"):
+                    if any(r[key] != res[key] for r in runs[1:]):
+                        raise ValueError(f"Unstable {key} in {corpus_name}/{cfg.name}")
+                samples = [r["timing_ms"] for r in runs]
+                res["timing_samples_ms"] = samples
+                res["timing_ms"] = {k: median(s[k] for s in samples) for k in samples[0]}
+            if digest in REVIEWED_SITES:
+                res["reviewed_score"] = score_reviewed_sites(res, digest)
             if corpus_name == "networked_plugins":
                 res["ground_truth_score"] = score_networked_ground_truth(res)
             corpus_entry["runs"][cfg.name] = res
@@ -366,10 +468,11 @@ def main() -> None:
         default=REPO_ROOT / "docs" / "eval_results.json",
         help="Path to write JSON evaluation results.",
     )
+    parser.add_argument("--repeat", type=int, default=1, help="Report median of N runs per config.")
     args = parser.parse_args()
 
     try:
-        results = run_all(CORPORA)
+        results = run_all(CORPORA, repeat=args.repeat)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print_summary(results)

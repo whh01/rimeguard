@@ -196,6 +196,9 @@ def cg(
         bool,
         typer.Option("--harness/--no-harness", help="Attach Rime lifecycle synthetic_main harness."),
     ] = True,
+    max_iterations: Annotated[
+        int, typer.Option("--max-iterations", min=1, help="Points-to iteration budget.")
+    ] = 256,
 ) -> None:
     """Run table-field points-to analysis, cross-file require resolution, and Call Graph (Phase 2)."""
     prog = load_program(target, attach_harness=harness)
@@ -203,9 +206,16 @@ def cg(
         console.print(f"[yellow]No .lua files found under {target}[/yellow]")
         raise typer.Exit(code=2)
 
-    res = analyze_points_to(prog)
+    res = analyze_points_to(prog, max_iterations=max_iterations)
     total_req_edges = sum(len(v) for v in res.require_edges.values())
     total_ext_reqs = sum(len(v) for v in res.external_requires.values())
+
+    if not res.converged:
+        console.print(
+            f"[bold red]Points-to analysis did not converge within {res.iterations} iteration(s). "
+            "Call graph is incomplete. No DOT file written.[/bold red]"
+        )
+        raise typer.Exit(code=2)
 
     console.print(
         f"[bold green]Points-to & Call Graph converged in {res.iterations} iteration(s)[/bold green]\n"
@@ -237,6 +247,13 @@ def scan(
         Path,
         typer.Argument(exists=True, help="Lua file or directory to analyze."),
     ],
+    assume_absent: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--assume-absent",
+            help="Declare an optional pcall(require, name) module absent at runtime. Repeatable.",
+        ),
+    ] = None,
     rules: Annotated[
         Path | None,
         typer.Option("--rules", "-r", help="Optional custom YAML rules file."),
@@ -304,7 +321,9 @@ def scan(
         raise typer.Exit(code=2) from None
 
     pts = analyze_points_to(prog)
-    taint_res = analyze_taint(pts, rules=rule_cfg)
+    taint_res = analyze_taint(
+        pts, rules=rule_cfg, absent_optional_modules=frozenset(assume_absent or ())
+    )
     nil_diags = analyze_nil(pts, rules=rule_cfg, branch_refinement=branch_refinement)
     perf_diags = analyze_hotpath(pts, rules=rule_cfg, lazy_load_exemption=lazy_load_exemption)
 
@@ -333,6 +352,7 @@ def scan(
         elapsed_ms=elapsed_ms,
         require_edges=dict(pts.require_edges),
         incomplete_reasons=incomplete_reasons,
+        assumed_absent=sorted(taint_res.assumed_absent),
     )
 
     fmt_lower = fmt.lower()

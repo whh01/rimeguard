@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import math
 from collections import deque
+from copy import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any
@@ -57,6 +58,7 @@ KIND_OTHER = 4
 SAFE_ARITH_BOUND = 2**30
 
 EnvKey = tuple[str, str]
+_Path = list[tuple[int, bool | None]]
 
 
 @dataclass
@@ -194,10 +196,18 @@ class _PathEncoder:
         self.solver = solver
         self.fn = fn
         self._ver = 0
-        self.env: dict[EnvKey, _SymSlot] = {}
+        self.env: dict[EnvKey, _SymSlot | None] = {}
         self.initial_inputs: dict[str, _SymSlot] = {}
         # Variables that may be mutated by side effects of any function call
         self.mutable_shared_vars: set[EnvKey] = {("local", name) for name in fn.captured_vars}
+
+    def fork(self) -> _PathEncoder:
+        """Fork SSA bindings at a branch. The caller scopes Z3 assertions with push/pop."""
+        child = copy(self)
+        child.env = self.env.copy()
+        child.initial_inputs = self.initial_inputs.copy()
+        child.mutable_shared_vars = self.mutable_shared_vars.copy()
+        return child
 
     def _fresh_slot(self, tag: str, *, exact_num: bool = True) -> _SymSlot:
         self._ver += 1
@@ -232,7 +242,11 @@ class _PathEncoder:
     def get_var(self, var: Var) -> _SymSlot:
         key = self._track_var_mutability(var)
         slot = self.env.get(key)
-        if slot is None:
+        if slot is None and key in self.env:
+            # Havoc is lazy: repeated writes before a read need no solver symbols.
+            slot = self._fresh_slot(f"{key[1]}_havoc", exact_num=False)
+            self.env[key] = slot
+        elif slot is None:
             slot = self._fresh_slot(var.name)
             self.env[key] = slot
             if not var.name.startswith("%"):
@@ -263,9 +277,7 @@ class _PathEncoder:
         """Invalidate constraints on all globals, upvalues, and closure-captured locals."""
         for shared_key in list(self.mutable_shared_vars):
             if shared_key in self.env:
-                self.env[shared_key] = self._fresh_slot(
-                    f"{shared_key[1]}_havoc", exact_num=False
-                )
+                self.env[shared_key] = None
 
     def eval_operand(self, op: Operand) -> _SymSlot:
         if isinstance(op, Var):
@@ -535,23 +547,25 @@ class SMTPathRefiner:
         """Check feasibility of each diagnostic; prune UNSAT false positives and attach witnesses."""
         result = RefinementResult()
 
+        groups: dict[tuple[str, int], list[Diagnostic]] = {}
         for diag in diagnostics:
+            diag.smt_status = "UNKNOWN"
+            diag.witness = None
             fn = self.program.functions.get(diag.qfunc_id)
-            if fn is None or diag.block_id >= len(fn.blocks):
-                diag.smt_status = "UNKNOWN"
-                result.kept.append(diag)
-                result.stats.unknown += 1
+            if fn is None or not 0 <= diag.block_id < len(fn.blocks):
                 continue
-
+            groups.setdefault((diag.qfunc_id, diag.block_id), []).append(diag)
             result.stats.checked += 1
-            status, witness = self._check_diagnostic(fn, diag)
-            diag.smt_status = status
-            diag.witness = witness
 
-            if status == "PRUNED_UNSAT":
+        for (qfid, block_id), group in groups.items():
+            self._check_block(self.program.functions[qfid], block_id, group)
+
+        # Preserve report order even when diagnostics from several analyses interleave.
+        for diag in diagnostics:
+            if diag.smt_status == "PRUNED_UNSAT":
                 result.pruned.append(diag)
                 result.stats.pruned_unsat += 1
-            elif status == "VERIFIED_SAT_MODEL":
+            elif diag.smt_status == "VERIFIED_SAT_MODEL":
                 result.kept.append(diag)
                 result.stats.verified_sat += 1
             else:
@@ -560,61 +574,88 @@ class SMTPathRefiner:
 
         return result
 
-    def _check_diagnostic(
-        self,
-        fn: IRFunction,
-        diag: Diagnostic,
-    ) -> tuple[str, dict[str, Any] | None]:
+    def _check_block(self, fn: IRFunction, block_id: int, group: list[Diagnostic]) -> None:
         paths, truncated = _enumerate_bounded_paths(
-            fn,
-            diag.block_id,
-            loop_bound=self.loop_bound,
-            max_paths=self.max_paths,
+            fn, block_id, loop_bound=self.loop_bound, max_paths=self.max_paths
         )
+        if not truncated and not fn.has_degraded_control_flow:
+            # Provisional until every enumerated path has been checked.
+            for diag in group:
+                diag.smt_status = "PRUNED_UNSAT"
         if not paths:
-            if truncated or fn.has_degraded_control_flow:
-                return ("UNKNOWN", None)
-            return ("PRUNED_UNSAT", None)
+            return
 
-        any_unknown = False
-        for path in paths:
-            solver = z3.Solver()
-            solver.set("timeout", self.timeout_ms)
-            enc = _PathEncoder(solver, fn)
+        solver = z3.Solver()
+        solver.set("timeout", self.timeout_ms)
+        pending = sorted(group, key=lambda d: d.inst_idx)
+        # Iterative DFS over the prefix tree. A None frame restores the parent solver.
+        # Partition by full edge, including direction and the terminal (target, None).
+        stack: list[tuple[_PathEncoder, int, list[_Path]] | None] = [
+            (_PathEncoder(solver, fn), 0, paths)
+        ]
+        while stack and pending:
+            frame = stack.pop()
+            if frame is None:
+                solver.pop()
+                continue
+            parent, depth, subset = frame
+            solver.push()
+            stack.append(None)
+            enc = parent.fork()
+            while True:
+                edges: dict[tuple[int, bool | None, bool], list[_Path]] = {}
+                for path in subset:
+                    # A loop visit can be a stop on one path and a jump on another.
+                    edge = (*path[depth], depth == len(path) - 1)
+                    edges.setdefault(edge, []).append(path)
+                if len(edges) > 1:
+                    # A contradictory prefix rules out every suffix. Unknown proves nothing.
+                    if depth and solver.check() == z3.unsat:
+                        break
+                    for children in reversed(edges.values()):
+                        stack.append((enc, depth, children))
+                    break
 
-            for step_idx, (bb_id, taken) in enumerate(path):
+                bb_id, taken = subset[0][depth]
                 bb = fn.blocks[bb_id]
-                is_last = step_idx == len(path) - 1
-                stop_at = diag.inst_idx if is_last else len(bb.instructions)
+                if depth == len(subset[0]) - 1:
+                    self._check_targets(enc, pending)
+                    pending = [d for d in pending if d.smt_status != "VERIFIED_SAT_MODEL"]
+                    break
+                for inst in bb.instructions:
+                    enc.encode_instruction(inst)
+                if taken is not None and isinstance(bb.terminator, Branch):
+                    cond = enc.eval_operand(bb.terminator.cond).is_truthy
+                    solver.add(cond if taken else z3.Not(cond))
+                depth += 1
 
-                for i_idx in range(min(stop_at, len(bb.instructions))):
-                    enc.encode_instruction(bb.instructions[i_idx])
-
-                if is_last:
-                    if diag.category is Category.NIL and diag.inst_idx < len(bb.instructions):
-                        target_inst = bb.instructions[diag.inst_idx]
-                        if isinstance(target_inst, BinaryOp):
-                            l_slot = enc.eval_operand(target_inst.left)
-                            r_slot = enc.eval_operand(target_inst.right)
-                            solver.add(z3.Or(l_slot.is_nil, r_slot.is_nil))
-                        else:
-                            op = _target_nil_operand(target_inst)
-                            if op is not None:
-                                solver.add(enc.eval_operand(op).is_nil)
-                elif taken is not None and isinstance(bb.terminator, Branch):
-                    cond_slot = enc.eval_operand(bb.terminator.cond)
-                    solver.add(cond_slot.is_truthy if taken else z3.Not(cond_slot.is_truthy))
-
-            check_res = solver.check()
-            if check_res == z3.sat:
-                witness = enc.extract_witness(solver.model())
-                return ("VERIFIED_SAT_MODEL", witness)
-            if check_res == z3.unknown:
-                any_unknown = True
-
-        if any_unknown or truncated or fn.has_degraded_control_flow:
-            return ("UNKNOWN", None)
-        return ("PRUNED_UNSAT", None)
+    @staticmethod
+    def _check_targets(enc: _PathEncoder, pending: list[Diagnostic]) -> None:
+        """Check targets in instruction order, keeping nil assumptions local to each query."""
+        instructions = enc.fn.blocks[pending[0].block_id].instructions
+        cursor = 0
+        for diag in pending:
+            while cursor < min(diag.inst_idx, len(instructions)):
+                enc.encode_instruction(instructions[cursor])
+                cursor += 1
+            assumptions = []
+            if diag.category is Category.NIL and 0 <= diag.inst_idx < len(instructions):
+                target = instructions[diag.inst_idx]
+                if isinstance(target, BinaryOp):
+                    assumptions.append(z3.Or(
+                        enc.eval_operand(target.left).is_nil,
+                        enc.eval_operand(target.right).is_nil,
+                    ))
+                else:
+                    op = _target_nil_operand(target)
+                    if op is not None:
+                        assumptions.append(enc.eval_operand(op).is_nil)
+            status = enc.solver.check(*assumptions)
+            if status == z3.sat:
+                diag.smt_status = "VERIFIED_SAT_MODEL"
+                diag.witness = enc.extract_witness(enc.solver.model())
+            elif status == z3.unknown:
+                diag.smt_status = "UNKNOWN"
 
 
 def refine_diagnostics_with_smt(
