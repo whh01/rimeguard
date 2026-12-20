@@ -98,6 +98,14 @@ class RuleConfig:
     event_registrars: set[str] = field(default_factory=lambda: {"connect"})
 
     taint_sources: dict[str, list[str]] = field(default_factory=_default_sources)
+    network_severity: Severity = Severity.HIGH
+    network_tainted_severity: Severity = Severity.CRITICAL
+    exec_severity: Severity = Severity.CRITICAL
+    exec_always_alert: bool = True
+    dynamic_severity: Severity = Severity.HIGH
+    dynamic_tainted_severity: Severity = Severity.CRITICAL
+    dynamic_always_alert: bool = True
+    file_write_severity: Severity = Severity.HIGH
     network_modules: set[str] = field(default_factory=set)
     network_functions: set[str] = field(default_factory=set)
     exec_functions: set[str] = field(default_factory=set)
@@ -122,72 +130,127 @@ def default_rules_path() -> Path:
     return Path(__file__).resolve().parents[3] / "rules" / "rime_default.yaml"
 
 
+class _RulesLoader(yaml.SafeLoader):
+    """Reject duplicate keys instead of silently dropping a policy section."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node)
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("Expected non-empty string keys")
+            if key in keys:
+                raise ValueError(f"Duplicate rule key {key!r}")
+            keys.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+def _read_policy(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Rules file not found: {path}")
+    try:
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_RulesLoader)
+    except (yaml.YAMLError, RecursionError, OverflowError, TypeError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at line {mark.line + 1}" if mark else ""
+        raise ValueError(f"Invalid YAML{where}") from exc
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError("Expected a non-empty YAML mapping")
+    return raw
+
+
+def _merge_policy(base: dict, patch: dict, prefix: str = "") -> None:
+    """Validate leaf types and extend detection lists without erasing baseline coverage."""
+    for key, value in patch.items():
+        name = f"{prefix}.{key}" if prefix else key
+        if prefix == "taint.sources":
+            base.setdefault(key, [])
+        if key not in base:
+            raise ValueError(f"Unknown rule {name}")
+        current = base[key]
+        if type(value) is not type(current):
+            raise ValueError(f"{name} must be a {type(current).__name__}")
+        if isinstance(current, dict):
+            _merge_policy(current, value, name)
+            if "tainted_severity" in current and "severity" in value and "tainted_severity" not in value:
+                current["tainted_severity"] = current["severity"]
+        elif isinstance(current, list):
+            if any(not isinstance(v, str) or not v.strip() or v != v.strip() for v in value):
+                raise ValueError(f"{name} requires non-empty strings without surrounding whitespace")
+            if name in {"taint.sanitizers.functions", "taint.sinks.file_write.whitelist_paths"}:
+                base[key] = value
+                continue
+            if not value:
+                raise ValueError(f"{name} cannot be empty")
+            if (
+                name in {"rime_entries.cold_functions", "rime_entries.event_registrars"}
+                and set(value) != set(current)
+            ):
+                raise ValueError(f"{name} is fixed by the Rime lifecycle harness")
+            if name == "taint.sinks.file_write.functions":
+                for method in value:
+                    owner, _, field_name = method.partition(":")
+                    if owner not in {"file", "io.open"} or not field_name.isidentifier():
+                        raise ValueError(f"{name} expects file:method or io.open:method")
+            if prefix == "taint.sources":
+                for source in value:
+                    kind, _, target = source.partition(":")
+                    if not target or kind not in {"param", "field", "method", "call", "callback"}:
+                        raise ValueError(f"Invalid source selector in {name}")
+            base[key] = list(dict.fromkeys([*current, *value]))
+        elif name == "version" and value != 1:
+            raise ValueError("Only rules version 1 is supported")
+        elif key in {"severity", "tainted_severity"}:
+            base[key] = Severity(value).value
+        else:
+            base[key] = value
+
+
 def load_rules(path: Path | None = None) -> RuleConfig:
-    """Load a RuleConfig from YAML.
+    """Load bundled rules and optionally apply a validated overlay."""
+    raw = _read_policy(default_rules_path())
+    try:
+        return _build_rules(raw, path)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("Incomplete or invalid bundled rules") from exc
 
-    If an explicit `path` is provided and does not exist, raises FileNotFoundError
-    instead of silently falling back to defaults.
-    """
+
+def _build_rules(raw: dict, path: Path | None) -> RuleConfig:
+    if raw.get("version") != 1:
+        raise ValueError("Unsupported bundled rules version")
     if path is not None:
-        if not path.is_file():
-            raise FileNotFoundError(f"Rules file not found: {path}")
-        rules_file = path
-    else:
-        rules_file = default_rules_path()
-        if not rules_file.is_file():
-            return RuleConfig(
-                network_modules={"socket", "socket.http", "http", "luasocket", "curl"},
-                network_functions={"http.request", "socket.connect", "socket.tcp"},
-                exec_functions={"os.execute", "io.popen"},
-                dynamic_exec_modules={"ffi"},
-                dynamic_exec_functions={"load", "loadstring", "dofile", "loadfile", "package.loadlib"},
-                file_write_functions={"io.open:write", "file:write"},
-                file_write_whitelist=["rime.log", "user_dict"],
-                nil_nullable_apis={
-                    "io.open",
-                    "string.match",
-                    "string.find",
-                    "match",
-                    "find",
-                    "tonumber",
-                    "load",
-                    "loadstring",
-                    "loadfile",
-                    "os.getenv",
-                    "get_selected_candidate",
-                    "get_selected_segment",
-                    "get_string",
-                    "get_int",
-                    "get_bool",
-                    "get_double",
-                    "get_list",
-                    "get_map",
-                    "back",
-                },
-                hotpath_blocking_ops={"io.open", "io.lines", "os.execute", "io.popen", "file:read"},
-            )
-
-    raw = yaml.safe_load(rules_file.read_text(encoding="utf-8")) or {}
-    entries = raw.get("rime_entries", {})
-    taint = raw.get("taint", {})
-    sinks = taint.get("sinks", {})
-    hotpath = raw.get("hotpath", {})
-
+        _merge_policy(raw, _read_policy(path))
+    entries = raw["rime_entries"]
+    taint = raw["taint"]
+    sinks = taint["sinks"]
+    hotpath = raw["hotpath"]
+    network = sinks["network"]
+    command = sinks["exec"]
+    dynamic = sinks["dynamic_exec"]
+    write = sinks["file_write"]
     return RuleConfig(
-        hot_functions=set(entries.get("hot_functions", ["func"])),
-        cold_functions=set(entries.get("cold_functions", ["init", "fini"])),
-        event_registrars=set(entries.get("event_registrars", ["connect"])),
-        taint_sources=dict(taint["sources"]) if "sources" in taint else _default_sources(),
-        network_modules=set(sinks.get("network", {}).get("modules", [])),
-        network_functions=set(sinks.get("network", {}).get("functions", [])),
-        exec_functions=set(sinks.get("exec", {}).get("functions", [])),
-        dynamic_exec_modules=set(sinks.get("dynamic_exec", {}).get("modules", [])),
-        dynamic_exec_functions=set(sinks.get("dynamic_exec", {}).get("functions", [])),
-        file_write_functions=set(sinks.get("file_write", {}).get("functions", [])),
-        file_write_whitelist=list(sinks.get("file_write", {}).get("whitelist_paths", [])),
-        sanitizers=set(taint.get("sanitizers", {}).get("functions", [])),
-        nil_nullable_apis=set(raw.get("nil_nullable_apis", [])),
-        hotpath_blocking_ops=set(hotpath.get("blocking_ops", [])),
-        streaming_iterators=set(hotpath.get("streaming_iterators", ["iter"])),
-        yield_functions=set(hotpath.get("yield_functions", ["yield"])),
+        hot_functions=set(entries["hot_functions"]),
+        cold_functions=set(entries["cold_functions"]),
+        event_registrars=set(entries["event_registrars"]),
+        taint_sources=taint["sources"],
+        network_severity=Severity(network["severity"]),
+        network_tainted_severity=Severity(network["tainted_severity"]),
+        network_modules=set(network["modules"]),
+        network_functions=set(network["functions"]),
+        exec_severity=Severity(command["severity"]),
+        exec_always_alert=command["always_alert"],
+        exec_functions=set(command["functions"]),
+        dynamic_severity=Severity(dynamic["severity"]),
+        dynamic_tainted_severity=Severity(dynamic["tainted_severity"]),
+        dynamic_always_alert=dynamic["always_alert"],
+        dynamic_exec_modules=set(dynamic["modules"]),
+        dynamic_exec_functions=set(dynamic["functions"]),
+        file_write_severity=Severity(write["severity"]),
+        file_write_functions=set(write["functions"]),
+        file_write_whitelist=write["whitelist_paths"],
+        sanitizers=set(taint["sanitizers"]["functions"]),
+        nil_nullable_apis=set(raw["nil_nullable_apis"]),
+        hotpath_blocking_ops=set(hotpath["blocking_ops"]),
+        streaming_iterators=set(hotpath["streaming_iterators"]),
+        yield_functions=set(hotpath["yield_functions"]),
     )

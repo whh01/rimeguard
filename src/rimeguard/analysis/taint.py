@@ -9,7 +9,6 @@ from rimeguard.analysis.models import (
     Category,
     Diagnostic,
     RuleConfig,
-    Severity,
     is_offline_verified,
     load_rules,
 )
@@ -95,6 +94,9 @@ class InterproceduralTaintAnalyzer:
         self.program = pts_result.program
         self.rules = rules or load_rules()
         self.max_iterations = max_iterations
+        self.write_methods = {
+            name.partition(":")[2] for name in self.rules.file_write_functions
+        }
         self.absent_optional_modules = absent_optional_modules
 
         self.var_taint: dict[VarKey, set[str]] = defaultdict(set)
@@ -470,19 +472,21 @@ class InterproceduralTaintAnalyzer:
 
         if any(req == mod or req.startswith(f"{mod}.") for mod in self.rules.network_modules):
             rule_id = "PRIV_NETWORK_IMPORT"
-            message = f"Plugin imports network module `{req}` (violates offline guarantee)"
+            message = f"Plugin imports network module `{req}` (network import rule)"
+            severity = self.rules.network_severity
             tag = "network"
-        elif req in self.rules.dynamic_exec_modules:
+        elif any(req == m or req.startswith(f"{m}.") for m in self.rules.dynamic_exec_modules):
+            severity = self.rules.dynamic_severity
             rule_id = "PRIV_DYNAMIC_EXEC"
-            message = f"Plugin imports native FFI module `{req}` (bypasses static sandbox)"
-            tag = "ffi"
+            message = f"Plugin imports dynamic execution module `{req}`"
+            tag = "ffi" if req == "ffi" else "dynamic-exec"
         else:
             return None
 
         return Diagnostic(
             rule_id=rule_id,
             category=Category.PRIV,
-            severity=Severity.HIGH,
+            severity=severity,
             message=message,
             qfunc_id=site.qfunc_id,
             block_id=site.block_id,
@@ -526,7 +530,7 @@ class InterproceduralTaintAnalyzer:
                                 Diagnostic(
                                     rule_id="PRIV_NETWORK_EXFIL",
                                     category=Category.PRIV,
-                                    severity=Severity.CRITICAL,
+                                    severity=self.rules.network_tainted_severity,
                                     message=(
                                         f"Tainted data [{labels}] flows into network sink `{api}`"
                                     ),
@@ -543,7 +547,7 @@ class InterproceduralTaintAnalyzer:
                                 Diagnostic(
                                     rule_id="PRIV_NETWORK_CALL",
                                     category=Category.PRIV,
-                                    severity=Severity.HIGH,
+                                    severity=self.rules.network_severity,
                                     message=f"Network API call `{api}` detected in offline Rime plugin",
                                     qfunc_id=qfid,
                                     block_id=bb.id,
@@ -554,9 +558,9 @@ class InterproceduralTaintAnalyzer:
                                 )
                             )
 
-                    # Sink B: Shell / OS command execution (always alert)
+                    # Sink B: Shell / OS command execution
                     exec_hits = sorted(e for e in exts if e in self.rules.exec_functions)
-                    if exec_hits:
+                    if exec_hits and (arg_taint or self.rules.exec_always_alert):
                         api = exec_hits[0]
                         taint_note = (
                             f" with tainted data [{', '.join(sorted(arg_taint))}]"
@@ -567,7 +571,7 @@ class InterproceduralTaintAnalyzer:
                             Diagnostic(
                                 rule_id="PRIV_EXEC",
                                 category=Category.PRIV,
-                                severity=Severity.CRITICAL,
+                                severity=self.rules.exec_severity,
                                 message=f"External command execution `{api}`{taint_note}",
                                 qfunc_id=qfid,
                                 block_id=bb.id,
@@ -580,9 +584,12 @@ class InterproceduralTaintAnalyzer:
 
                     # Sink C: Dynamic code execution (`load`, `loadstring`, `dofile`, `package.loadlib`)
                     dyn_hits = sorted(e for e in exts if e in self.rules.dynamic_exec_functions)
-                    if dyn_hits:
+                    if dyn_hits and (arg_taint or self.rules.dynamic_always_alert):
                         api = dyn_hits[0]
-                        sev = Severity.CRITICAL if arg_taint else Severity.HIGH
+                        sev = (
+                            self.rules.dynamic_tainted_severity
+                            if arg_taint else self.rules.dynamic_severity
+                        )
                         taint_note = (
                             f" with tainted input [{', '.join(sorted(arg_taint))}]"
                             if arg_taint
@@ -604,7 +611,11 @@ class InterproceduralTaintAnalyzer:
                         )
 
                     # Sink D: Non-whitelisted file write (`f:write(tainted)`)
-                    if inst.method_name == "write" and isinstance(inst.receiver, Var):
+                    if (
+                        inst.is_method
+                        and isinstance(inst.receiver, Var)
+                        and inst.method_name in self.write_methods
+                    ):
                         paths = {
                             obj.path or "<dynamic path>"
                             for obj in self.pts.points_to(qfid, inst.receiver)
@@ -621,10 +632,10 @@ class InterproceduralTaintAnalyzer:
                                     Diagnostic(
                                         rule_id="PRIV_FILE_WRITE",
                                         category=Category.PRIV,
-                                        severity=Severity.HIGH,
+                                        severity=self.rules.file_write_severity,
                                         message=(
                                             f"Tainted data [{labels}] written to non-whitelisted "
-                                            f"file `{target_path}` via `:write()`"
+                                            f"file `{target_path}` via `:{inst.method_name}()`"
                                         ),
                                         qfunc_id=qfid,
                                         block_id=bb.id,

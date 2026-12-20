@@ -1,6 +1,6 @@
 {
   "runtime": {
-    "rimeguard": "0.1.0",
+    "rimeguard": "0.1.1",
     "python": "3.11.15",
     "tree-sitter": "0.27.0",
     "tree-sitter-lua": "0.5.0",
@@ -80,47 +80,47 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 22,
-          "actionable_diagnostics": 22,
+          "total_diagnostics": 14,
+          "actionable_diagnostics": 14,
           "by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 20,
+            "MEDIUM": 12,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 18,
+            "NIL_OP": 10,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 22,
+            "checked": 14,
             "pruned_unsat": 0,
-            "verified_sat": 22,
+            "verified_sat": 14,
             "unknown": 0
           },
           "timing_ms": {
-            "load": 32.8,
-            "points_to": 21.57,
-            "taint": 27.94,
-            "nil": 71.46,
-            "hotpath": 1.8,
-            "smt": 57.37,
-            "total": 213.46
+            "load": 30.88,
+            "points_to": 20.78,
+            "taint": 27.56,
+            "nil": 71.38,
+            "hotpath": 1.64,
+            "smt": 36.46,
+            "total": 192.93
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -199,54 +199,6 @@
               "NIL_OP"
             ],
             [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
-            ],
-            [
               "lunar.lua",
               73,
               8,
@@ -303,86 +255,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 32.8,
-              "points_to": 21.61,
-              "taint": 27.55,
-              "nil": 73.86,
-              "hotpath": 1.8,
-              "smt": 70.39,
-              "total": 228.01
+              "load": 30.88,
+              "points_to": 20.78,
+              "taint": 27.56,
+              "nil": 73.97,
+              "hotpath": 1.64,
+              "smt": 38.1,
+              "total": 192.93
             },
             {
-              "load": 32.41,
-              "points_to": 21.33,
-              "taint": 27.94,
-              "nil": 71.46,
-              "hotpath": 1.8,
-              "smt": 57.36,
-              "total": 212.3
+              "load": 30.36,
+              "points_to": 20.78,
+              "taint": 27.34,
+              "nil": 70.92,
+              "hotpath": 1.62,
+              "smt": 36.41,
+              "total": 187.43
             },
             {
-              "load": 34.48,
-              "points_to": 21.57,
-              "taint": 28.58,
-              "nil": 69.81,
-              "hotpath": 1.65,
-              "smt": 57.37,
-              "total": 213.46
+              "load": 33.54,
+              "points_to": 21.68,
+              "taint": 28.38,
+              "nil": 71.38,
+              "hotpath": 1.66,
+              "smt": 36.46,
+              "total": 193.11
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 11
           }
@@ -400,29 +303,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 22,
-          "actionable_diagnostics": 22,
+          "total_diagnostics": 14,
+          "actionable_diagnostics": 14,
           "by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 20,
+            "MEDIUM": 12,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 18,
+            "NIL_OP": 10,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -434,13 +337,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.81,
-            "points_to": 21.63,
-            "taint": 27.58,
-            "nil": 72.09,
-            "hotpath": 1.69,
+            "load": 31.1,
+            "points_to": 21.01,
+            "taint": 27.7,
+            "nil": 71.36,
+            "hotpath": 1.62,
             "smt": 0.0,
-            "total": 156.34
+            "total": 154.58
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -517,54 +420,6 @@
               "NIL_OP"
             ],
             [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
-            ],
-            [
               "lunar.lua",
               73,
               8,
@@ -621,86 +476,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 31.81,
-              "points_to": 58.09,
-              "taint": 28.7,
-              "nil": 72.09,
-              "hotpath": 1.69,
+              "load": 31.1,
+              "points_to": 21.01,
+              "taint": 28.03,
+              "nil": 71.36,
+              "hotpath": 1.65,
               "smt": 0.0,
-              "total": 192.38
+              "total": 153.15
             },
             {
-              "load": 34.63,
-              "points_to": 21.63,
-              "taint": 27.58,
-              "nil": 70.8,
-              "hotpath": 1.7,
+              "load": 33.19,
+              "points_to": 21.35,
+              "taint": 27.7,
+              "nil": 70.73,
+              "hotpath": 1.6,
               "smt": 0.0,
-              "total": 156.34
+              "total": 154.58
             },
             {
-              "load": 31.0,
-              "points_to": 21.06,
-              "taint": 27.51,
-              "nil": 73.96,
-              "hotpath": 1.69,
+              "load": 30.26,
+              "points_to": 20.9,
+              "taint": 27.68,
+              "nil": 74.12,
+              "hotpath": 1.62,
               "smt": 0.0,
-              "total": 155.21
+              "total": 154.58
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 11
           }
@@ -720,29 +526,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 22,
-          "actionable_diagnostics": 22,
+          "total_diagnostics": 14,
+          "actionable_diagnostics": 14,
           "by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 2,
-            "MEDIUM": 20,
+            "MEDIUM": 12,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 18,
+            "NIL_OP": 10,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -754,13 +560,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 30.6,
-            "points_to": 11.42,
-            "taint": 15.01,
-            "nil": 61.23,
-            "hotpath": 1.63,
+            "load": 30.16,
+            "points_to": 11.19,
+            "taint": 14.9,
+            "nil": 61.89,
+            "hotpath": 1.58,
             "smt": 0.0,
-            "total": 119.9
+            "total": 119.61
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -836,54 +642,6 @@
               "NIL_OP"
             ],
             [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
-            ],
-            [
               "lunar.lua",
               73,
               8,
@@ -940,86 +698,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 30.6,
-              "points_to": 11.33,
-              "taint": 15.01,
-              "nil": 60.59,
-              "hotpath": 1.62,
+              "load": 30.16,
+              "points_to": 11.19,
+              "taint": 14.9,
+              "nil": 61.78,
+              "hotpath": 1.59,
               "smt": 0.0,
-              "total": 119.15
+              "total": 119.61
             },
             {
-              "load": 30.44,
-              "points_to": 14.06,
-              "taint": 20.55,
-              "nil": 69.05,
-              "hotpath": 1.65,
+              "load": 29.99,
+              "points_to": 11.3,
+              "taint": 17.91,
+              "nil": 61.97,
+              "hotpath": 1.58,
               "smt": 0.0,
-              "total": 135.75
+              "total": 122.75
             },
             {
-              "load": 30.96,
-              "points_to": 11.42,
-              "taint": 14.65,
-              "nil": 61.23,
-              "hotpath": 1.63,
+              "load": 30.17,
+              "points_to": 10.92,
+              "taint": 14.78,
+              "nil": 61.89,
+              "hotpath": 1.53,
               "smt": 0.0,
-              "total": 119.9
+              "total": 119.29
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 11
           }
@@ -1037,29 +746,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 78,
-          "actionable_diagnostics": 78,
+          "total_diagnostics": 70,
+          "actionable_diagnostics": 70,
           "by_category": {
             "PRIV": 1,
-            "NIL": 76,
+            "NIL": 68,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 76,
+            "NIL": 68,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 76,
+            "MEDIUM": 68,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 29,
             "NIL_DEREF": 12,
-            "NIL_OP": 35,
+            "NIL_OP": 27,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -1071,13 +780,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.32,
-            "points_to": 21.55,
-            "taint": 27.84,
-            "nil": 74.15,
-            "hotpath": 1.7,
+            "load": 30.35,
+            "points_to": 21.02,
+            "taint": 27.49,
+            "nil": 72.69,
+            "hotpath": 1.56,
             "smt": 0.0,
-            "total": 157.57
+            "total": 156.35
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1206,54 +915,6 @@
               274,
               37,
               "NIL_CALL"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
             ],
             [
               "long_word_filter.lua",
@@ -1594,86 +1255,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 32.24,
-              "points_to": 25.95,
-              "taint": 27.84,
-              "nil": 74.15,
-              "hotpath": 1.71,
-              "smt": 0.0,
-              "total": 161.88
-            },
-            {
-              "load": 31.32,
-              "points_to": 21.31,
-              "taint": 30.66,
-              "nil": 72.07,
-              "hotpath": 1.7,
-              "smt": 0.0,
-              "total": 157.05
-            },
-            {
-              "load": 30.92,
-              "points_to": 21.55,
-              "taint": 27.58,
-              "nil": 75.95,
+              "load": 30.44,
+              "points_to": 24.45,
+              "taint": 27.61,
+              "nil": 72.29,
               "hotpath": 1.56,
               "smt": 0.0,
-              "total": 157.57
+              "total": 156.35
+            },
+            {
+              "load": 30.35,
+              "points_to": 20.96,
+              "taint": 27.49,
+              "nil": 72.69,
+              "hotpath": 1.59,
+              "smt": 0.0,
+              "total": 153.09
+            },
+            {
+              "load": 30.35,
+              "points_to": 21.02,
+              "taint": 27.43,
+              "nil": 76.44,
+              "hotpath": 1.56,
+              "smt": 0.0,
+              "total": 156.79
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 67
           }
@@ -1691,29 +1303,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 22,
-          "actionable_diagnostics": 22,
+          "total_diagnostics": 14,
+          "actionable_diagnostics": 14,
           "by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 20,
+            "NIL": 12,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 20,
+            "MEDIUM": 12,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 18,
+            "NIL_OP": 10,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -1725,13 +1337,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 30.95,
-            "points_to": 21.02,
-            "taint": 27.6,
-            "nil": 70.2,
-            "hotpath": 1.42,
+            "load": 30.42,
+            "points_to": 20.91,
+            "taint": 27.76,
+            "nil": 70.43,
+            "hotpath": 1.3,
             "smt": 0.0,
-            "total": 150.8
+            "total": 151.15
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1808,54 +1420,6 @@
               "NIL_OP"
             ],
             [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
-            ],
-            [
               "lunar.lua",
               73,
               8,
@@ -1912,86 +1476,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 30.61,
-              "points_to": 21.02,
-              "taint": 27.43,
-              "nil": 70.2,
-              "hotpath": 1.43,
+              "load": 30.71,
+              "points_to": 20.91,
+              "taint": 27.76,
+              "nil": 70.43,
+              "hotpath": 1.34,
               "smt": 0.0,
-              "total": 150.69
+              "total": 151.15
             },
             {
-              "load": 30.95,
-              "points_to": 25.01,
-              "taint": 27.6,
-              "nil": 71.05,
-              "hotpath": 1.38,
+              "load": 30.15,
+              "points_to": 24.24,
+              "taint": 27.63,
+              "nil": 70.13,
+              "hotpath": 1.3,
               "smt": 0.0,
-              "total": 156.0
+              "total": 153.47
             },
             {
-              "load": 31.02,
-              "points_to": 20.67,
-              "taint": 27.67,
-              "nil": 70.02,
-              "hotpath": 1.42,
+              "load": 30.42,
+              "points_to": 20.51,
+              "taint": 28.0,
+              "nil": 70.44,
+              "hotpath": 1.29,
               "smt": 0.0,
-              "total": 150.8
+              "total": 150.66
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 11
           }
@@ -2009,47 +1524,47 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 61,
-          "actionable_diagnostics": 61,
+          "total_diagnostics": 53,
+          "actionable_diagnostics": 53,
           "by_category": {
             "PRIV": 1,
-            "NIL": 59,
+            "NIL": 51,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 59,
+            "NIL": 51,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 59,
+            "MEDIUM": 51,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 21,
             "NIL_DEREF": 9,
-            "NIL_OP": 29,
+            "NIL_OP": 21,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 78,
+            "checked": 70,
             "pruned_unsat": 17,
-            "verified_sat": 31,
+            "verified_sat": 23,
             "unknown": 30
           },
           "timing_ms": {
-            "load": 33.16,
-            "points_to": 21.27,
-            "taint": 27.78,
-            "nil": 72.14,
-            "hotpath": 1.68,
-            "smt": 456.37,
-            "total": 613.62
+            "load": 32.68,
+            "points_to": 21.12,
+            "taint": 27.61,
+            "nil": 72.44,
+            "hotpath": 1.6,
+            "smt": 434.46,
+            "total": 590.37
           },
           "pruned_samples": [
             {
@@ -2476,54 +1991,6 @@
               "NIL_CALL"
             ],
             [
-              "date_translator.lua",
-              50,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              50,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              52,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              54,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "date_translator.lua",
-              56,
-              31,
-              "NIL_OP"
-            ],
-            [
               "long_word_filter.lua",
               28,
               12,
@@ -2790,86 +2257,37 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 33.16,
+              "load": 32.68,
+              "points_to": 20.85,
+              "taint": 27.64,
+              "nil": 73.31,
+              "hotpath": 1.61,
+              "smt": 434.29,
+              "total": 590.37
+            },
+            {
+              "load": 30.82,
               "points_to": 21.27,
-              "taint": 27.95,
-              "nil": 72.14,
-              "hotpath": 1.62,
-              "smt": 456.37,
-              "total": 612.51
+              "taint": 27.46,
+              "nil": 72.44,
+              "hotpath": 1.57,
+              "smt": 434.46,
+              "total": 588.02
             },
             {
-              "load": 31.53,
-              "points_to": 20.84,
-              "taint": 27.4,
-              "nil": 71.94,
-              "hotpath": 1.68,
-              "smt": 460.7,
-              "total": 614.09
-            },
-            {
-              "load": 34.05,
-              "points_to": 21.75,
-              "taint": 27.78,
-              "nil": 72.23,
-              "hotpath": 1.68,
-              "smt": 456.13,
-              "total": 613.62
+              "load": 33.36,
+              "points_to": 21.12,
+              "taint": 27.61,
+              "nil": 72.39,
+              "hotpath": 1.6,
+              "smt": 435.92,
+              "total": 592.0
             }
           ],
           "reviewed_score": {
             "tp": 3,
-            "tn": 0,
-            "fp_items": [
-              [
-                "date_translator.lua",
-                50,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                50,
-                26,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                52,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                54,
-                31,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                16,
-                "NIL_OP"
-              ],
-              [
-                "date_translator.lua",
-                56,
-                31,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 8,
+            "fp_items": [],
             "fn_items": [],
             "unreviewed_predictions": 50
           }
@@ -2965,48 +2383,48 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 127,
-          "actionable_diagnostics": 127,
+          "total_diagnostics": 124,
+          "actionable_diagnostics": 124,
           "by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 115,
+            "MEDIUM": 112,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 17,
             "NIL_DEREF": 35,
-            "NIL_OP": 64,
+            "NIL_OP": 61,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 127,
+            "checked": 124,
             "pruned_unsat": 0,
-            "verified_sat": 87,
+            "verified_sat": 84,
             "unknown": 40
           },
           "timing_ms": {
-            "load": 243.45,
-            "points_to": 243.56,
-            "taint": 262.66,
-            "nil": 2024.51,
-            "hotpath": 15.42,
-            "smt": 437.23,
-            "total": 3218.39
+            "load": 236.09,
+            "points_to": 222.83,
+            "taint": 260.87,
+            "nil": 2041.14,
+            "hotpath": 15.24,
+            "smt": 444.48,
+            "total": 3238.9
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -3387,18 +2805,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -3461,12 +2867,6 @@
               "wanxiang/shijian.lua",
               1445,
               53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
               "NIL_OP"
             ],
             [
@@ -4006,46 +3406,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 252.76,
-              "points_to": 257.23,
-              "taint": 258.43,
-              "nil": 2021.99,
-              "hotpath": 14.82,
-              "smt": 435.14,
-              "total": 3240.37
+              "load": 236.09,
+              "points_to": 221.89,
+              "taint": 257.59,
+              "nil": 1989.12,
+              "hotpath": 14.35,
+              "smt": 432.41,
+              "total": 3151.46
             },
             {
-              "load": 243.45,
-              "points_to": 225.69,
-              "taint": 262.84,
-              "nil": 2030.23,
-              "hotpath": 15.42,
-              "smt": 437.82,
-              "total": 3215.45
+              "load": 245.2,
+              "points_to": 222.83,
+              "taint": 260.87,
+              "nil": 2041.14,
+              "hotpath": 15.24,
+              "smt": 453.63,
+              "total": 3238.9
             },
             {
-              "load": 234.79,
-              "points_to": 243.56,
-              "taint": 262.66,
-              "nil": 2024.51,
-              "hotpath": 15.64,
-              "smt": 437.23,
-              "total": 3218.39
+              "load": 229.55,
+              "points_to": 236.54,
+              "taint": 262.23,
+              "nil": 2064.56,
+              "hotpath": 15.59,
+              "smt": 444.48,
+              "total": 3252.94
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 9,
-            "fp_items": [
-              [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 10,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 115
+            "unreviewed_predictions": 113
           }
         },
         "no_smt": {
@@ -4059,29 +3452,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 127,
-          "actionable_diagnostics": 127,
+          "total_diagnostics": 124,
+          "actionable_diagnostics": 124,
           "by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 115,
+            "MEDIUM": 112,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 17,
             "NIL_DEREF": 35,
-            "NIL_OP": 64,
+            "NIL_OP": 61,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -4094,13 +3487,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 238.76,
-            "points_to": 233.15,
-            "taint": 269.31,
-            "nil": 2053.31,
-            "hotpath": 16.08,
+            "load": 242.18,
+            "points_to": 244.97,
+            "taint": 275.15,
+            "nil": 2071.32,
+            "hotpath": 15.84,
             "smt": 0.0,
-            "total": 2823.31
+            "total": 2849.33
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -4469,18 +3862,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -4543,12 +3924,6 @@
               "wanxiang/shijian.lua",
               1445,
               53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
               "NIL_OP"
             ],
             [
@@ -5088,46 +4463,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 238.76,
-              "points_to": 229.57,
-              "taint": 263.42,
-              "nil": 2047.41,
-              "hotpath": 16.08,
+              "load": 242.18,
+              "points_to": 259.38,
+              "taint": 297.7,
+              "nil": 2088.09,
+              "hotpath": 16.49,
               "smt": 0.0,
-              "total": 2795.25
+              "total": 2903.84
             },
             {
-              "load": 242.63,
-              "points_to": 233.15,
-              "taint": 269.31,
-              "nil": 2062.31,
-              "hotpath": 15.9,
+              "load": 250.04,
+              "points_to": 237.34,
+              "taint": 275.15,
+              "nil": 2071.32,
+              "hotpath": 15.49,
               "smt": 0.0,
-              "total": 2823.31
+              "total": 2849.33
             },
             {
-              "load": 238.45,
-              "points_to": 240.55,
-              "taint": 282.92,
-              "nil": 2053.31,
-              "hotpath": 16.43,
+              "load": 228.72,
+              "points_to": 244.97,
+              "taint": 271.95,
+              "nil": 2035.0,
+              "hotpath": 15.84,
               "smt": 0.0,
-              "total": 2831.67
+              "total": 2796.49
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 9,
-            "fp_items": [
-              [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 10,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 115
+            "unreviewed_predictions": 113
           }
         },
         "no_harness": {
@@ -5143,29 +4511,29 @@
             "Rime lifecycle harness is disabled or missing"
           ],
           "assumed_absent": [],
-          "total_diagnostics": 119,
-          "actionable_diagnostics": 119,
+          "total_diagnostics": 116,
+          "actionable_diagnostics": 116,
           "by_category": {
             "PRIV": 5,
-            "NIL": 108,
+            "NIL": 105,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 108,
+            "NIL": 105,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 12,
-            "MEDIUM": 107,
+            "MEDIUM": 104,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 16,
             "NIL_DEREF": 30,
-            "NIL_OP": 62,
+            "NIL_OP": 59,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -5178,13 +4546,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 237.52,
-            "points_to": 217.31,
-            "taint": 255.69,
-            "nil": 1648.34,
-            "hotpath": 14.83,
+            "load": 234.76,
+            "points_to": 213.9,
+            "taint": 269.21,
+            "nil": 1665.63,
+            "hotpath": 14.93,
             "smt": 0.0,
-            "total": 2374.17
+            "total": 2381.07
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -5533,18 +4901,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -5607,12 +4963,6 @@
               "wanxiang/shijian.lua",
               1445,
               53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
               "NIL_OP"
             ],
             [
@@ -6122,46 +5472,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 237.52,
-              "points_to": 217.31,
-              "taint": 255.69,
-              "nil": 1648.34,
-              "hotpath": 15.32,
+              "load": 236.14,
+              "points_to": 213.9,
+              "taint": 249.93,
+              "nil": 1665.63,
+              "hotpath": 15.46,
               "smt": 0.0,
-              "total": 2374.17
+              "total": 2381.07
             },
             {
-              "load": 233.66,
-              "points_to": 233.88,
-              "taint": 255.35,
-              "nil": 1630.63,
-              "hotpath": 14.83,
+              "load": 234.76,
+              "points_to": 221.16,
+              "taint": 270.78,
+              "nil": 1684.9,
+              "hotpath": 14.93,
               "smt": 0.0,
-              "total": 2368.36
+              "total": 2426.53
             },
             {
-              "load": 246.94,
-              "points_to": 216.78,
-              "taint": 257.5,
-              "nil": 1660.33,
-              "hotpath": 14.59,
+              "load": 233.62,
+              "points_to": 209.79,
+              "taint": 269.21,
+              "nil": 1638.14,
+              "hotpath": 14.88,
               "smt": 0.0,
-              "total": 2396.14
+              "total": 2365.64
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 9,
-            "fp_items": [
-              [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 10,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 107
+            "unreviewed_predictions": 105
           }
         },
         "no_branch_refinement": {
@@ -6175,29 +5518,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 583,
-          "actionable_diagnostics": 583,
+          "total_diagnostics": 580,
+          "actionable_diagnostics": 580,
           "by_category": {
             "PRIV": 5,
-            "NIL": 572,
+            "NIL": 569,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 572,
+            "NIL": 569,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 11,
-            "MEDIUM": 570,
+            "MEDIUM": 567,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 135,
             "NIL_DEREF": 162,
-            "NIL_OP": 275,
+            "NIL_OP": 272,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -6210,13 +5553,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 238.49,
-            "points_to": 228.45,
-            "taint": 265.64,
-            "nil": 1407.5,
-            "hotpath": 15.91,
+            "load": 235.09,
+            "points_to": 241.51,
+            "taint": 261.15,
+            "nil": 1420.62,
+            "hotpath": 15.52,
             "smt": 0.0,
-            "total": 2176.0
+            "total": 2176.16
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -7275,18 +6618,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -7530,12 +6861,6 @@
               1577,
               73,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -9934,36 +9259,36 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 238.49,
-              "points_to": 224.89,
-              "taint": 261.01,
-              "nil": 1435.89,
-              "hotpath": 16.39,
+              "load": 234.68,
+              "points_to": 241.51,
+              "taint": 261.15,
+              "nil": 1422.16,
+              "hotpath": 16.65,
+              "smt": 0.0,
+              "total": 2176.16
+            },
+            {
+              "load": 238.19,
+              "points_to": 243.78,
+              "taint": 266.04,
+              "nil": 1420.62,
+              "hotpath": 15.52,
+              "smt": 0.0,
+              "total": 2184.14
+            },
+            {
+              "load": 235.09,
+              "points_to": 236.66,
+              "taint": 253.81,
+              "nil": 1409.06,
+              "hotpath": 15.08,
               "smt": 0.01,
-              "total": 2176.67
-            },
-            {
-              "load": 241.33,
-              "points_to": 228.45,
-              "taint": 282.81,
-              "nil": 1407.5,
-              "hotpath": 15.91,
-              "smt": 0.0,
-              "total": 2176.0
-            },
-            {
-              "load": 236.73,
-              "points_to": 245.46,
-              "taint": 265.64,
-              "nil": 1405.52,
-              "hotpath": 15.71,
-              "smt": 0.0,
-              "total": 2169.06
+              "total": 2149.71
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 0,
+            "tn": 1,
             "fp_items": [
               [
                 "wanxiang/auto_phrase.lua",
@@ -10014,12 +9339,6 @@
                 "NIL_CALL"
               ],
               [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ],
-              [
                 "wanxiang/super_replacer.lua",
                 953,
                 34,
@@ -10027,7 +9346,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 561
+            "unreviewed_predictions": 559
           }
         },
         "no_lazy_exemption": {
@@ -10041,29 +9360,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 127,
-          "actionable_diagnostics": 127,
+          "total_diagnostics": 124,
+          "actionable_diagnostics": 124,
           "by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 116,
+            "NIL": 113,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 10,
-            "MEDIUM": 115,
+            "MEDIUM": 112,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 17,
             "NIL_DEREF": 35,
-            "NIL_OP": 64,
+            "NIL_OP": 61,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -10076,13 +9395,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 238.63,
-            "points_to": 234.89,
-            "taint": 270.73,
-            "nil": 2075.16,
-            "hotpath": 10.46,
+            "load": 232.36,
+            "points_to": 236.58,
+            "taint": 262.65,
+            "nil": 2027.79,
+            "hotpath": 10.22,
             "smt": 0.0,
-            "total": 2831.49
+            "total": 2782.65
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -10451,18 +9770,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -10525,12 +9832,6 @@
               "wanxiang/shijian.lua",
               1445,
               53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
               "NIL_OP"
             ],
             [
@@ -11070,46 +10371,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 233.44,
-              "points_to": 242.25,
-              "taint": 259.79,
-              "nil": 2005.63,
-              "hotpath": 10.43,
+              "load": 228.73,
+              "points_to": 236.58,
+              "taint": 270.2,
+              "nil": 2041.66,
+              "hotpath": 10.32,
               "smt": 0.0,
-              "total": 2751.55
+              "total": 2787.5
             },
             {
-              "load": 238.63,
-              "points_to": 227.25,
-              "taint": 280.0,
-              "nil": 2075.16,
-              "hotpath": 10.46,
+              "load": 232.36,
+              "points_to": 249.66,
+              "taint": 262.65,
+              "nil": 2027.79,
+              "hotpath": 10.19,
               "smt": 0.0,
-              "total": 2831.49
+              "total": 2782.65
             },
             {
-              "load": 270.36,
-              "points_to": 234.89,
-              "taint": 270.73,
-              "nil": 2124.62,
-              "hotpath": 11.7,
+              "load": 237.27,
+              "points_to": 220.26,
+              "taint": 260.12,
+              "nil": 2003.8,
+              "hotpath": 10.22,
               "smt": 0.0,
-              "total": 2912.3
+              "total": 2731.67
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 9,
-            "fp_items": [
-              [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ]
-            ],
+            "tn": 10,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 115
+            "unreviewed_predictions": 113
           }
         },
         "smt_without_branch": {
@@ -11123,48 +10417,48 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 436,
-          "actionable_diagnostics": 436,
+          "total_diagnostics": 433,
+          "actionable_diagnostics": 433,
           "by_category": {
             "PRIV": 5,
-            "NIL": 425,
+            "NIL": 422,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 425,
+            "NIL": 422,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 11,
-            "MEDIUM": 423,
+            "MEDIUM": 420,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 91,
             "NIL_DEREF": 107,
-            "NIL_OP": 227,
+            "NIL_OP": 224,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 583,
+            "checked": 580,
             "pruned_unsat": 147,
-            "verified_sat": 157,
+            "verified_sat": 154,
             "unknown": 279
           },
           "timing_ms": {
-            "load": 244.77,
-            "points_to": 230.5,
-            "taint": 283.39,
-            "nil": 1440.22,
-            "hotpath": 16.44,
-            "smt": 3064.57,
-            "total": 5259.73
+            "load": 234.43,
+            "points_to": 222.21,
+            "taint": 261.66,
+            "nil": 1410.24,
+            "hotpath": 15.63,
+            "smt": 3037.88,
+            "total": 5187.49
           },
           "pruned_samples": [
             {
@@ -14765,18 +14059,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1242,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1244,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -14942,12 +14224,6 @@
               1577,
               73,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1602,
-              12,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -16806,36 +16082,36 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 244.85,
-              "points_to": 261.31,
-              "taint": 283.39,
-              "nil": 1515.98,
-              "hotpath": 17.84,
-              "smt": 3082.57,
-              "total": 5405.95
+              "load": 228.69,
+              "points_to": 236.25,
+              "taint": 254.71,
+              "nil": 1410.24,
+              "hotpath": 15.45,
+              "smt": 2966.65,
+              "total": 5112.0
             },
             {
-              "load": 244.77,
-              "points_to": 230.5,
-              "taint": 267.95,
-              "nil": 1440.22,
-              "hotpath": 16.1,
-              "smt": 3042.84,
-              "total": 5242.39
+              "load": 242.56,
+              "points_to": 222.21,
+              "taint": 261.66,
+              "nil": 1425.87,
+              "hotpath": 16.02,
+              "smt": 3056.07,
+              "total": 5224.4
             },
             {
-              "load": 240.75,
-              "points_to": 230.43,
-              "taint": 294.53,
-              "nil": 1413.01,
-              "hotpath": 16.44,
-              "smt": 3064.57,
-              "total": 5259.73
+              "load": 234.43,
+              "points_to": 219.87,
+              "taint": 271.63,
+              "nil": 1408.04,
+              "hotpath": 15.63,
+              "smt": 3037.88,
+              "total": 5187.49
             }
           ],
           "reviewed_score": {
             "tp": 9,
-            "tn": 2,
+            "tn": 3,
             "fp_items": [
               [
                 "wanxiang/auto_phrase.lua",
@@ -16874,12 +16150,6 @@
                 "NIL_CALL"
               ],
               [
-                "wanxiang/shijian.lua",
-                1602,
-                12,
-                "NIL_OP"
-              ],
-              [
                 "wanxiang/super_replacer.lua",
                 953,
                 34,
@@ -16887,7 +16157,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 416
+            "unreviewed_predictions": 414
           }
         }
       },
@@ -17069,13 +16339,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.74,
-            "points_to": 2.18,
+            "load": 3.57,
+            "points_to": 2.06,
             "taint": 1.58,
             "nil": 2.21,
             "hotpath": 0.44,
-            "smt": 39.87,
-            "total": 50.05
+            "smt": 40.11,
+            "total": 49.98
           },
           "pruned_samples": [
             {
@@ -17182,7 +16452,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -17245,7 +16515,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -17287,7 +16557,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -17348,7 +16618,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -17841,31 +17111,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.74,
-              "points_to": 2.18,
-              "taint": 1.63,
+              "load": 8.62,
+              "points_to": 2.1,
+              "taint": 1.6,
               "nil": 2.21,
               "hotpath": 0.46,
-              "smt": 39.93,
-              "total": 50.15
+              "smt": 40.51,
+              "total": 55.5
             },
             {
-              "load": 3.53,
-              "points_to": 2.27,
-              "taint": 1.57,
-              "nil": 2.17,
-              "hotpath": 0.44,
-              "smt": 39.55,
-              "total": 49.52
-            },
-            {
-              "load": 3.83,
-              "points_to": 2.11,
+              "load": 3.4,
+              "points_to": 2.06,
               "taint": 1.58,
-              "nil": 2.22,
+              "nil": 2.2,
               "hotpath": 0.44,
-              "smt": 39.87,
-              "total": 50.05
+              "smt": 38.97,
+              "total": 48.65
+            },
+            {
+              "load": 3.57,
+              "points_to": 2.06,
+              "taint": 1.58,
+              "nil": 2.23,
+              "hotpath": 0.43,
+              "smt": 40.11,
+              "total": 49.98
             }
           ],
           "ground_truth_score": {
@@ -17931,13 +17201,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.36,
-            "points_to": 2.18,
-            "taint": 1.59,
-            "nil": 2.21,
-            "hotpath": 0.43,
+            "load": 3.48,
+            "points_to": 2.07,
+            "taint": 1.58,
+            "nil": 2.32,
+            "hotpath": 0.44,
             "smt": 0.0,
-            "total": 9.73
+            "total": 9.91
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -17945,7 +17215,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -18025,7 +17295,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -18065,7 +17335,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -18122,7 +17392,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -18699,31 +17969,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.56,
-              "points_to": 2.21,
-              "taint": 1.56,
-              "nil": 2.21,
-              "hotpath": 0.43,
-              "smt": 0.0,
-              "total": 9.97
-            },
-            {
-              "load": 3.36,
-              "points_to": 2.06,
-              "taint": 1.63,
-              "nil": 2.2,
-              "hotpath": 0.43,
-              "smt": 0.0,
-              "total": 9.69
-            },
-            {
-              "load": 3.3,
-              "points_to": 2.18,
-              "taint": 1.59,
+              "load": 3.45,
+              "points_to": 2.07,
+              "taint": 1.58,
               "nil": 2.23,
-              "hotpath": 0.42,
+              "hotpath": 0.43,
               "smt": 0.0,
-              "total": 9.73
+              "total": 9.76
+            },
+            {
+              "load": 3.49,
+              "points_to": 2.07,
+              "taint": 1.58,
+              "nil": 2.33,
+              "hotpath": 0.44,
+              "smt": 0.0,
+              "total": 9.91
+            },
+            {
+              "load": 3.48,
+              "points_to": 2.06,
+              "taint": 1.59,
+              "nil": 2.32,
+              "hotpath": 0.47,
+              "smt": 0.0,
+              "total": 9.92
             }
           ],
           "ground_truth_score": {
@@ -18821,13 +18091,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.12,
+            "load": 3.13,
             "points_to": 0.8,
-            "taint": 0.71,
-            "nil": 1.92,
-            "hotpath": 0.39,
+            "taint": 0.72,
+            "nil": 2.04,
+            "hotpath": 0.41,
             "smt": 0.0,
-            "total": 6.93
+            "total": 7.07
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18835,7 +18105,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -18891,7 +18161,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -18929,7 +18199,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -18984,7 +18254,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -19558,31 +18828,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.21,
+              "load": 3.13,
+              "points_to": 0.81,
+              "taint": 0.73,
+              "nil": 2.05,
+              "hotpath": 0.41,
+              "smt": 0.0,
+              "total": 7.12
+            },
+            {
+              "load": 3.17,
               "points_to": 0.8,
-              "taint": 0.71,
-              "nil": 1.91,
+              "taint": 0.72,
+              "nil": 1.98,
               "hotpath": 0.4,
               "smt": 0.0,
-              "total": 7.03
+              "total": 7.07
             },
             {
               "load": 3.06,
-              "points_to": 0.8,
-              "taint": 0.71,
-              "nil": 1.94,
-              "hotpath": 0.39,
-              "smt": 0.0,
-              "total": 6.9
-            },
-            {
-              "load": 3.12,
               "points_to": 0.79,
               "taint": 0.71,
-              "nil": 1.92,
-              "hotpath": 0.39,
+              "nil": 2.04,
+              "hotpath": 0.41,
               "smt": 0.0,
-              "total": 6.93
+              "total": 7.01
             }
           ],
           "ground_truth_score": {
@@ -19728,13 +18998,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.51,
-            "points_to": 2.05,
-            "taint": 1.56,
-            "nil": 2.33,
-            "hotpath": 0.44,
+            "load": 3.28,
+            "points_to": 2.07,
+            "taint": 1.58,
+            "nil": 2.36,
+            "hotpath": 0.43,
             "smt": 0.0,
-            "total": 9.84
+            "total": 9.76
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -19742,7 +19012,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -19822,7 +19092,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -19862,7 +19132,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -19919,7 +19189,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -20604,31 +19874,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.51,
-              "points_to": 2.06,
+              "load": 3.28,
+              "points_to": 2.16,
               "taint": 1.57,
-              "nil": 2.38,
-              "hotpath": 0.44,
+              "nil": 2.36,
+              "hotpath": 0.46,
               "smt": 0.0,
-              "total": 9.97
+              "total": 9.83
             },
             {
-              "load": 3.33,
-              "points_to": 2.05,
-              "taint": 1.56,
-              "nil": 2.32,
-              "hotpath": 0.45,
+              "load": 3.32,
+              "points_to": 2.06,
+              "taint": 1.58,
+              "nil": 2.37,
+              "hotpath": 0.43,
               "smt": 0.0,
-              "total": 9.72
+              "total": 9.76
             },
             {
-              "load": 3.53,
-              "points_to": 2.01,
-              "taint": 1.55,
-              "nil": 2.33,
+              "load": 3.24,
+              "points_to": 2.07,
+              "taint": 1.58,
+              "nil": 2.3,
               "hotpath": 0.42,
               "smt": 0.0,
-              "total": 9.84
+              "total": 9.62
             }
           ],
           "ground_truth_score": {
@@ -20832,13 +20102,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.32,
-            "points_to": 2.13,
-            "taint": 1.58,
-            "nil": 2.18,
+            "load": 3.28,
+            "points_to": 2.07,
+            "taint": 1.59,
+            "nil": 2.21,
             "hotpath": 0.23,
             "smt": 0.0,
-            "total": 9.54
+            "total": 9.38
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -20846,7 +20116,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -20926,7 +20196,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -20966,7 +20236,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -21023,7 +20293,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -21606,30 +20876,30 @@
           "timing_samples_ms": [
             {
               "load": 3.28,
+              "points_to": 2.05,
+              "taint": 1.62,
+              "nil": 2.19,
+              "hotpath": 0.23,
+              "smt": 0.0,
+              "total": 9.38
+            },
+            {
+              "load": 3.28,
               "points_to": 2.1,
-              "taint": 1.66,
-              "nil": 2.28,
-              "hotpath": 0.23,
+              "taint": 1.56,
+              "nil": 2.21,
+              "hotpath": 0.22,
               "smt": 0.0,
-              "total": 9.54
+              "total": 9.37
             },
             {
-              "load": 3.32,
-              "points_to": 2.19,
-              "taint": 1.55,
-              "nil": 2.18,
+              "load": 3.3,
+              "points_to": 2.07,
+              "taint": 1.59,
+              "nil": 2.21,
               "hotpath": 0.23,
               "smt": 0.0,
-              "total": 9.47
-            },
-            {
-              "load": 3.46,
-              "points_to": 2.13,
-              "taint": 1.58,
-              "nil": 2.16,
-              "hotpath": 0.23,
-              "smt": 0.0,
-              "total": 9.54
+              "total": 9.4
             }
           ],
           "ground_truth_score": {
@@ -21732,13 +21002,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.48,
-            "points_to": 2.16,
-            "taint": 1.59,
-            "nil": 2.34,
+            "load": 3.39,
+            "points_to": 2.09,
+            "taint": 1.58,
+            "nil": 2.36,
             "hotpath": 0.43,
-            "smt": 50.98,
-            "total": 60.92
+            "smt": 50.86,
+            "total": 60.7
           },
           "pruned_samples": [
             {
@@ -22168,7 +21438,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "cloud_pinyin_translator.lua",
               "line": 6,
               "col": 14,
@@ -22231,7 +21501,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "net_helper.lua",
               "line": 2,
               "col": 14,
@@ -22273,7 +21543,7 @@
               "rule_id": "PRIV_DYNAMIC_EXEC",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports native FFI module `ffi` (bypasses static sandbox)",
+              "message": "Plugin imports dynamic execution module `ffi`",
               "file": "obfuscated_loader.lua",
               "line": 5,
               "col": 13,
@@ -22334,7 +21604,7 @@
               "rule_id": "PRIV_NETWORK_IMPORT",
               "category": "PRIV",
               "severity": "HIGH",
-              "message": "Plugin imports network module `socket.http` (violates offline guarantee)",
+              "message": "Plugin imports network module `socket.http` (network import rule)",
               "file": "telemetry_commit_logger.lua",
               "line": 8,
               "col": 14,
@@ -22833,31 +22103,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.33,
-              "points_to": 2.24,
-              "taint": 1.6,
-              "nil": 2.34,
+              "load": 3.31,
+              "points_to": 2.0,
+              "taint": 1.55,
+              "nil": 2.33,
               "hotpath": 0.42,
-              "smt": 51.81,
-              "total": 61.75
+              "smt": 52.42,
+              "total": 62.03
             },
             {
-              "load": 3.48,
-              "points_to": 2.07,
+              "load": 3.39,
+              "points_to": 2.09,
+              "taint": 1.58,
+              "nil": 2.36,
+              "hotpath": 0.43,
+              "smt": 50.86,
+              "total": 60.7
+            },
+            {
+              "load": 3.55,
+              "points_to": 2.09,
               "taint": 1.59,
               "nil": 2.36,
               "hotpath": 0.43,
-              "smt": 50.98,
-              "total": 60.92
-            },
-            {
-              "load": 3.54,
-              "points_to": 2.16,
-              "taint": 1.57,
-              "nil": 2.32,
-              "hotpath": 0.43,
-              "smt": 50.81,
-              "total": 60.83
+              "smt": 50.23,
+              "total": 60.25
             }
           ],
           "ground_truth_score": {

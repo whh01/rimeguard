@@ -256,7 +256,7 @@ def scan(
     ] = None,
     rules: Annotated[
         Path | None,
-        typer.Option("--rules", "-r", help="Optional custom YAML rules file."),
+        typer.Option("--rules", "-r", help="Validated YAML overlay on bundled rules."),
     ] = None,
     smt: Annotated[
         bool,
@@ -316,8 +316,8 @@ def scan(
 
     try:
         rule_cfg = load_rules(rules)
-    except FileNotFoundError as exc:
-        console.print(f"[red]{exc}[/red]")
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Rules error: {exc}", err=True)
         raise typer.Exit(code=2) from None
 
     pts = analyze_points_to(prog)
@@ -353,6 +353,7 @@ def scan(
         require_edges=dict(pts.require_edges),
         incomplete_reasons=incomplete_reasons,
         assumed_absent=sorted(taint_res.assumed_absent),
+        custom_rules=rules is not None,
     )
 
     fmt_lower = fmt.lower()

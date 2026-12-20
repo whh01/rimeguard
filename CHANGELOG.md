@@ -2,13 +2,20 @@
 
 本文档记录 **RimeGuard** 的所有重要变更。
 
+## [0.1.1] - 2026-12-20
+
+- 修复空规则和局部配置可能导致的错误通过。无效配置返回 2，检测列表改为追加，例外列表替换。迁移前请核对[规则说明](docs/RULES.md)。
+- 支持深层表达式与静态跳转。调用图未收敛时返回 2，保留已有 DOT。可显式声明缺失的可选模块。
+- SMT 复用路径前缀和增量求解，Nil 分析识别标准时间库的数字字段。
+- 扩充基准、真实快照抽查和三轮评测。新增双语入门、贡献与安全报告指南，CI 验证 Linux 和 macOS 上 Python 3.11、3.12 的 wheel 安装。
+
 ## [0.1.0] - 2026-12-06
 
 首个完整发布版本，全面完成技术规格说明书中的 Phase 0–6。
 
 ### 新增功能
 - **Lua 前端与 IR / CFG（`rimeguard.frontend`）**：
-  - 基于 `tree-sitter-lua` 的零崩溃解析前端，对不支持的冷门语法提供保守降级占位符（`UnsupportedStmt` / `OpaqueExpr`）。
+  - 基于 `tree-sitter-lua` 的容错解析前端，对不支持的冷门语法提供保守降级占位符（`UnsupportedStmt` / `OpaqueExpr`）。
   - 三地址码（TAC）IR 与 CFG 构建器，完整支持 Lua `and` / `or` 保留值语义脱糖、冒号方法调用无重复求值脱糖与源码行列号追踪。
   - 自动生成 **Rime 生命周期 Harness（`synthetic_main`）**，在共享抽象 `env` 表对象上建模 `module_top_level() -> init(env) -> while(*) { func(...); callbacks(...) } -> fini(env)`。
 - **过程间静态分析引擎（`rimeguard.analysis`）**：
@@ -23,4 +30,5 @@
   - 内置 `rules/rime_default.yaml` 规则集，支持 `--rules` 自定义覆盖与 `--fail-on-violation` CI 退出码门禁（`0` / `1` / `2`）。
 - **评测体系、外部案例与离线演示**：
   - 可复现的 Phase 5 评测与消融脚本（`scripts/evaluate.py`、`docs/EVALUATION.md`、`docs/eval_results.json`），覆盖 `rime-ice`、`rime_wanxiang` 与带真值标注的 `networked_plugins`（F1 = 1.000）。
+  - 插件告警复核示例（`docs/CASE_STUDY.md`）以及完整 Markdown 审计报告样例（`docs/SAMPLE_REPORT.md`）。
   - 一键端到端离线演示脚本与指南（`scripts/demo.sh`、`docs/DEMO.md`）、MIT 协议（`LICENSE`）及 GitHub Actions CI 流水线（`.github/workflows/ci.yml`）。

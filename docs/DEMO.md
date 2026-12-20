@@ -22,7 +22,7 @@ bash scripts/demo.sh
 
 | 步骤 | 目标命令 / 样本 | 核心展示点 | 预期结果 |
 | :--- | :--- | :--- | :--- |
-| **1. 干净离线门禁** | `offline_whitelisted_logger.lua --smt --fail-on-violation` | 白名单日志写入不触发误报，输出确定性离线认证 | `OFFLINE_VERIFIED`，退出码 **`0`** |
+| **1. 干净离线门禁** | `offline_whitelisted_logger.lua --smt --fail-on-violation` | 白名单日志写入不触发误报，未发现阻断级隐私告警 | `OFFLINE_VERIFIED`，退出码 **`0`** |
 | **2. 联网外泄拦截** | `cloud_pinyin_translator.lua --smt --verbose --fail-on-violation` | Lifecycle Harness 将宿主按键输入污点传入 `func`，跨语句追踪到 `socket.http.request` | `OFFLINE_VIOLATION`，退出码 **`1`** |
 | **3. 全套基准 + Z3 精化** | `benchmarks/networked_plugins --smt --show-info --verbose` | 同步展示 `PRIV`（含跨文件 `require` 外泄与 `commit_notifier` 回调）、`NIL`、`PERF`（含 `env.dict_loaded` 惰性加载豁免）及 Z3 裁剪 `guarded_dead_branch.lua` 中的 4 条死分支误报 | 28 条输出（27 非 INFO + 1 INFO），另有 `mode_guard.lua` 的 1 处不可达 I/O，共裁剪 5 条 |
 | **4. 报告与图谱导出** | `scan --format markdown/json` + `cfg --out` + `cg --out` | 导出含 Mermaid 依赖图的 Markdown 审计报告、结构化 JSON、含 `synthetic_main` 的 CFG DOT 与跨文件 Call Graph DOT | 生成 4 份非空产物文件 |
@@ -57,5 +57,6 @@ uv run rimeguard scan path/to/your_plugin/lua --smt --fail-on-violation
 ```
 
 更多真实案例与精度数据请参阅：
+- 插件告警复核示例：[CASE_STUDY.md](CASE_STUDY.md)
 - 完整报告样例：[SAMPLE_REPORT.md](SAMPLE_REPORT.md)
 - Phase 5 系统评测与消融实验：[EVALUATION.md](EVALUATION.md)

@@ -30,7 +30,8 @@ taint:
 
   sinks:
     network:
-      severity: CRITICAL
+      severity: HIGH
+      tainted_severity: CRITICAL
       modules:
         - socket
         - socket.http
@@ -49,6 +50,7 @@ taint:
         - io.popen
     dynamic_exec:
       severity: HIGH
+      tainted_severity: CRITICAL
       always_alert: true
       modules:
         - ffi

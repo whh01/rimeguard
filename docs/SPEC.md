@@ -8,7 +8,7 @@
 
 1. **隐私外泄与离线验证（Privacy Taint Analysis）**
    * 追踪用户按键编码、提交文本、候选词及本地敏感文件内容，检查其是否经由跨过程/表字段别名路径流入网络接口、外部命令（`os.execute`/`io.popen`）或非白名单文件写入。
-   * 为纯离线 Rime 方案输出确定性的 `OFFLINE_VERIFIED` 审计结论与 CI Exit Code 门禁。
+   * 在声明的分析范围和规则下报告隐私状态。通过门禁无法证明运行时离线。
 2. **运行时 Nil 崩溃预防（Nil Abstract Interpretation）**
    * 对 Rime/Lua 易空 API 返回值（`io.open`、`string.match`、`get_selected_candidate`、`config:get_string` 等）做流敏感 + 分支敏感抽象解释。
    * 精确支持 Lua 高频惯用法：`if x ~= nil`、`if not x then return end`、`assert(x)`、`x and x.f`、`x or default`。

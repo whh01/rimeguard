@@ -48,6 +48,7 @@ class ScanReport:
     require_edges: dict[str, set[str]] = field(default_factory=dict)
     incomplete_reasons: list[str] = field(default_factory=list)
     assumed_absent: list[str] = field(default_factory=list)
+    custom_rules: bool = False
 
     @property
     def is_complete(self) -> bool:
@@ -89,6 +90,7 @@ class ScanReport:
                 "modules": self.modules_count,
                 "functions": self.functions_count,
                 "privacy_status": self.privacy_status,
+                "custom_rules": self.custom_rules,
                 "offline_verified": self.offline_verified and self.is_complete,
                 "complete": self.is_complete,
                 "incomplete_reasons": list(self.incomplete_reasons),
@@ -172,6 +174,8 @@ def render_rich(
         f"PERF=[bold]{cats['PERF']}[/bold]  (Pruned UNSAT: {len(report.pruned_diagnostics)})\n"
         f"{smt_line}"
     )
+    if report.custom_rules:
+        panel_body += "\n[yellow]Custom rules applied[/yellow]"
     if report.assumed_absent:
         names = rich_escape(", ".join(report.assumed_absent))
         panel_body += f"\n[yellow]Optional modules assumed absent:[/yellow] {names}"
@@ -259,6 +263,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
         "",
     ]
 
+    if report.custom_rules:
+        lines.extend(["Custom rules applied.", ""])
     if report.assumed_absent:
         lines.extend(["Optional modules assumed absent: " + ", ".join(report.assumed_absent), ""])
     if report.incomplete_reasons:

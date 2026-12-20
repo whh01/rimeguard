@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from rimeguard.analysis.models import Category, Diagnostic, RuleConfig, Severity, load_rules
-from rimeguard.analysis.points_to import CallSiteId, FuncObj, PointsToResult, TableObj
+from rimeguard.analysis.points_to import CallSiteId, ExternalObj, FuncObj, PointsToResult, TableObj
 from rimeguard.frontend.ir import (
     Assign,
     BasicBlock,
@@ -36,6 +36,10 @@ NIL_UNSAFE_BINOPS: frozenset[str] = frozenset(
     {"..", "+", "-", "*", "/", "//", "%", "^", "<", "<=", ">", ">="}
 )
 NIL_UNSAFE_UNOPS: frozenset[str] = frozenset({"#", "-"})
+
+# Single decimal fields only. A leading ! selects UTC without changing the digits.
+# Exclude locale-dependent names, composite formats, %Y and the *t table form.
+_DECIMAL_DATE_FORMAT = re.compile(r"!?%[dHIjmMSUwWy]")
 
 # Strictly guaranteed base-10 decimal Lua pattern bodies (never empty, always valid for tonumber())
 _DIGIT_CLASS = r"(?:%d|\[0-9\])"
@@ -308,12 +312,13 @@ class NilAbstractInterpreter:
         }
         # Fields written with nullable values in `init` / `<top>` (e.g., `env.f = io.open(...)`)
         self._init_nullable_fields: dict[tuple[str, str], tuple[NilVal, str]] = {}
-        # Private non-escaping helper functions whose numeric-string params are proven across all call sites
-        self._private_helpers: set[str] = self._compute_private_helpers()
+        self._direct_dates: set[tuple[str, Var]] = set()
+        self._rebound_builtins: set[str] = set()
+        self._private_helpers: set[str] = self._collect_call_facts()
         self._entry_numeric_params: dict[str, set[str]] = {}
 
-    def _compute_private_helpers(self) -> set[str]:
-        """Identify non-synthetic local helper functions that never escape and have known callers."""
+    def _collect_call_facts(self) -> set[str]:
+        """Collect builtin references and identify local helpers with known, non-escaping callers."""
         candidates = {
             qfid
             for qfid, fn in self.program.functions.items()
@@ -344,10 +349,34 @@ class NilAbstractInterpreter:
                 continue
             for bb in fn.blocks:
                 for inst in bb.instructions:
+                    # External fields do not participate in table points-to writes.
+                    # A visible replacement (including through an alias) invalidates
+                    # the standard library contract throughout this program.
+                    if (
+                        isinstance(inst, GetField) and inst.field == "date"
+                        and isinstance(inst.base, Var) and inst.base.is_global
+                        and inst.base.name == "os"
+                    ):
+                        self._direct_dates.add((qfid, inst.dst))
                     if isinstance(inst, (SetField, SetIndex)):
+                        if (
+                            isinstance(inst.base, Var)
+                            and (isinstance(inst, SetIndex) or inst.field == "date")
+                            and ExternalObj("os") in self.pts.points_to(qfid, inst.base)
+                        ):
+                            self._rebound_builtins.add("os")
+                        if isinstance(inst.base, Var) and inst.base.name in {"_G", "_ENV"}:
+                            if isinstance(inst, SetField):
+                                self._rebound_builtins.add(inst.field)
+                            else:
+                                self._rebound_builtins.update(("os", "tonumber"))
                         _mark_escaping(qfid, inst.value)
-                    elif isinstance(inst, Assign) and inst.dst.is_global:
-                        _mark_escaping(qfid, inst.src)
+                    elif isinstance(inst, Assign):
+                        if inst.dst.name == "_ENV":
+                            self._rebound_builtins.update(("os", "tonumber"))
+                        if inst.dst.is_global:
+                            self._rebound_builtins.add(inst.dst.name)
+                            _mark_escaping(qfid, inst.src)
                     elif isinstance(inst, Call):
                         for arg in inst.args:
                             _mark_escaping(qfid, arg)
@@ -904,21 +933,19 @@ class NilAbstractInterpreter:
 
             # Check if `tonumber(arg)` is guaranteed non-nil because `arg` is a non-nil decimal string/number
             is_guaranteed_tonumber = False
-            if "tonumber" in exts and inst.args:
-                base_ok = len(inst.args) == 1 or (
-                    len(inst.args) == 2
-                    and isinstance(inst.args[1], Const)
-                    and inst.args[1].kind == "number"
-                    and inst.args[1].value == 10
+            # Explicit bases use integer-only syntax, unlike ordinary tonumber.
+            if (
+                exts == {"tonumber"} and not self.pts.call_targets.get(site)
+                and "tonumber" not in self._rebound_builtins
+                and isinstance(inst.callee, Var) and inst.callee.is_global
+                and inst.callee.name == "tonumber" and len(inst.args) == 1
+            ):
+                arg0 = inst.args[0]
+                is_guaranteed_tonumber = (isinstance(arg0, Const) and arg0.kind == "number") or (
+                    isinstance(arg0, Var)
+                    and state.values.get(arg0.name, NilVal.NON_NIL) is NilVal.NON_NIL
+                    and arg0.name in state.numeric_strs
                 )
-                if base_ok:
-                    arg0 = inst.args[0]
-                    if (isinstance(arg0, Const) and arg0.kind == "number") or (
-                        isinstance(arg0, Var)
-                        and state.values.get(arg0.name, NilVal.NON_NIL) is NilVal.NON_NIL
-                        and arg0.name in state.numeric_strs
-                    ):
-                        is_guaranteed_tonumber = True
 
             # Check for constant-pattern string.match / string.find numeric captures
             is_match_call = (
@@ -933,6 +960,17 @@ class NilAbstractInterpreter:
             )
             coupled_count = 1
             numeric_dst_indices: set[int] = set()
+            # On normal return the standard os.date emits decimal digits
+            # for these directives. Only its first return value has this fact.
+            if (
+                exts == {"os.date"} and self.pts.converged and not self.pts.call_targets.get(site)
+                and "os" not in self._rebound_builtins
+                and isinstance(inst.callee, Var) and (qfid, inst.callee) in self._direct_dates
+                and 1 <= len(inst.args) <= 2 and isinstance(inst.args[0], Const)
+                and inst.args[0].kind == "string" and isinstance(inst.args[0].value, str)
+                and _DECIMAL_DATE_FORMAT.fullmatch(inst.args[0].value)
+            ):
+                numeric_dst_indices.add(0)
             if (is_match_call or is_find_call) and len(inst.args) >= 2:
                 pat_arg = inst.args[1]
                 if isinstance(pat_arg, Const) and pat_arg.kind == "string" and isinstance(pat_arg.value, str):

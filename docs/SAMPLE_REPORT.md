@@ -36,10 +36,10 @@ flowchart LR
 | **HIGH** | `PERF_HOTPATH_IO` | `shell_dict_lookup.lua:18` | `VERIFIED_SAT_MODEL` | 按键热路径可达未受保护的阻塞操作 `io.open`（候选反例：`input=false`） |
 | **HIGH** | `PERF_HOTPATH_IO` | `shell_dict_lookup.lua:19` | `VERIFIED_SAT_MODEL` | 按键热路径可达未受保护的阻塞操作 `file:read`（候选反例：`input=false`） |
 | **HIGH** | `PERF_HOTPATH_IO` | `telemetry_commit_logger.lua:21` | `VERIFIED_SAT_MODEL` | 按键热路径可达未受保护的阻塞操作 `io.open` |
-| **HIGH** | `PRIV_NETWORK_IMPORT` | `cloud_pinyin_translator.lua:6` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（违反离线保证） |
-| **HIGH** | `PRIV_NETWORK_IMPORT` | `net_helper.lua:2` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（违反离线保证） |
+| **HIGH** | `PRIV_NETWORK_IMPORT` | `cloud_pinyin_translator.lua:6` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（命中网络导入规则） |
+| **HIGH** | `PRIV_NETWORK_IMPORT` | `net_helper.lua:2` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（命中网络导入规则） |
 | **HIGH** | `PRIV_DYNAMIC_EXEC` | `obfuscated_loader.lua:5` | `VERIFIED_SAT_MODEL` | 插件导入原生 FFI 模块 `ffi`（绕过静态分析沙箱） |
-| **HIGH** | `PRIV_NETWORK_IMPORT` | `telemetry_commit_logger.lua:8` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（违反离线保证） |
+| **HIGH** | `PRIV_NETWORK_IMPORT` | `telemetry_commit_logger.lua:8` | `VERIFIED_SAT_MODEL` | 插件导入网络模块 `socket.http`（命中网络导入规则） |
 | **HIGH** | `PRIV_FILE_WRITE` | `telemetry_commit_logger.lua:23` | `VERIFIED_SAT_MODEL` | 污点数据 `[COMMIT]` 经由 `:write()` 写入非白名单文件 `/tmp/keylog.txt` |
 | **MEDIUM** | `NIL_DEREF` | `eager_filter_lag.lua:11` | `VERIFIED_SAT_MODEL` | 表 `selected` 在未判空的情况下读取 `.text` 字段，存在潜在 Nil 解引用风险（来源：`*:get_selected_candidate()`） |
 | **MEDIUM** | `NIL_CALL` | `shell_dict_lookup.lua:19` | `VERIFIED_SAT_MODEL` | 方法 `:read` 的接收者 `f` 未判空，存在潜在 Nil 解引用风险（来源：`io.open()`；候选反例：`input=false`） |

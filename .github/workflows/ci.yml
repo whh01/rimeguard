@@ -11,8 +11,15 @@ permissions:
 
 jobs:
   test-and-lint:
-    name: Lint & Test
-    runs-on: ubuntu-latest
+    name: Lint & Test (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,8 +29,8 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Set up Python 3.11
-        run: uv python install 3.11
+      - name: Set up Python
+        run: uv python install "$UV_PYTHON"
 
       - name: Sync dependencies
         run: uv sync --locked --extra dev
@@ -33,6 +40,14 @@ jobs:
 
       - name: Run pytest suite
         run: uv run pytest
+
+      - name: Verify installed wheel in an isolated environment
+        run: |
+          uv build --out-dir "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP"
+          uv venv --python "$UV_PYTHON" wheel-env
+          uv pip install --python wheel-env/bin/python dist/*.whl
+          wheel-env/bin/python -I "$GITHUB_WORKSPACE/scripts/verify_wheel.py"
 
   offline-gate-smoke:
     name: RimeGuard Offline Gate & CLI Smoke
@@ -53,23 +68,6 @@ jobs:
       - name: Sync dependencies
         run: uv sync --locked --extra dev
 
-      - name: Verify clean offline plugin passes gate (exit 0)
-        run: >
-          uv run rimeguard scan
-          benchmarks/networked_plugins/offline_whitelisted_logger.lua
-          --smt --fail-on-violation
-
-      - name: Verify violating plugin triggers gate (exit 1)
-        run: |
-          set +e
-          uv run rimeguard scan benchmarks/networked_plugins/cloud_pinyin_translator.lua --smt --fail-on-violation
-          rc=$?
-          set -e
-          if [ "$rc" -ne 1 ]; then
-            echo "Expected exit code 1 for violating plugin, got $rc"
-            exit 1
-          fi
-
       - name: Export Markdown, JSON, CFG, and Call Graph artifacts
         run: |
           mkdir -p /tmp/rimeguard-ci-out
@@ -82,8 +80,5 @@ jobs:
           test -s /tmp/rimeguard-ci-out/cfg.dot
           test -s /tmp/rimeguard-ci-out/cg.dot
 
-      - name: Run end-to-end offline demo and verify wheel build
-        run: |
-          bash scripts/demo.sh /tmp/rimeguard-ci-demo
-          uv build --out-dir /tmp/rimeguard-ci-dist
-          test -n "$(ls -1 /tmp/rimeguard-ci-dist/*.whl)"
+      - name: Run end-to-end offline demo
+        run: bash scripts/demo.sh /tmp/rimeguard-ci-demo
