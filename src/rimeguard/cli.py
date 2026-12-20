@@ -30,6 +30,29 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 console = Console()
+VALID_SCAN_FORMATS = frozenset({"rich", "json", "markdown", "md"})
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        console.print(f"RimeGuard v{__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main_callback(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-V",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show RimeGuard version and exit.",
+        ),
+    ] = False,
+) -> None:
+    """Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins."""
 
 
 @app.command()
@@ -49,7 +72,7 @@ def inspect(
         typer.Option("--top", "-n", help="Show top N AST node types."),
     ] = 15,
 ) -> None:
-    """Parse Lua files and report parse health + AST node frequency (Phase 0)."""
+    """Parse Lua files and report parse health and AST node frequency."""
     files = discover_lua_files(target)
     if not files:
         console.print(f"[yellow]No .lua files found under {target}[/yellow]")
@@ -200,7 +223,7 @@ def cg(
         int, typer.Option("--max-iterations", min=1, help="Points-to iteration budget.")
     ] = 256,
 ) -> None:
-    """Run table-field points-to analysis, cross-file require resolution, and Call Graph (Phase 2)."""
+    """Run table-field points-to analysis, cross-file require resolution, and call graph export."""
     prog = load_program(target, attach_harness=harness)
     if not prog.modules:
         console.print(f"[yellow]No .lua files found under {target}[/yellow]")
@@ -308,6 +331,14 @@ def scan(
     ] = False,
 ) -> None:
     """Run Privacy Taint, Nil AI, Hot-Path analysis, optional Z3 refinement, and report export."""
+    fmt_lower = fmt.lower()
+    if fmt_lower not in VALID_SCAN_FORMATS:
+        typer.echo(
+            f"Invalid format {fmt!r}. Expected one of: rich, json, markdown.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
     t0 = perf_counter()
     prog = load_program(target, attach_harness=harness)
     if not prog.modules:
@@ -340,6 +371,8 @@ def scan(
     incomplete_reasons = taint_res.incomplete_reasons
     elapsed_ms = (perf_counter() - t0) * 1000.0
 
+    resolved_target = target.resolve()
+    target_root = resolved_target if resolved_target.is_dir() else resolved_target.parent
     report = ScanReport(
         target=str(target),
         modules_count=len(prog.modules),
@@ -354,9 +387,9 @@ def scan(
         incomplete_reasons=incomplete_reasons,
         assumed_absent=sorted(taint_res.assumed_absent),
         custom_rules=rules is not None,
+        target_root=target_root,
     )
 
-    fmt_lower = fmt.lower()
     if fmt_lower == "json":
         text = render_json(report)
         if out is not None:

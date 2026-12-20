@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rimeguard"
-version = "0.1.1"
+version = "0.1.2"
 description = "Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -20,6 +20,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Security",
     "Topic :: Software Development :: Quality Assurance",
 ]
@@ -52,6 +53,21 @@ packages = ["src/rimeguard"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "rules/rime_default.yaml" = "rimeguard/rules/rime_default.yaml"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/rules/rime_default.yaml",
+    "/tests",
+    "/scripts",
+    "/benchmarks/networked_plugins",
+    "/benchmarks/synthetic",
+    "/LICENSE",
+    "/README.md",
+    "/README.en.md",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

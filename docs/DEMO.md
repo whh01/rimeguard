@@ -6,7 +6,7 @@
 
 演示使用源码仓库中的脚本和样例。仅安装 wheel 的用户可以按[源码安装说明](../README.md#用自带样例试扫)获取它们。
 
-在仓库根目录运行以下命令。首次安装依赖可能需要联网。依赖就绪后，演示脚本可离线运行，不会执行待扫描的 Lua 脚本。
+在仓库根目录运行以下命令（macOS / Linux / Git Bash）。首次安装依赖可能需要联网。依赖就绪后，演示脚本可离线运行，不会执行待扫描的 Lua 脚本。Windows PowerShell 用户可直接运行下方对应的 `rimeguard scan` 命令。
 
 ```bash
 uv sync --locked
@@ -40,9 +40,17 @@ dot -Tsvg reports/demo/networked_cg.dot -o reports/demo/networked_cg.svg
 
 ## 扫描自己的插件
 
-将下方路径替换为插件目录或 Lua 文件。分享报告前请检查是否包含本机路径、输入内容或源码片段。
+将下方路径替换为插件目录或 Lua 文件（已安装 CLI 时可省略 `uv run`）。分享报告前请检查是否包含本机路径、输入内容或源码片段。
+
+- **macOS（鼠须管）**：`~/Library/Rime/lua`
+- **Linux（fcitx5 / ibus）**：`~/.local/share/fcitx5/rime/lua` 或 `~/.config/ibus/rime/lua`
+- **Windows（小狼毫）**：`%APPDATA%\Rime\lua`
 
 ```bash
+# macOS / Linux 示例
 uv run rimeguard scan ~/Library/Rime/lua --verbose
 uv run rimeguard scan ~/Library/Rime/lua --smt --format markdown --out reports/my_rime_audit.md
+
+# Windows PowerShell 示例
+uv run rimeguard scan "$env:APPDATA\Rime\lua" --smt --format markdown --out reports/my_rime_audit.md
 ```

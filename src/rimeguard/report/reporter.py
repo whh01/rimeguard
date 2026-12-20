@@ -49,6 +49,32 @@ class ScanReport:
     incomplete_reasons: list[str] = field(default_factory=list)
     assumed_absent: list[str] = field(default_factory=list)
     custom_rules: bool = False
+    target_root: Path | None = None
+
+    def display_path(self, file_path: str) -> str:
+        """Format a diagnostic file path relative to the scan root without leaking host paths."""
+        if not file_path or file_path.startswith("<"):
+            return file_path
+        path = Path(file_path)
+        root: Path | None = None
+        if self.target_root is not None:
+            root = self.target_root.resolve()
+        elif self.target:
+            target_path = Path(self.target)
+            if target_path.exists():
+                resolved_target = target_path.resolve()
+                root = resolved_target if resolved_target.is_dir() else resolved_target.parent
+        if root is not None:
+            try:
+                return path.resolve().relative_to(root).as_posix()
+            except ValueError:
+                pass
+        if path.is_absolute():
+            try:
+                return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+            except ValueError:
+                return path.name
+        return path.as_posix()
 
     @property
     def is_complete(self) -> bool:
@@ -111,8 +137,14 @@ class ScanReport:
                 "verified_sat": self.smt_stats.verified_sat,
                 "unknown": self.smt_stats.unknown,
             },
-            "diagnostics": [d.to_dict() for d in self.sorted_diagnostics(include_info=True)],
-            "pruned_diagnostics": [d.to_dict() for d in self.pruned_diagnostics],
+            "diagnostics": [
+                {**d.to_dict(), "file": self.display_path(d.file)}
+                for d in self.sorted_diagnostics(include_info=True)
+            ],
+            "pruned_diagnostics": [
+                {**d.to_dict(), "file": self.display_path(d.file)}
+                for d in self.pruned_diagnostics
+            ],
         }
 
 
@@ -198,13 +230,14 @@ def render_rich(
     table.add_column("Message")
 
     for d in shown[:max_rows]:
-        loc = f"{Path(d.file).name}:{d.line}" if d.line else Path(d.file).name
+        rel_file = report.display_path(d.file)
+        loc = f"{rel_file}:{d.line}" if d.line else rel_file
         s_style = SEVERITY_STYLE[d.severity]
         msg = rich_escape(d.message)
         if d.witness:
             w_str = ", ".join(f"{k}={v}" for k, v in list(d.witness.items())[:4])
             msg += f" [dim](witness: {rich_escape(w_str)})[/dim]"
-        row = [f"[{s_style}]{d.severity.value}[/{s_style}]", d.rule_id, loc]
+        row = [f"[{s_style}]{d.severity.value}[/{s_style}]", d.rule_id, rich_escape(loc)]
         if report.smt_enabled:
             row.append(_format_smt_badge(d.smt_status))
         row.append(msg)
@@ -218,9 +251,10 @@ def render_rich(
         console.print("\n[bold]Detailed Traces & Source Snippets:[/bold]")
         for idx, d in enumerate(shown[:20], 1):
             s_style = SEVERITY_STYLE[d.severity]
+            rel_file = report.display_path(d.file)
             console.print(
                 f"\n[bold]{idx}.[/bold] [{s_style}]{d.severity.value}[/{s_style}] "
-                f"[cyan]{d.rule_id}[/cyan] at [green]{d.file}:{d.line}[/green]"
+                f"[cyan]{d.rule_id}[/cyan] at [green]{rich_escape(rel_file)}:{d.line}[/green]"
             )
             console.print(f"   {rich_escape(d.message)}")
             if d.trace:
@@ -314,7 +348,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
             ]
         )
         for d in shown:
-            loc = f"`{Path(d.file).name}:{d.line}`" if d.line else f"`{Path(d.file).name}`"
+            rel_file = report.display_path(d.file).replace("|", "\\|")
+            loc = f"`{rel_file}:{d.line}`" if d.line else f"`{rel_file}`"
             msg = d.message.replace("|", "\\|")
             if d.witness:
                 w_str = ", ".join(f"`{k}={v}`" for k, v in list(d.witness.items())[:4])
@@ -332,7 +367,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
             ]
         )
         for d in report.pruned_diagnostics:
-            loc = f"`{Path(d.file).name}:{d.line}`"
+            rel_file = report.display_path(d.file)
+            loc = f"`{rel_file}:{d.line}`"
             lines.append(f"- ~~`{d.rule_id}` at {loc}~~ — proven UNSAT by Z3 ({d.message})")
 
     return "\n".join(lines) + "\n"

@@ -2,19 +2,25 @@
 
 [简体中文](README.md) · [Demo](docs/DEMO.md) · [Sample report](docs/SAMPLE_REPORT.md)
 
-[![Version v0.1.1](https://img.shields.io/badge/version-v0.1.1-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)
+[![Version v0.1.2](https://img.shields.io/badge/version-v0.1.2-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
-[![CI](https://img.shields.io/badge/CI-Linux%20%7C%20macOS-43556B)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
+[![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
 
 RimeGuard checks Rime Lua plugins without running the scripts or starting an input method. It traces input and candidate text to network calls, commands and files, flags potential nil accesses, and looks for blocking I/O and candidate buffering in keystroke callbacks.
 
 ## Install
 
-Download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.1). In a Python 3.11+ virtual environment, run these commands from the download directory.
+In a Python 3.11+ virtual environment, install directly from Git or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.2).
 
 ```bash
-python -m pip install ./rimeguard-0.1.1-py3-none-any.whl
+# Install directly from Git
+python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.1.2"
+
+# Or install a downloaded wheel from Releases
+python -m pip install ./rimeguard-0.1.2-py3-none-any.whl
+
+rimeguard --version
 rimeguard --help
 ```
 
@@ -58,10 +64,10 @@ Start with the terminal's **Privacy Gate** or the JSON field `summary.privacy_st
 - Dynamic calls, external APIs and computed table keys can cause missed findings or false positives. A passing scan cannot guarantee offline behavior.
 - Use `--assume-absent MODULE` only after confirming that the optional module is absent at runtime. The report lists applied assumptions in `summary.assumed_absent`.
 - Use `--smt` to check whether a finding's conditions can hold together. A SAT model suggests a case to investigate. Unknown results retain the finding.
-- See the [rules guide](docs/RULES.md), [evaluation](docs/EVALUATION.md) and [sample selection](docs/BENCHMARKS.md) for details.
+- See the [rules guide](docs/RULES.md), [evaluation](docs/EVALUATION.md) and [sample selection](docs/BENCHMARKS.md) (in Chinese) for details.
 
 See the [Lua quick reference](docs/LUA_RIME_CHEATSHEET.md) for plugin examples and the [changelog](CHANGELOG.md) for upgrade notes. Both are in Chinese.
 
 ## Contribute
 
-See the [contributing guide](CONTRIBUTING.md), [technical specification](docs/SPEC.md) and [CI workflow](.github/workflows/ci.yml). Most technical documentation is in Chinese. Use [Issues](https://github.com/whh01/rimeguard/issues) for sanitized reproductions and suggestions. Report security concerns privately following the [security policy](SECURITY.md).
+See the [contributing guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [technical specification](docs/SPEC.md) and [CI workflow](.github/workflows/ci.yml). Most technical documentation is in Chinese. Use [Issues](https://github.com/whh01/rimeguard/issues) for sanitized reproductions and suggestions. Report security concerns privately following the [security policy](SECURITY.md).

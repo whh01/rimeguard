@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible Phase 5 evaluation and ablation runner for RimeGuard.
+"""Reproducible evaluation and ablation runner for RimeGuard.
 
 Runs systematic evaluations across:
   1. `benchmarks/real_world/rime-ice/lua` (real-world offline corpus)
@@ -461,7 +461,7 @@ def print_summary(results: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run RimeGuard Phase 5 evaluation & ablations.")
+    parser = argparse.ArgumentParser(description="Run RimeGuard evaluation and ablation benchmarks.")
     parser.add_argument(
         "--out",
         type=Path,

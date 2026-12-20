@@ -18,7 +18,8 @@ reports/
 benchmarks/real_world/rime-ice/
 benchmarks/real_world/rime_wanxiang/
 
-# OS / Editor
+# OS / Editor / Local Tools
 .DS_Store
 .vscode/
 .idea/
+.codex/

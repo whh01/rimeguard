@@ -2,19 +2,25 @@
 
 [English](README.en.md) · [使用演示](docs/DEMO.md) · [报告样例](docs/SAMPLE_REPORT.md)
 
-[![版本 v0.1.1](https://img.shields.io/badge/version-v0.1.1-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)
+[![版本 v0.1.2](https://img.shields.io/badge/version-v0.1.2-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
-[![CI](https://img.shields.io/badge/CI-Linux%20%7C%20macOS-43556B)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
+[![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
 
 RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚本。它追踪输入和候选词流向网络、命令或文件的路径，定位可能的 nil 访问，并检查按键回调中的阻塞 I/O 和候选流缓冲。
 
 ## 安装
 
-从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)下载 `.whl` 文件。激活 Python 3.11 或更高版本的虚拟环境，进入下载目录后运行以下命令。
+激活 Python 3.11 或更高版本的虚拟环境后，可直接从 Git 仓库安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)下载对应版本的 `.whl` 文件安装。
 
 ```bash
-python -m pip install ./rimeguard-0.1.1-py3-none-any.whl
+# 直接从仓库安装
+python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.1.2"
+
+# 或在下载目录安装发布页的 wheel
+python -m pip install ./rimeguard-0.1.2-py3-none-any.whl
+
+rimeguard --version
 rimeguard --help
 ```
 
@@ -64,4 +70,4 @@ rimeguard scan lua/ --format json --out report.json --fail-on-violation
 
 ## 参与
 
-查看[开发指南](CONTRIBUTING.md)、[技术规格](docs/SPEC.md)与 [CI 工作流](.github/workflows/ci.yml)。通过 [Issues](https://github.com/whh01/rimeguard/issues) 提交脱敏复现或建议。涉及安全问题请按[安全报告指南](SECURITY.md)私下联系。
+查看[开发指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md)、[技术规格](docs/SPEC.md)与 [CI 工作流](.github/workflows/ci.yml)。通过 [Issues](https://github.com/whh01/rimeguard/issues) 提交脱敏复现或建议。涉及安全问题请按[安全报告指南](SECURITY.md)私下联系。

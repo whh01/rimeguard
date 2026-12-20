@@ -2,6 +2,13 @@
 
 本文档记录 **RimeGuard** 的所有重要变更。
 
+## [0.1.2] - 2026-12-20
+
+- CLI 新增 `--version` / `-V` 选项，严格校验 `--format`（无效格式返回退出码 `2`），并清理帮助文案中的内部阶段标注。
+- JSON、Markdown 与终端报告统一按扫描根目录输出相对 POSIX 路径，在避免泄露本机绝对路径的同时保留多子目录区分。
+- 对齐[报告样例](docs/SAMPLE_REPORT.md)的严重级别排序与反例字段，同步 `AGENTS.md`，在双语 README 中改用实时 CI 徽章并补充直接从 Git 安装的命令，在[使用演示](docs/DEMO.md)中补充 Linux 与 Windows 路径示例。
+- CI 矩阵扩展至 Linux / macOS / Windows 与 Python 3.11–3.13，新增 `v*` 标签自动构建与 Release 发布工作流，精简 `sdist` 打包范围，并补齐 `CODE_OF_CONDUCT.md`、PR 模板与 Dependabot 配置。
+
 ## [0.1.1] - 2026-12-20
 
 - 修复空规则和局部配置可能导致的错误通过。无效配置返回 2，检测列表改为追加，例外列表替换。迁移前请核对[规则说明](docs/RULES.md)。

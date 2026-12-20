@@ -35,7 +35,7 @@
   - `src/rimeguard/frontend/`：`tree-sitter-lua` 解析器（`parser.py`）、TAC IR 与 CFG 构建（`ir.py`、`builder.py`）、Rime 生命周期 Harness（`harness.py`）。
   - `src/rimeguard/analysis/`：Andersen 风格表字段指向分析与调用图（`points_to.py`）、污点分析（`taint.py`）、Nil 抽象解释（`nil_ai.py`）、热路径分析（`hotpath.py`）、Z3 路径精化（`smt_refiner.py`）。
   - `src/rimeguard/report/`：Rich 彩色终端输出、JSON / Markdown+Mermaid 报告生成器、Graphviz DOT 导出器。
-- **真实 Lua 代码零崩溃**：遇到暂不支持的冷门语法（如 `goto`、协程）时，必须保守降级为显式 IR 占位符（`UnsupportedStmt` / `OpaqueExpr`）并累加降级计数，绝不允许抛出未捕获异常。
+- **真实 Lua 代码零崩溃**：支持按词法作用域解析静态 `goto`/标签以及迭代式深层表达式降级；遇到无法解析的跳转、超限嵌套或暂不支持的冷门语法（如协程）时，必须保守降级为显式 IR 占位符（`UnsupportedStmt` / `OpaqueExpr`）并累加降级计数（触发 `INCOMPLETE_SCAN`），绝不允许抛出未捕获异常。
 - **完整保留源码位置信息**：每条 IR 指令与诊断结果都必须携带 `(file, line, col)` 元数据，用于精准高亮源码片段与污点/调用追踪路径。
 - **Rime 生命周期 Harness**：统一建模 `module_top_level() -> init(env) -> while(*) { func(...); callbacks(...) } -> fini(env)`，并共享同一个抽象 `env` 表对象，确保 `init` 中初始化的 `env.*` 状态能准确流入 `func`。
 - **降低误报必备的 Lua 语义建模**：
@@ -52,3 +52,4 @@
 - [x] **Phase 4**：Z3 路径精化、Rich 彩色 CLI 与 JSON / Markdown 报告导出
 - [x] **Phase 5**：真实仓库评测（`rime-ice`、`rime_wanxiang`、联网插件）、消融实验、外部案例审计与文档精修
 - [x] **Phase 6**：端到端离线演示（`scripts/demo.sh`、`docs/DEMO.md`）、wheel 独立打包验证、`LICENSE`、`CHANGELOG.md` 与 v0.1.0 收官
+- [x] **v0.1.1+ 加固**：校验型自定义规则叠加、静态 `goto`/深层表达式支持、增量 SMT 路径前缀复用、日期字段 Nil 建模、双语文档与跨平台 CI/发布工作流
