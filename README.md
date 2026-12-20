@@ -11,14 +11,16 @@ RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚
 
 ## 安装
 
-**[Wheel](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)** · 已取得 v0.1.1 构建包时，在包所在目录用 Python 3.11+ 的虚拟环境安装。
+从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)下载 `.whl` 文件。激活 Python 3.11 或更高版本的虚拟环境，进入下载目录后运行以下命令。
 
 ```bash
 python -m pip install ./rimeguard-0.1.1-py3-none-any.whl
 rimeguard --help
 ```
 
-**源码** · 在有仓库访问权限的环境中，使用 uv 安装锁定的依赖并扫描自带样例。
+### 用自带样例试扫
+
+如果想先看看报告长什么样，可以安装 [uv](https://docs.astral.sh/uv/)，从源码运行样例。
 
 ```bash
 git clone https://github.com/whh01/rimeguard.git
@@ -39,16 +41,26 @@ rimeguard scan lua/ --smt --format markdown --out report.md
 rimeguard scan lua/ --format json --out report.json --fail-on-violation
 ```
 
-报告的 `summary.privacy_status` 只看扫描完整性和 **HIGH / CRITICAL 隐私告警**。扫描完整时，无此类告警为 `OFFLINE_VERIFIED`，有则为 `OFFLINE_VIOLATION`。若依赖未解析、控制流降级或关闭生命周期建模等导致扫描不完整，优先返回 `INCOMPLETE_SCAN`。
+## 怎么看扫描结果
 
-开启 `--fail-on-violation` 后，退出码检查**所有类别**。扫描不完整返回 `2`，完整扫描中存在 HIGH 或 CRITICAL 告警返回 `1`，其余返回 `0`。输入或配置错误也可能返回 `2`。因此即使隐私检查通过，性能告警仍可阻止合并。
+先看终端的 **Privacy Gate**，或 JSON 报告中的 `summary.privacy_status`。
 
-## 边界与计划
+| 状态 | 含义和下一步 |
+| --- | --- |
+| `INCOMPLETE_SCAN` | 扫描不完整。查看 `summary.incomplete_reasons`，检查缺失的依赖、语法错误或被关闭的生命周期分析，再重新扫描。 |
+| `OFFLINE_VIOLATION` | 存在 HIGH 或 CRITICAL 级隐私告警。沿调用链检查哪些数据能到达相关操作。仅导入网络模块也可能触发告警，不能据此断定数据已经发出。 |
+| `OFFLINE_VERIFIED` | 扫描已完成，当前规则下未发现 HIGH 或 CRITICAL 级隐私告警。仍需查看其他级别的告警、nil 风险和性能问题。 |
 
-- 结论限于扫描范围、[规则](docs/RULES.md)和环境假设。动态调用、外部 API、动态表键可能引入漏报或误报。通过检查无法保证运行时离线。
-- 仅在确认运行环境缺少指定可选模块时使用 `--assume-absent MODULE`。报告会列出采纳的假设。
-- `--smt` 启用 Z3 路径检查，增加分析成本。仅裁剪证明不可满足的路径，SAT 模型只提供候选反例，未知结果保留告警。
-- [评测](docs/EVALUATION.md)区分 [27 个合成标注点与 30 个真实抽查点](docs/BENCHMARKS.md)。后续计划扩大真实样本标注、减少数值转换误报并跟踪大型插件的分析耗时。
+**为什么隐私检查通过，命令却返回 1？** 启用 `--fail-on-violation` 后，任何类别的 HIGH 或 CRITICAL 告警都会让完整扫描返回 `1`，例如上面样例中的两处文件操作。完整扫描没有此类告警时返回 `0`。扫描不完整、输入或配置有误时可能返回 `2`。如果没有生成报告，请检查终端的错误提示。
+
+## 哪些情况需要人工复核
+
+- 动态调用、外部 API 和运行时才确定的表键可能造成漏报或误报。扫描通过不能保证插件在运行时始终离线。
+- 仅在确认运行环境中缺少指定可选模块时使用 `--assume-absent MODULE`。可在 `summary.assumed_absent` 核对实际采用的假设。
+- 想知道触发告警的条件能否同时成立时，可以加 `--smt`。SAT 模型提供一种待验证的情况，求解结果未知时会保留告警。
+- 进一步了解[如何自定义规则](docs/RULES.md)、[评测结果](docs/EVALUATION.md)和[样本选择](docs/BENCHMARKS.md)。
+
+编写插件时可查阅 [Lua 速查表](docs/LUA_RIME_CHEATSHEET.md)。升级前请查看[版本变更](CHANGELOG.md)。
 
 ## 参与
 

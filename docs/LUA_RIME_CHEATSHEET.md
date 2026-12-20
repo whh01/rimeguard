@@ -1,94 +1,100 @@
-# Lua & Rime (`librime-lua`) 5 分钟速查卡
+# Rime 插件作者的 Lua 速查表
 
-写静态分析器前，不需要精通整个 Lua，掌握下面这 **8 个核心知识点** 就覆盖了真实 Rime 脚本 95% 的写法。
+排查空值告警时，先检查条件分支、字段读取和函数返回值。排查按键延迟时，可以直接看[过滤器示例](#8-用过滤器逐个处理候选词)。下列片段中的 `env`、`input` 和 `yield` 由 Rime 提供。
 
----
+## 1. 用 local 限定变量作用域
 
-## 1. 变量作用域：默认全局！
+给一个没有局部声明的名字赋值，通常会写入全局环境。插件内部的临时变量和模块表宜声明为 `local`，避免同名变量相互影响。
+
 ```lua
-local x = 10   -- 局部变量（词法作用域，最常用）
-y = 20         -- 没有 local 就是全局变量！（Rime 中极易造成全局污染）
+local M = {}
+local selected  -- 尚未赋值，值为 nil
 ```
-* 未赋值的变量值都是 `nil`。
 
-## 2. 真假值规则（极其重要，直接影响 Nil 分支精化）
-在 Lua 中，**只有 `false` 和 `nil` 为假**；数字 `0` 和空字符串 `""` 都是**真**！
+## 2. 区分 nil 与 false
+
+Lua 中只有 `false` 和 `nil` 为假。数字 `0` 和空字符串 `""` 都为真。配置项允许显式关闭时，可以只在缺失时补默认值。
+
 ```lua
-if x then
-    -- True 分支：x 一定不是 nil（且不是 false）=> NonNil
-else
-    -- False 分支：x 可能是 nil 或 false（不能直接断定一定是 Nil，除非是 if x ~= nil）
+local enabled = config:get_bool("my_filter/enabled")
+if enabled == nil then enabled = true end
+```
+
+## 3. 用 and 和 or 短路求值
+
+`or` 在左侧为假时才计算右侧。上例若写成 `enabled or true`，用户设置的 `false` 也会变成 `true`。`and` 在左侧为真时才计算右侧。
+
+```lua
+local name = config:get_string("my_filter/name") or "default"
+local start_pos = seg and seg.start  -- seg 为 nil 或 false 时原样返回该值
+```
+
+## 4. 读取嵌套字段前检查中间值
+
+普通表缺少字段时，读取结果为 `nil`。再对这个值取字段会触发运行时错误。带有 `__index` 元方法的表还可能从其他位置取值。
+
+```lua
+local options = { names = { "a", "b" } }
+local first = options.names[1]  -- 列表构造时从 1 开始编号
+local label = options.style and options.style.label
+```
+
+## 5. 冒号调用会传入接收者
+
+`obj:foo(1)` 相当于 `obj.foo(obj, 1)`。如果接收者来自函数调用，改写时只调用一次，并检查返回值。
+
+```lua
+local obj = get_obj()
+if obj then obj.foo(obj, 1) end
+```
+
+## 6. 用多重赋值接收错误信息
+
+`io.open` 失败时，第一个返回值为 `nil`。先检查句柄再读取，读取后关闭文件。同步读取可能阻塞按键处理，适合放在初始化或受控的刷新流程中。
+
+```lua
+local function read_line(path)
+    local f, err = io.open(path, "r")
+    if not f then return nil, err end
+    local line, read_err = f:read("*l")
+    f:close()
+    return line, read_err
 end
 ```
 
-## 3. `and` / `or` 返回的是“值”，不是布尔值！
-这是 Rime 脚本里出现频率极高的防御性写法：
+## 7. 检查 require 的依赖
+
 ```lua
--- 短路默认值：如果 a 为 nil/false，则返回 "default"，否则返回 a
-local name = a or "default"   -- 即使 a 是 MaybeNil，name 也是 NonNil！
-
--- 安全链式访问：如果 seg 为 nil/false，返回 nil；否则返回 seg.start
-local s = seg and seg.start
-```
-**对分析器的意义**：必须在降级为 CFG 时把 `a or b` / `a and b` 拆成真正的条件分支，否则会爆大量误报。
-
-## 4. 万物皆 `table`（表）
-Lua 没有单独的数组、字典、类，全部用 `{}` 表示：
-```lua
-local M = {}               -- 空表（常见模块导出表）
-M.key = "value"            -- 等价于 M["key"] = "value"
-local arr = { "a", "b" }   -- 下标从 1 开始！arr[1] == "a"
-```
-访问不存在的字段不会报错，而是静默返回 `nil`；**但对 `nil` 再取字段（`nil.foo`）会直接崩溃**：`attempt to index a nil value`。
-
-## 5. 冒号语法糖 `:`（面向对象的核心）
-```lua
-function M:foo(a)          -- 等价于 function M.foo(self, a)
-    return self.bar + a
-end
-
-obj:foo(1)                 -- 等价于 obj.foo(obj, 1)
-```
-**对分析器的意义**：脱糖时如果接收者是表达式 `get_obj():foo(1)`，要先存进临时变量 `t = get_obj(); t.foo(t, 1)`，避免重复求值。
-
-## 6. 多返回值与多重赋值
-```lua
-local f, err = io.open(path, "r")   -- 成功返回 (file, nil)，失败返回 (nil, err_msg)
-if not f then return end            -- 早退守卫：后面 f 一定是 NonNil
+local utils = require("my_utils")
 ```
 
-## 7. 模块导入 `require`
-```lua
-local utils = require("my_utils")   -- 对应加载 lua/my_utils.lua 返回的表 M
-return M                            -- 文件末尾把模块表返回给宿主或调用方
-```
+如果模块位于 `lua/my_utils.lua`，可以扫描整个 `lua/` 目录，检查调用方与依赖模块。遇到 `INCOMPLETE_SCAN` 时，查看 JSON 中的 `summary.incomplete_reasons`，核对模块路径和运行环境中的额外依赖。
 
-## 8. 一个最典型的 Rime Lua 插件长什么样？
-Rime 的 Lua 插件通常是一个包含 `init`、`func`、`fini` 的模块表（或直接返回一个函数）：
+## 8. 用过滤器逐个处理候选词
+
+过滤器的 `func(input, env)` 接收候选流。以下示例在初始化时读取配置，处理候选时复用 `env` 中的值。每找到一个符合条件的候选词就调用 `yield`，无需等到整个候选流遍历结束。
+
 ```lua
 local M = {}
 
--- 冷路径：方案加载时执行一次，把共享状态挂到 env 上
 function M.init(env)
-    env.config_path = rime_api.get_user_data_dir() .. "/custom.txt"
-    env.cache = {}
+    local config = env.engine.schema.config
+    env.skip_empty = config:get_bool("my_filter/skip_empty")
 end
 
--- 热路径：每次敲键盘都会同步触发！
--- filter: (input, env) | translator: (input, seg, env) | processor: (key, env)
 function M.func(input, env)
-    for cand in input:iter() do     -- 流式遍历候选词
-        if cand.text ~= "" then
-            yield(cand)             -- 边处理边吐出候选词（不能全塞进表再吐，会卡顿！）
+    for cand in input:iter() do
+        if not env.skip_empty or cand.text ~= "" then
+            yield(cand)
         end
     end
 end
 
--- 冷路径：方案卸载时清理资源
 function M.fini(env)
-    env.cache = nil
+    env.skip_empty = nil
 end
 
 return M
 ```
-这就是为什么我们需要 **Lifecycle Harness** 把 `init(env)` 和 `func(..., env)` 串在同一个 `env` 对象下分析。
+
+翻译器常用 `func(input, seg, env)`，按键处理器常用 `func(key, env)`。有些插件直接返回一个函数。有关初始化和按键处理的差异，见[文件读取案例](CASE_STUDY.md)。

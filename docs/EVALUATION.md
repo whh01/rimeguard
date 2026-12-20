@@ -1,6 +1,10 @@
-# RimeGuard 系统评测与消融实验报告（Phase 5 Evaluation & Ablation）
+# RimeGuard v0.1.1 扫描效果与耗时
 
-本次在 macOS arm64 上用 Python 3.11 运行工作树代码。各配置独立运行 3 次，耗时取中位数。版本、内容哈希、原始计时和告警位置见 [eval_results.json](eval_results.json)。复现实验请使用对应的代码提交，包版本号为 0.1.1。
+在两套 Rime 插件快照中，开启 Nil 分支精化后，SMT 没有再排除告警。在合成样本中，SMT 排除了 5 条误报。选择扫描参数时，可先运行默认配置，再对需要复核的条件启用 `--smt`。
+
+测试环境为 macOS arm64 和 Python 3.11。各配置独立运行 3 次，耗时取中位数。版本、内容哈希、原始计时和告警位置见 [eval_results.json](eval_results.json)。复现实验请使用 `v0.1.1` 标签。
+
+如果关心两套插件使用了哪些 Lua 语法和 API，可查阅[语料分布](CORPUS_BASELINE.md)。该统计采用较早的快照。
 
 ## 1. 评测语料与复现
 
@@ -40,7 +44,7 @@ uv run rimeguard scan benchmarks/real_world/rime-ice/lua --smt --assume-absent c
 
 ## 2. 消融结果
 
-以 `no_smt` 为基础。各组依次开启 SMT、保持基础配置、关闭生命周期 Harness、关闭 Nil 分支精化、关闭惰性加载豁免，以及仅关闭 Nil 分支精化并开启 SMT。关闭 Harness 时缺失宿主输入和共享 env，门禁为 `INCOMPLETE_SCAN`。
+以默认配置 `no_smt` 为对照。`full_smt` 增加路径求解。`no_harness`、`no_branch_refinement` 和 `no_lazy_exemption` 分别关闭生命周期建模、Nil 分支精化和惰性加载豁免。`smt_without_branch` 关闭 Nil 分支精化并开启 SMT。关闭 Harness 时缺失宿主输入和共享 env，门禁为 `INCOMPLETE_SCAN`。
 
 | 语料 | 配置 | PRIV | NIL | PERF（非 INFO / 总计） | UNSAT | SAT 候选 | UNKNOWN | 总耗时 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

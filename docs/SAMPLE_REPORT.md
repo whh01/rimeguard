@@ -1,6 +1,12 @@
 # RimeGuard 审计报告样例 — `benchmarks/networked_plugins`
 
-> 本样例展示 `uv run rimeguard scan benchmarks/networked_plugins --smt --show-info --format markdown` 输出的完整审计报告结构（中文释义版；CLI 原始导出中的规则 ID、门禁状态与 SMT 标签均保持原样）。
+从仓库根目录运行以下命令，生成对应的英文报告。下文用中文解释主要字段。扫描耗时和求解器给出的示例值可能随环境变化。
+
+```bash
+uv run rimeguard scan benchmarks/networked_plugins --smt --show-info --format markdown --out report.md
+```
+
+建议先看隐私状态，再按规则 ID 和行号回到源码。例如，`PRIV_NETWORK_IMPORT` 表示导入网络模块，`PRIV_NETWORK_EXFIL` 表示分析器还追踪到了敏感数据流。两者都需要复核，不能据此判断发生了实际传输。
 
 ## 扫描摘要
 

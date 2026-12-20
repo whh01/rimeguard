@@ -11,14 +11,16 @@ RimeGuard checks Rime Lua plugins without running the scripts or starting an inp
 
 ## Install
 
-**[Wheel](https://github.com/whh01/rimeguard/releases/tag/v0.1.1)** · With the v0.1.1 wheel in your working directory, use a Python 3.11+ virtual environment.
+Download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.1). In a Python 3.11+ virtual environment, run these commands from the download directory.
 
 ```bash
 python -m pip install ./rimeguard-0.1.1-py3-none-any.whl
 rimeguard --help
 ```
 
-**Source** · With repository access and uv installed, sync the locked dependencies and scan a bundled example.
+### Try the bundled example
+
+To run the examples from source, install [uv](https://docs.astral.sh/uv/) and clone the repository.
 
 ```bash
 git clone https://github.com/whh01/rimeguard.git
@@ -39,16 +41,26 @@ rimeguard scan lua/ --smt --format markdown --out report.md
 rimeguard scan lua/ --format json --out report.json --fail-on-violation
 ```
 
-The report field `summary.privacy_status` considers scan completeness and **HIGH or CRITICAL privacy findings**. Complete scans return `OFFLINE_VERIFIED` when there are none and `OFFLINE_VIOLATION` otherwise. An `INCOMPLETE_SCAN` takes precedence, for example when imports are unresolved, control flow is degraded or the lifecycle harness is disabled.
+## Read the result
 
-With `--fail-on-violation`, the exit code covers **all categories**. Incomplete scans return `2`. Complete scans return `1` for any HIGH or CRITICAL finding and `0` otherwise. Input or configuration errors can also return `2`. A performance finding can therefore block a merge even when privacy checks pass.
+Start with the terminal's **Privacy Gate** or the JSON field `summary.privacy_status`.
 
-## Limits and roadmap
+| Status | What to check next |
+| --- | --- |
+| `INCOMPLETE_SCAN` | Read `summary.incomplete_reasons`. Check missing dependencies, parse errors and disabled lifecycle modeling before relying on the result. |
+| `OFFLINE_VIOLATION` | Review HIGH or CRITICAL privacy findings. Follow the reported path to see what data can reach the operation. An import alone does not establish that data was sent. |
+| `OFFLINE_VERIFIED` | The scan completed without HIGH or CRITICAL privacy findings under the selected rules. Check lower-severity findings, nil risks and performance separately. |
 
-- Results depend on the scanned code, [rules](docs/RULES.md) and environment assumptions. Dynamic calls, external APIs and dynamic table keys can lead to missed findings or false alarms. A passing scan cannot guarantee offline behavior.
-- Use `--assume-absent MODULE` only after confirming that an optional module is absent at runtime. Reports list applied assumptions.
-- `--smt` adds Z3 path checks and can increase scan time. RimeGuard prunes only unsatisfiable paths. SAT models are candidate counterexamples. Unknown results retain the finding.
-- The [evaluation](docs/EVALUATION.md) separates [27 synthetic labels from 30 real-world spot checks](docs/BENCHMARKS.md). Planned work includes more real-world labels, fewer numeric conversion false positives and scan-time tracking on larger plugins.
+**Why can a verified scan exit with code 1?** With `--fail-on-violation`, any HIGH or CRITICAL finding counts, including the two I/O calls in the example above. A complete scan without such findings returns `0`. Incomplete scans return `2`. Input and configuration errors can also return `2`. Check stderr if no report was produced.
+
+## Check the scope
+
+- Dynamic calls, external APIs and computed table keys can cause missed findings or false positives. A passing scan cannot guarantee offline behavior.
+- Use `--assume-absent MODULE` only after confirming that the optional module is absent at runtime. The report lists applied assumptions in `summary.assumed_absent`.
+- Use `--smt` to check whether a finding's conditions can hold together. A SAT model suggests a case to investigate. Unknown results retain the finding.
+- See the [rules guide](docs/RULES.md), [evaluation](docs/EVALUATION.md) and [sample selection](docs/BENCHMARKS.md) for details.
+
+See the [Lua quick reference](docs/LUA_RIME_CHEATSHEET.md) for plugin examples and the [changelog](CHANGELOG.md) for upgrade notes. Both are in Chinese.
 
 ## Contribute
 
