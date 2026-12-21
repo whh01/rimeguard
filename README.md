@@ -1,13 +1,17 @@
 # RimeGuard
 
-[English](README.en.md) · [使用演示](docs/DEMO.md) · [报告样例](docs/SAMPLE_REPORT.md)
+[English](README.en.md) · [使用演示](docs/DEMO.md)
 
 [![版本 v0.2.0](https://img.shields.io/badge/version-v0.2.0-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.2.0)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
 
-RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚本。它追踪输入和候选词流向网络、命令或文件的路径，定位可能的 nil 访问，并检查按键回调中的阻塞 I/O 和候选流缓冲。
+RimeGuard 静态检查 Rime Lua 插件中的**隐私泄露、nil 访问和按键卡顿风险**。扫描无需启动输入法，也不会执行目标脚本。
+
+![终端扫描 input_log.lua，报告第 3 行的阻塞 I/O 和第 5 行的输入写入风险](docs/assets/scan.gif)
+
+[查看样例源码](benchmarks/networked_plugins/input_log.lua) · [复现扫描](#从源码运行) · [阅读完整报告样例](docs/SAMPLE_REPORT.md)
 
 ## 安装
 
@@ -37,10 +41,10 @@ git clone https://github.com/whh01/rimeguard.git
 cd rimeguard
 uv sync --locked
 uv run rimeguard --version
-uv run rimeguard scan benchmarks/networked_plugins/unchecked_reader.lua --smt
+uv run rimeguard scan benchmarks/networked_plugins/input_log.lua --smt
 ```
 
-这个样例会报告两处热路径 I/O 和一次可能的空文件句柄调用。参见[如何复核告警](docs/CASE_STUDY.md)。
+这段代码在按键回调中打开文件（第 3 行），并把用户输入写入 `history.txt`（第 5 行）。前者可能拖慢响应，后者触发隐私告警。另见[如何复核文件读取和 nil 风险](docs/CASE_STUDY.md)。
 
 ## 基本扫描
 
@@ -81,7 +85,7 @@ rimeguard scan lua/ --smt --baseline .rimeguard-baseline.json --fail-on-new --fo
 | 完整，任意类别有 HIGH 或 CRITICAL 告警 | 0 | 1 |
 | 不完整，即使同时存在阻断级告警 | 0 | 2 |
 
-输入或配置错误也可能返回 2 且不生成报告。上面的试扫样例通过隐私检查，但两处 HIGH 性能告警会阻断 CI。在已安装 RimeGuard 的 GitHub Actions 作业中加入以下步骤。
+输入或配置错误也可能返回 2 且不生成报告。`input_log.lua` 触发一条 HIGH 隐私告警和一条 HIGH 性能告警。扫描默认返回 0，加上 `--fail-on-violation` 后返回 1。在已安装 RimeGuard 的 GitHub Actions 作业中加入以下步骤。
 
 ```yaml
 - name: Check Lua plugins

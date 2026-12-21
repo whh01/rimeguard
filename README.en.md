@@ -1,13 +1,17 @@
 # RimeGuard
 
-[简体中文](README.md) · [Demo](docs/DEMO.md) · [Sample report](docs/SAMPLE_REPORT.md)
+[简体中文](README.md) · [Demo](docs/DEMO.md)
 
 [![Version v0.2.0](https://img.shields.io/badge/version-v0.2.0-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.2.0)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
 
-RimeGuard checks Rime Lua plugins without running the scripts or starting an input method. It traces input and candidate text to network calls, commands and files, flags potential nil accesses, and looks for blocking I/O and candidate buffering in keystroke callbacks.
+RimeGuard checks Rime Lua plugins for **privacy leaks, nil access and slow keystroke handlers** without starting the input method or running the scripts.
+
+![Terminal scan of input_log.lua showing blocking I/O on line 3 and user input written to a file on line 5](docs/assets/scan.gif)
+
+[View sample code](benchmarks/networked_plugins/input_log.lua) · [Run this scan](#run-from-source) · [Read a sample report](docs/SAMPLE_REPORT.md)
 
 ## Install
 
@@ -37,10 +41,10 @@ git clone https://github.com/whh01/rimeguard.git
 cd rimeguard
 uv sync --locked
 uv run rimeguard --version
-uv run rimeguard scan benchmarks/networked_plugins/unchecked_reader.lua --smt
+uv run rimeguard scan benchmarks/networked_plugins/input_log.lua --smt
 ```
 
-Expect two hot-path I/O findings and one call on a possibly nil file handle. See the [review walkthrough](docs/CASE_STUDY.md) in Chinese.
+The keystroke handler opens a file on line 3 and writes user input to `history.txt` on line 5. The first operation can slow down typing. The second triggers a privacy warning. For a separate example, see the [file I/O and nil safety walkthrough](docs/CASE_STUDY.md) in Chinese.
 
 ## Basic scans
 
@@ -81,7 +85,7 @@ Start with the terminal's **Privacy Gate** or the JSON field `summary.privacy_st
 | Complete, HIGH or CRITICAL in any category | 0 | 1 |
 | Incomplete, even with blocking findings | 0 | 2 |
 
-Input and configuration errors can also return 2 without a report. For example, the sample above passes the privacy check but its two HIGH I/O findings block CI. After installing RimeGuard, add this GitHub Actions step.
+Input and configuration errors can also return 2 without a report. The `input_log.lua` scan reports two HIGH findings, one for privacy and one for performance. It exits with 0 by default and 1 with `--fail-on-violation`. After installing RimeGuard, add this GitHub Actions step.
 
 ```yaml
 - name: Check Lua plugins
