@@ -85,7 +85,7 @@ Start with the terminal's **Privacy Gate** or the JSON field `summary.privacy_st
 | Complete, HIGH or CRITICAL in any category | 0 | 1 |
 | Incomplete, even with blocking findings | 0 | 2 |
 
-Input and configuration errors can also return 2 without a report. For example, the sample above passes the privacy check but its two HIGH I/O findings block CI. After installing RimeGuard, add this GitHub Actions step.
+Input and configuration errors can also return 2 without a report. The `input_log.lua` scan reports two HIGH findings, one for privacy and one for performance. It exits with 0 by default and 1 with `--fail-on-violation`. After installing RimeGuard, add this GitHub Actions step.
 
 ```yaml
 - name: Check Lua plugins

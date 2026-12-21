@@ -85,7 +85,7 @@ rimeguard scan lua/ --smt --baseline .rimeguard-baseline.json --fail-on-new --fo
 | 完整，任意类别有 HIGH 或 CRITICAL 告警 | 0 | 1 |
 | 不完整，即使同时存在阻断级告警 | 0 | 2 |
 
-输入或配置错误也可能返回 2 且不生成报告。上面的试扫样例通过隐私检查，但两处 HIGH 性能告警会阻断 CI。在已安装 RimeGuard 的 GitHub Actions 作业中加入以下步骤。
+输入或配置错误也可能返回 2 且不生成报告。`input_log.lua` 触发一条 HIGH 隐私告警和一条 HIGH 性能告警。扫描默认返回 0，加上 `--fail-on-violation` 后返回 1。在已安装 RimeGuard 的 GitHub Actions 作业中加入以下步骤。
 
 ```yaml
 - name: Check Lua plugins
