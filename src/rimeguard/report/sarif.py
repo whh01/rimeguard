@@ -92,6 +92,8 @@ def render_sarif(report: ScanReport) -> str:
     }
     if report.baseline_summary is not None:
         properties["baseline"] = report.baseline_summary
+    if report.baseline and report.baseline.warning:
+        properties["baseline_warning"] = report.baseline.warning
     run = {
         "tool": {"driver": driver},
         "columnKind": "utf16CodeUnits",

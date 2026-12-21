@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "报告安全漏洞 / Report a security vulnerability"
+    url: https://github.com/whh01/rimeguard/security/advisories/new
+    about: "请通过 GitHub 私密漏洞报告入口提交，勿在公开 Issue 中披露细节 / Report security vulnerabilities privately via GitHub Security Advisories."

@@ -172,6 +172,10 @@ class _NilState:
     exact_field_alias: dict[str, tuple[str, str]] = field(default_factory=dict)
     truthy_var_implies: dict[str, set[str]] = field(default_factory=dict)
     falsy_var_implies: dict[str, set[str]] = field(default_factory=dict)
+    compositions: dict[str, str] = field(default_factory=dict)
+    hex_strs: set[str] = field(default_factory=set)
+    nonfalse_results: set[str] = field(default_factory=set)
+    nullable_handles: set[str] = field(default_factory=set)
     numeric_strs: set[str] = field(default_factory=set)
 
     def copy(self) -> _NilState:
@@ -189,6 +193,10 @@ class _NilState:
             exact_field_alias=dict(self.exact_field_alias),
             truthy_var_implies={k: set(v) for k, v in self.truthy_var_implies.items()},
             falsy_var_implies={k: set(v) for k, v in self.falsy_var_implies.items()},
+            compositions=dict(self.compositions),
+            hex_strs=set(self.hex_strs),
+            nonfalse_results=set(self.nonfalse_results),
+            nullable_handles=set(self.nullable_handles),
             numeric_strs=set(self.numeric_strs),
         )
 
@@ -197,10 +205,21 @@ class _NilState:
     ) -> bool:
         """In-place lattice join. Returns True if any variable value or origin changed."""
         changed = False
-        all_keys = set(self.values) | set(other.values)
-        for k in all_keys:
+        if not other.nullable_handles <= self.nullable_handles:
+            self.nullable_handles.update(other.nullable_handles)
+            changed = True
+        # Preserve co-initialization: when flag can only be truthy on one
+        # edge, locals definitely initialized on that edge are safe under flag.
+        left_only: set[str] = set()
+        right_only: set[str] = set()
+        for k in self.values.keys() | other.values.keys():
             v1 = self.values.get(k, NilVal.BOTTOM)
             v2 = other.values.get(k, NilVal.BOTTOM)
+            if v1 is not v2 and not k.startswith("%"):
+                if v1 is NilVal.NON_NIL and v2 is not NilVal.BOTTOM:
+                    left_only.add(k)
+                elif v2 is NilVal.NON_NIL and v1 is not NilVal.BOTTOM:
+                    right_only.add(k)
             joined = v1.join(v2)
             if joined != v1:
                 self.values[k] = joined
@@ -249,7 +268,13 @@ class _NilState:
         ):
             m1: dict[str, set] = getattr(self, map_attr)
             m2: dict[str, set] = getattr(other, map_attr)
-            for v in list(set(m1) | set(m2)):
+            keys = set(m1) | set(m2)
+            if map_attr == "truthy_var_implies" and (left_only or right_only):
+                keys.update(
+                    k for k in excl_self ^ excl_other
+                    if k in self.values and k in other.values and not k.startswith("%")
+                )
+            for v in keys:
                 e1 = v in excl_self
                 e2 = v in excl_other
                 if e2 and not e1:
@@ -258,6 +283,13 @@ class _NilState:
                     merged = set(m2.get(v, ()))
                 else:
                     merged = m1.get(v, set()) & m2.get(v, set())
+                if map_attr in ("truthy_var_implies", "falsy_var_implies"):
+                    if e1 != e2:
+                        merged.update(right_only if e1 else left_only)
+                        merged.discard(v)
+                    elif not e1:
+                        merged.update(m1.get(v, set()) & right_only)
+                        merged.update(m2.get(v, set()) & left_only)
                 old = m1.get(v)
                 if merged:
                     if merged != old:
@@ -268,12 +300,18 @@ class _NilState:
                     changed = True
 
         # Intersect must-hold path sets across incoming edges
-        for set_attr in ("falsy_vars", "truthy_vars", "guarded_fields", "guarded_vars", "numeric_strs"):
+        for set_attr in ("falsy_vars", "truthy_vars", "guarded_fields", "guarded_vars",
+                         "numeric_strs", "hex_strs", "nonfalse_results"):
             s1: set = getattr(self, set_attr)
             s2: set = getattr(other, set_attr)
             merged_set = s1 & s2
             if merged_set != s1:
                 setattr(self, set_attr, merged_set)
+                changed = True
+
+        for name, token in list(self.compositions.items()):
+            if other.compositions.get(name) != token:
+                del self.compositions[name]
                 changed = True
 
         # Keep exact_field_alias only if identical on both incoming edges
@@ -312,9 +350,11 @@ class NilAbstractInterpreter:
         }
         # Fields written with nullable values in `init` / `<top>` (e.g., `env.f = io.open(...)`)
         self._init_nullable_fields: dict[tuple[str, str], tuple[NilVal, str]] = {}
+        self._decimal_iterators: set[tuple[str, Var]] = set()
         self._direct_dates: set[tuple[str, Var]] = set()
         self._rebound_builtins: set[str] = set()
         self._private_helpers: set[str] = self._collect_call_facts()
+        self._handle_returns: dict[str, set[int]] = {}
         self._entry_numeric_params: dict[str, set[str]] = {}
 
     def _collect_call_facts(self) -> set[str]:
@@ -348,7 +388,7 @@ class NilAbstractInterpreter:
             if fn.is_synthetic:
                 continue
             for bb in fn.blocks:
-                for inst in bb.instructions:
+                for inst_idx, inst in enumerate(bb.instructions):
                     # External fields do not participate in table points-to writes.
                     # A visible replacement (including through an alias) invalidates
                     # the standard library contract throughout this program.
@@ -365,19 +405,32 @@ class NilAbstractInterpreter:
                             and ExternalObj("os") in self.pts.points_to(qfid, inst.base)
                         ):
                             self._rebound_builtins.add("os")
+                        if (isinstance(inst.base, Var) and
+                                ExternalObj("string") in self.pts.points_to(qfid, inst.base)):
+                            self._rebound_builtins.add("string")
                         if isinstance(inst.base, Var) and inst.base.name in {"_G", "_ENV"}:
                             if isinstance(inst, SetField):
                                 self._rebound_builtins.add(inst.field)
                             else:
-                                self._rebound_builtins.update(("os", "tonumber"))
+                                self._rebound_builtins.update(("os", "tonumber", "string"))
                         _mark_escaping(qfid, inst.value)
                     elif isinstance(inst, Assign):
                         if inst.dst.name == "_ENV":
-                            self._rebound_builtins.update(("os", "tonumber"))
+                            self._rebound_builtins.update(("os", "tonumber", "string"))
                         if inst.dst.is_global:
                             self._rebound_builtins.add(inst.dst.name)
                             _mark_escaping(qfid, inst.src)
                     elif isinstance(inst, Call):
+                        # Generic-for iterator temps have one compiler-generated
+                        # definition. Only model nonempty decimal whole matches.
+                        if (
+                            inst.dsts and inst.dsts[0].name.startswith("%iter_fn")
+                            and not self.pts.call_targets.get(CallSiteId(qfid, bb.id, inst_idx))
+                            and inst.method_name == "gmatch" and len(inst.args) == 2
+                            and isinstance(inst.args[1], Const) and inst.args[1].kind == "string"
+                            and inst.args[1].value in ("%d", "%d+")
+                        ):
+                            self._decimal_iterators.add((qfid, inst.dsts[0]))
                         for arg in inst.args:
                             _mark_escaping(qfid, arg)
                 if isinstance(bb.terminator, Return):
@@ -410,8 +463,34 @@ class NilAbstractInterpreter:
             or fn.name.endswith(":init")
         )
 
+    def _summarize_handle_returns(self) -> None:
+        """Propagate nullable io.open slots before analyzing init and its consumers."""
+        returning = {
+            fid for fid, fn in self.program.functions.items()
+            if not fn.is_synthetic and any(
+                isinstance(bb.terminator, Return) and bb.terminator.values for bb in fn.blocks
+            )
+        }
+        callers: dict[str, set[str]] = {}
+        for site, targets in self.pts.call_targets.items():
+            if not self.program.functions[site.qfunc_id].is_synthetic:
+                for target in targets:
+                    callers.setdefault(target, set()).add(site.qfunc_id)
+        # Each explicit slot can be added once. Revisit callers even in cycles.
+        pending = {
+            site.qfunc_id for site, names in self.pts.external_calls.items()
+            if "io.open" in names and site.qfunc_id in callers
+        }
+        while pending:
+            fid = pending.pop()
+            before = len(self._handle_returns.get(fid, ()))
+            self._analyze_function(fid, self.program.functions[fid], summarize_handles=True)
+            if len(self._handle_returns.get(fid, ())) > before:
+                pending.update(callers.get(fid, set()) & returning)
+
     def analyze(self) -> list[Diagnostic]:
         """Analyze every non-synthetic IRFunction (running init functions first to summarize env.* nilness)."""
+        self._summarize_handle_returns()
         init_funcs = [
             (qfid, fn)
             for qfid, fn in self.program.functions.items()
@@ -506,6 +585,14 @@ class NilAbstractInterpreter:
             return (val, origin)
         return (NilVal.NON_NIL, None)
 
+    @staticmethod
+    def _forget_composition(state: _NilState, token: str) -> None:
+        # A later guard on an old empty() result must not validate a new back().
+        state.guarded_vars.discard(token)
+        for mapping in (state.truthy_var_implies, state.falsy_var_implies):
+            for facts in mapping.values():
+                facts.discard(token)
+
     def _set_var(
         self,
         state: _NilState,
@@ -513,6 +600,12 @@ class NilAbstractInterpreter:
         val: NilVal,
         origin: str | None = None,
     ) -> None:
+        if state.compositions:
+            state.compositions.pop(name, None)
+            token = "@composition:" + name
+            if token in state.compositions.values():
+                self._forget_composition(state, token)
+                state.compositions = {k: v for k, v in state.compositions.items() if v != token}
         state.values[name] = val
         if val in (NilVal.NIL, NilVal.MAYBE_NIL) and origin:
             state.origins[name] = origin
@@ -524,7 +617,10 @@ class NilAbstractInterpreter:
         state.exact_field_alias.pop(name, None)
         state.truthy_var_implies.pop(name, None)
         state.falsy_var_implies.pop(name, None)
+        state.nullable_handles.discard(name)
         state.numeric_strs.discard(name)
+        state.hex_strs.discard(name)
+        state.nonfalse_results.discard(name)
         state.truthy_vars.discard(name)
         state.guarded_vars.discard(name)
         if val is NilVal.NIL:
@@ -556,13 +652,15 @@ class NilAbstractInterpreter:
         truthy: bool,
     ) -> None:
         """Refine `name` to NON_NIL without discarding its numeric-string or field-alias facts."""
+        state.nullable_handles.discard(name)
         state.values[name] = NilVal.NON_NIL
         state.origins.pop(name, None)
         state.cond_facts.pop(name, None)
         state.falsy_vars.discard(name)
         if not name.startswith("%"):
             state.guarded_vars.add(name)
-        if truthy:
+        # Successful string captures, positions and Rime segments cannot be false.
+        if truthy or name in state.nonfalse_results:
             state.truthy_vars.add(name)
             for fk in state.truthy_field_implies.get(name, ()):
                 state.field_vals[fk] = (NilVal.NON_NIL, None)
@@ -570,6 +668,7 @@ class NilAbstractInterpreter:
             for coupled in list(state.truthy_var_implies.get(name, ())):
                 if state.values.get(coupled) in (NilVal.NIL, NilVal.MAYBE_NIL):
                     state.values[coupled] = NilVal.NON_NIL
+                    state.nullable_handles.discard(coupled)
                     state.origins.pop(coupled, None)
                     state.falsy_vars.discard(coupled)
                 if not coupled.startswith("%"):
@@ -590,6 +689,7 @@ class NilAbstractInterpreter:
         for coupled in list(state.falsy_var_implies.get(name, ())):
             if state.values.get(coupled) in (NilVal.NIL, NilVal.MAYBE_NIL):
                 state.values[coupled] = NilVal.NON_NIL
+                state.nullable_handles.discard(coupled)
                 state.origins.pop(coupled, None)
                 state.falsy_vars.discard(coupled)
             if not coupled.startswith("%"):
@@ -671,7 +771,25 @@ class NilAbstractInterpreter:
                 (isinstance(inst.src, Var) and inst.src.name in state.numeric_strs)
                 or (isinstance(inst.src, Const) and inst.src.kind == "number")
             )
+            # Short-circuit lowering copies the surviving operand into a temp.
+            # A truthy copy implies the source was non-nil until reassigned.
+            if isinstance(inst.src, Var) and not (
+                inst.src.is_temp or inst.src.is_global or inst.src.is_upvalue
+            ):
+                src_t_var.add(inst.src.name)
+            composition = state.compositions.get(inst.src.name) if isinstance(inst.src, Var) else None
+            hex_str = isinstance(inst.src, Var) and inst.src.name in state.hex_strs
+            nonfalse = isinstance(inst.src, Var) and inst.src.name in state.nonfalse_results
+            handle = isinstance(inst.src, Var) and inst.src.name in state.nullable_handles
             self._set_var(state, inst.dst.name, val, origin)
+            if composition and composition != "@composition:" + inst.dst.name:
+                state.compositions[inst.dst.name] = composition
+            if hex_str:
+                state.hex_strs.add(inst.dst.name)
+            if nonfalse:
+                state.nonfalse_results.add(inst.dst.name)
+            if handle:
+                state.nullable_handles.add(inst.dst.name)
             if src_falsy:
                 state.falsy_vars.add(inst.dst.name)
             if src_truthy:
@@ -710,6 +828,10 @@ class NilAbstractInterpreter:
             self._set_var(state, inst.dst.name, NilVal.NON_NIL)
             self._attach_active_guards(state, inst.dst.name)
             if inst.op == "not" and isinstance(inst.operand, Var):
+                if inst.operand.name in state.falsy_var_implies:
+                    state.truthy_var_implies.setdefault(inst.dst.name, set()).update(
+                        state.falsy_var_implies[inst.operand.name]
+                    )
                 state.cond_facts[inst.dst.name] = _CondFact("not", inst.operand.name)
                 # `not x` being falsy means `x` was truthy (needed when `not x` is inside an `or` chain)
                 if not inst.operand.name.startswith("%"):
@@ -758,6 +880,14 @@ class NilAbstractInterpreter:
                     state.cond_facts[inst.dst.name] = _CondFact(fact_kind, inst.left.name)
                 elif isinstance(inst.right, Var) and _is_nil_const(inst.left):
                     state.cond_facts[inst.dst.name] = _CondFact(fact_kind, inst.right.name)
+                fact = state.cond_facts.get(inst.dst.name)
+                if fact and fact.var_name in state.nonfalse_results:
+                    # Preserve facts through a short-circuit copy of the comparison.
+                    implications = (state.falsy_var_implies if fact_kind == "eq_nil"
+                                    else state.truthy_var_implies)
+                    implications.setdefault(inst.dst.name, set()).update(
+                        state.truthy_var_implies.get(fact.var_name, ())
+                    )
             return
 
         if isinstance(inst, GetField):
@@ -800,6 +930,8 @@ class NilAbstractInterpreter:
             )
             self._set_var(state, inst.dst.name, res_val, res_origin)
             self._attach_active_guards(state, inst.dst.name)
+            if inst.field == "composition" and isinstance(inst.base, Var) and self.pts.converged:
+                state.compositions[inst.dst.name] = "@composition:" + inst.base.name
             if len(table_objs) == 1:
                 fk = (table_objs[0].site_id, inst.field)
                 state.exact_field_alias[inst.dst.name] = fk
@@ -807,6 +939,12 @@ class NilAbstractInterpreter:
             if base_implies:
                 state.truthy_field_implies.setdefault(inst.dst.name, set()).update(base_implies)
             return
+
+        if state.compositions and isinstance(inst, (SetField, SetIndex)):
+            for token in set(state.compositions.values()):
+                self._forget_composition(state, token)
+            if isinstance(inst, SetIndex) or inst.field == "composition":
+                state.compositions.clear()
 
         if isinstance(inst, SetField):
             base_val, base_origin = self._eval_operand(state, inst.base)
@@ -875,6 +1013,20 @@ class NilAbstractInterpreter:
 
         if isinstance(inst, Call):
             site = CallSiteId(qfunc_id=qfid, block_id=bb_id, inst_idx=inst_idx)
+            # Rime Composition is stable between read-only empty/back calls.
+            # Treat all other calls as potential mutations (including aliases).
+            token = None
+            if state.compositions:
+                if (
+                    inst.is_method and inst.method_name in ("empty", "back")
+                    and isinstance(inst.receiver, Var) and len(inst.args) == 1
+                    and not self.pts.call_targets.get(site)
+                ):
+                    token = state.compositions.get(inst.receiver.name)
+                if token is None:
+                    for key in set(state.compositions.values()):
+                        self._forget_composition(state, key)
+                    state.compositions.clear()
             # Check receiver/callee nilness
             if collect_diags is not None:
                 if inst.is_method and inst.receiver is not None:
@@ -938,7 +1090,7 @@ class NilAbstractInterpreter:
                 exts == {"tonumber"} and not self.pts.call_targets.get(site)
                 and "tonumber" not in self._rebound_builtins
                 and isinstance(inst.callee, Var) and inst.callee.is_global
-                and inst.callee.name == "tonumber" and len(inst.args) == 1
+                and inst.callee.name == "tonumber" and len(inst.args) in (1, 2)
             ):
                 arg0 = inst.args[0]
                 is_guaranteed_tonumber = (isinstance(arg0, Const) and arg0.kind == "number") or (
@@ -946,6 +1098,14 @@ class NilAbstractInterpreter:
                     and state.values.get(arg0.name, NilVal.NON_NIL) is NilVal.NON_NIL
                     and arg0.name in state.numeric_strs
                 )
+
+                if len(inst.args) == 2:
+                    base = inst.args[1]
+                    is_guaranteed_tonumber = (
+                        isinstance(base, Const) and base.kind == "number" and base.value == 16
+                        and isinstance(arg0, Var) and arg0.name in state.hex_strs
+                        and state.values.get(arg0.name) is NilVal.NON_NIL
+                    )
 
             # Check for constant-pattern string.match / string.find numeric captures
             is_match_call = (
@@ -958,8 +1118,15 @@ class NilAbstractInterpreter:
                 or "*:find" in exts
                 or (inst.is_method and inst.method_name == "find")
             )
-            coupled_count = 1
+            # Even with a dynamic pattern, find returns both indices or neither.
+            coupled_count = 2 if is_find_call else 1
             numeric_dst_indices: set[int] = set()
+            if (
+                isinstance(inst.callee, Var) and (qfid, inst.callee) in self._decimal_iterators
+                and self.pts.converged and "string" not in self._rebound_builtins
+                and not self.pts.call_targets.get(site)
+            ):
+                numeric_dst_indices.add(0)
             # On normal return the standard os.date emits decimal digits
             # for these directives. Only its first return value has this fact.
             if (
@@ -971,6 +1138,8 @@ class NilAbstractInterpreter:
                 and _DECIMAL_DATE_FORMAT.fullmatch(inst.args[0].value)
             ):
                 numeric_dst_indices.add(0)
+            hex_slots: set[int] = set()
+            always_matches = False
             if (is_match_call or is_find_call) and len(inst.args) >= 2:
                 pat_arg = inst.args[1]
                 if isinstance(pat_arg, Const) and pat_arg.kind == "string" and isinstance(pat_arg.value, str):
@@ -978,11 +1147,32 @@ class NilAbstractInterpreter:
                         pat_arg.value, is_find=is_find_call
                     )
 
+                    if (
+                        is_match_call and self.pts.converged and not self.pts.call_targets.get(site)
+                        and "string" not in self._rebound_builtins
+                    ):
+                        if len(inst.args) == 2:
+                            # A Lua non-greedy dot capture can also match the empty string.
+                            always_matches = pat_arg.value in {"^%s*(.-)%s*$", "^(.*)$"}
+                        bodies = _parse_lua_pattern_captures(pat_arg.value)
+                        if bodies == []:
+                            bodies = [pat_arg.value.removeprefix("^").removesuffix("$")]
+                        hex_slots = {
+                            i for i, body in enumerate(bodies or ()) if body in {"%x+", "%x"}
+                        }
+
             # Check if this call is a nullable API
             nullable_api = self._is_nullable_api(site, inst)
-            if nullable_api == "tonumber" and is_guaranteed_tonumber:
+            if always_matches or (nullable_api == "tonumber" and is_guaranteed_tonumber):
                 nullable_api = None
 
+            if token and inst.method_name == "back" and token in state.guarded_vars:
+                nullable_api = None
+
+            nullable_slots = {
+                slot for callee in self.pts.call_targets.get(site, ())
+                for slot in self._handle_returns.get(callee, ())
+            }
             coupled_names: list[str] = []
             for idx, dst in enumerate(inst.dsts):
                 is_coupled_nullable = (
@@ -994,11 +1184,36 @@ class NilAbstractInterpreter:
                     self._set_var(state, dst.name, NilVal.MAYBE_NIL, origin=f"{nullable_api}()")
                     if is_coupled_nullable:
                         coupled_names.append(dst.name)
+                        state.nonfalse_results.add(dst.name)
+                elif (
+                    idx == 0 and isinstance(inst.callee, Var) and inst.callee.is_temp
+                    and inst.callee.name.startswith("%iter_fn")
+                ):
+                    # Generic-for terminates on a nil first result. Both the loop
+                    # body and the zero-iteration/exit edge must be reachable.
+                    self._set_var(state, dst.name, NilVal.MAYBE_NIL)
+                elif idx in nullable_slots:
+                    self._set_var(
+                        state, dst.name, NilVal.MAYBE_NIL,
+                        origin=f"io.open() via return #{idx + 1} of {inst.callee.pretty()}",
+                    )
                 else:
                     self._set_var(state, dst.name, NilVal.NON_NIL)
                 self._attach_active_guards(state, dst.name)
+                if idx in nullable_slots or (idx == 0 and nullable_api == "io.open"):
+                    state.nullable_handles.add(dst.name)
+                if idx in hex_slots:
+                    state.hex_strs.add(dst.name)
                 if idx in numeric_dst_indices:
                     state.numeric_strs.add(dst.name)
+
+            if token and inst.dsts and token in state.compositions.values():
+                result = inst.dsts[0].name
+                if inst.method_name == "empty":
+                    state.falsy_var_implies.setdefault(result, set()).add(token)
+                else:
+                    state.truthy_var_implies.setdefault(result, set()).add(token)
+                    state.nonfalse_results.add(result)
 
             # Checking truthiness of any capture from the same match/find refines all its sibling captures
             if len(coupled_names) > 1:
@@ -1012,6 +1227,7 @@ class NilAbstractInterpreter:
         self,
         term: Branch,
         state: _NilState,
+        captured: set[str],
     ) -> tuple[_NilState | None, _NilState | None]:
         """Produce refined (true_state, false_state) for a conditional Branch."""
         t_state = state.copy()
@@ -1077,6 +1293,13 @@ class NilAbstractInterpreter:
                     self._refine_var_non_nil(t_state, cond.name, truthy=True)
                 self._refine_var_falsy(f_state, cond.name)
 
+            # A local or short-circuit temp may already have a known truth value.
+            # Propagating their impossible edge poisons later loop joins.
+            stable = not (cond.is_global or cond.is_upvalue or cond.name in captured)
+            if stable and cond.name in state.truthy_vars:
+                f_state = None
+            elif stable and cond.name in state.falsy_vars:
+                t_state = None
         return (t_state, f_state)
 
     def _check_deref(
@@ -1130,6 +1353,7 @@ class NilAbstractInterpreter:
         fn: IRFunction,
         *,
         record_field_writes: bool = False,
+        summarize_handles: bool = False,
         call_arg_records: dict[str, dict[CallSiteId, set[str]]] | None = None,
     ) -> list[Diagnostic]:
         if not fn.blocks:
@@ -1158,7 +1382,7 @@ class NilAbstractInterpreter:
             term = bb.terminator
             if isinstance(term, Branch):
                 if self.branch_refinement:
-                    t_state, f_state = self._refine_branch(term, state)
+                    t_state, f_state = self._refine_branch(term, state, fn.captured_vars)
                 else:
                     t_state, f_state = state.copy(), state.copy()
                 outgoing = [(term.true_target, t_state), (term.false_target, f_state)]
@@ -1209,6 +1433,10 @@ class NilAbstractInterpreter:
                             seen_sites.add(key)
                             kept.append(d)
                     diags[before:] = kept
+            if summarize_handles and isinstance(bb.terminator, Return):
+                for slot, value in enumerate(bb.terminator.values):
+                    if isinstance(value, Var) and value.name in state.nullable_handles:
+                        self._handle_returns.setdefault(qfid, set()).add(slot)
             # Record final field states at function exits (overwrite-aware)
             if record_field_writes and not bb.successors():
                 for fk, (fv, fo) in state.field_vals.items():
@@ -1221,7 +1449,17 @@ class NilAbstractInterpreter:
                         exit_field_summary[fk] = (joined, orig)
 
         if record_field_writes:
+            # An exported table can be configured by its consumer before the
+            # first callback, including functions that may also be init targets.
+            exported = {
+                obj.site_id
+                for bb in fn.blocks if fn.name == "<top>" and isinstance(bb.terminator, Return)
+                for value in bb.terminator.values[:1] if isinstance(value, Var)
+                for obj in self.pts.points_to(qfid, value) if isinstance(obj, TableObj)
+            }
             for fk, (fv, fo) in exit_field_summary.items():
+                if fk[0] in exported and fv is NilVal.NIL:
+                    fv = NilVal.MAYBE_NIL
                 if fv in (NilVal.NIL, NilVal.MAYBE_NIL) and fo is not None:
                     self._init_nullable_fields[fk] = (fv, fo)
                 else:

@@ -13,6 +13,7 @@
       "properties": {
         "target": {"type": "string"},
         "excluded_files": {"$ref": "#/$defs/count"},
+        "baseline_warning": {"type": "string"},
         "baseline": {
           "type": "object",
           "required": ["new", "unchanged", "resolved"],

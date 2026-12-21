@@ -15,7 +15,7 @@ uv run rimeguard scan benchmarks/networked_plugins --smt --show-info --format ma
 | **隐私离线门禁** | `OFFLINE_VIOLATION` |
 | **模块数 / 函数数** | 18 / 63 |
 | **PRIV / NIL / PERF 告警数** | 11 / 4 / 13 |
-| **Z3 SMT 路径精化** | 已开启（裁剪不可达 UNSAT：5，SAT 候选反例：28） |
+| **Z3 SMT 路径精化** | 已开启（裁剪不可达 UNSAT：4，SAT 候选反例：28） |
 | **扫描耗时** | 57.2 ms |
 
 ## 架构与跨文件依赖概览
@@ -60,10 +60,9 @@ flowchart LR
 | **LOW** | `PERF_FILTER_BOUNDED_BUFFER` | `bounded_prefix_filter.lua:4` | `VERIFIED_SAT_MODEL` | 过滤器在调用 `yield` 前缓冲候选流（受提前 `break` 限制为有界缓冲） |
 | **INFO** | `PERF_LAZY_LOAD_EXEMPT` | `lazy_dict_cache.lua:22` | `VERIFIED_SAT_MODEL` | 热路径上的阻塞操作 `io.open` 受持久惰性加载缓存 `env.dict_loaded` 守卫保护（已豁免） |
 
-## 已裁剪的不可达路径误报（`PRUNED_UNSAT`：5 条）
+## 已裁剪的不可达路径误报（`PRUNED_UNSAT`：4 条）
 
 - ~~`PRIV_EXEC` 位于 `guarded_dead_branch.lua:24`~~ — Z3 证明路径不可达（`UNSAT`：外部命令执行 `os.execute` 接收污点数据 `[INPUT]`）
-- ~~`NIL_OP` 位于 `guarded_dead_branch.lua:15`~~ — Z3 证明路径不可达（`UNSAT`：对一元长度运算符 `#` 的操作数 `x` 未判空解引用，来源：`nil` 字面量）
 - ~~`PERF_HOTPATH_IO` 位于 `guarded_dead_branch.lua:24`~~ — Z3 证明路径不可达（`UNSAT`：热路径可达阻塞操作 `os.execute`）
 - ~~`PERF_HOTPATH_IO` 位于 `guarded_dead_branch.lua:31`~~ — Z3 证明路径不可达（`UNSAT`：热路径可达阻塞操作 `io.open`）
 - ~~`PERF_HOTPATH_IO` 位于 `mode_guard.lua:6`~~ — 早退已排除 disabled 模式。

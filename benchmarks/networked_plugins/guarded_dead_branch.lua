@@ -1,7 +1,7 @@
 -- Correlated-branch & infeasible dead-path showcase for Z3 SMT pruning
 -- Expected findings:
---   - Without SMT: 4 alerts on the correlated `ready` guard and contradictory `mode`/`debug_flag` branches
---   - With SMT: all 4 pruned as PRUNED_UNSAT (0 remaining alerts)
+--   - Without SMT: 3 alerts on contradictory mode/debug_flag branches; Nil handles ready directly
+--   - With SMT: all 3 pruned as PRUNED_UNSAT (0 remaining alerts)
 
 local M = {}
 

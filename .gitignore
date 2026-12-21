@@ -15,8 +15,7 @@ build/
 *.png
 *.svg
 reports/
-benchmarks/real_world/rime-ice/
-benchmarks/real_world/rime_wanxiang/
+benchmarks/real_world/
 
 # OS / Editor / Local Tools
 .DS_Store

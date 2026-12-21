@@ -27,7 +27,7 @@ def test_benchmark_measurement(tmp_path):
         assert run["lua_sha256"] == reference[name]["lua_sha256"]
         assert run["samples"] == [run["median"]]
         assert run["median"]["elapsed_ms"] > 0 and run["median"]["peak_rss_mib"] > 0
-    assert result["cases"]["networked_smt"]["smt_checked"] == 33
+    assert result["cases"]["networked_smt"]["smt_checked"] == 32
     assert result["cases"]["large"]["modules"] == 64
 
 

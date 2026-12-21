@@ -4,7 +4,8 @@
 Runs systematic evaluations across:
   1. `benchmarks/real_world/rime-ice/lua` (real-world offline corpus)
   2. `benchmarks/real_world/rime_wanxiang/lua` (large real-world offline corpus)
-  3. `benchmarks/networked_plugins` (networked, malicious, and benign ground-truth plugins)
+  3. Four smaller plugins (selection, translation, calculation and auxiliary codes)
+  4. `benchmarks/networked_plugins` (networked, malicious, and benign ground-truth plugins)
 
 And compares 6 ablation configurations:
   - full_smt:             Harness=ON,  BranchRef=ON,  LazyExempt=ON,  SMT=ON
@@ -28,6 +29,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
+from runpy import run_path
 from statistics import median
 from time import perf_counter
 from typing import Any
@@ -114,6 +116,10 @@ ABLATION_CONFIGS: tuple[AblationConfig, ...] = (
 CORPORA: tuple[tuple[str, Path], ...] = (
     ("rime-ice", REPO_ROOT / "benchmarks" / "real_world" / "rime-ice" / "lua"),
     ("rime_wanxiang", REPO_ROOT / "benchmarks" / "real_world" / "rime_wanxiang" / "lua"),
+    ("select-character", REPO_ROOT / "benchmarks/real_world/rime-lua-select-character/lua"),
+    ("google-translate", REPO_ROOT / "benchmarks/real_world/Rime-Lua-GoogleTranslate/rime/lua"),
+    ("collection", REPO_ROOT / "benchmarks/real_world/rime-lua-collection"),
+    ("aux-code", REPO_ROOT / "benchmarks/real_world/rime-lua-aux-code/lua"),
     ("networked_plugins", REPO_ROOT / "benchmarks" / "networked_plugins"),
 )
 
@@ -162,6 +168,13 @@ REVIEWED_SITES: dict[str, tuple[set[DiagnosticSite], set[DiagnosticSite]]] = {
         },
     ),
 }
+
+
+# Also support direct invocation from outside the checkout and runpy-based tests.
+_extra = run_path(str(Path(__file__).with_name("real_labels.py")))
+for _digest, _key in ((ICE_HASH, "ICE_EXTRA"), (WANXIANG_HASH, "WANXIANG_EXTRA")):
+    for _sites, _additional in zip(REVIEWED_SITES[_digest], _extra[_key], strict=True):
+        _sites.update(_additional)
 
 
 def score_reviewed_sites(run: dict[str, Any], digest: str) -> dict[str, Any]:

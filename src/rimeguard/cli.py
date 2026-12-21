@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from itertools import combinations
+from collections.abc import Iterable
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated
@@ -14,7 +14,7 @@ from rich.table import Table
 
 from rimeguard import __version__
 from rimeguard.analysis.hotpath import analyze_hotpath
-from rimeguard.analysis.models import is_offline_verified, load_rules
+from rimeguard.analysis.models import default_rules_path, is_offline_verified, load_rules
 from rimeguard.analysis.nil_ai import analyze_nil
 from rimeguard.analysis.points_to import analyze_points_to, load_program
 from rimeguard.analysis.smt_refiner import SMTStats, refine_diagnostics_with_smt
@@ -25,6 +25,7 @@ from rimeguard.frontend.harness import attach_rime_harness
 from rimeguard.frontend.parser import discover_lua_files, parse_lua_file
 from rimeguard.report.baseline import build_baseline
 from rimeguard.report.dot import call_graph_to_dot, function_to_dot, module_to_dot, modules_to_dot
+from rimeguard.report.output import atomic_write, validate_outputs
 from rimeguard.report.reporter import ScanReport, render_json, render_markdown, render_rich
 from rimeguard.report.sarif import render_sarif
 
@@ -110,6 +111,16 @@ def inspect(
     console.print(table)
 
 
+def _export_dot(out: Path, text: str, sources: Iterable[Path]) -> None:
+    try:
+        validate_outputs(out, inputs=sources)
+        atomic_write(out, text)
+    except (OSError, ValueError, RuntimeError) as exc:
+        typer.echo(f"DOT export error: {exc}", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(f"Wrote DOT graph to {out.name}")
+
+
 @app.command()
 def cfg(
     target: Annotated[
@@ -171,9 +182,7 @@ def cfg(
                 dot_text = function_to_dot(mod.functions[func])
             else:
                 dot_text = module_to_dot(mod)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(dot_text, encoding="utf-8")
-            console.print(f"[green]Wrote DOT graph to {out.name}[/green]")
+            _export_dot(out, dot_text, files)
         return
 
     # Directory batch mode
@@ -197,9 +206,7 @@ def cfg(
             export_modules.append(mod)
 
     if out is not None:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(modules_to_dot(export_modules, target.name), encoding="utf-8")
-        console.print(f"[green]Wrote DOT graph to {out.name}[/green]")
+        _export_dot(out, modules_to_dot(export_modules, target.name), files)
 
     console.print(
         f"[bold green]Built IR/CFG for {len(files)}/{len(files)} Lua file(s) cleanly[/bold green]\n"
@@ -262,9 +269,7 @@ def cg(
 
     if out is not None:
         dot_text = call_graph_to_dot(res, title=f"Call Graph: {target.name}")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(dot_text, encoding="utf-8")
-        console.print(f"[green]Wrote Call Graph DOT to {out.name}[/green]")
+        _export_dot(out, dot_text, (Path(m.file_path) for m in prog.modules.values()))
 
 
 @app.command()
@@ -385,18 +390,6 @@ def scan(
             raise ValueError("Choose either --fail-on-new or --fail-on-violation")
         if fail_on_new and baseline is None:
             raise ValueError("--fail-on-new requires --baseline")
-        paths = [p.resolve() for p in (baseline, write_baseline, out) if p is not None]
-        existing = [path for path in paths if path.exists()]
-        if len(set(paths)) != len(paths) or any(a.samefile(b) for a, b in combinations(existing, 2)):
-            raise ValueError("Input baseline, output baseline and report must be different files")
-        inputs = [config, rules, Path("rimeguard.toml"), Path("pyproject.toml")]
-        for dest in (write_baseline, out):
-            if not dest:
-                continue
-            if dest.exists() and any(p and p.exists() and p.samefile(dest) for p in inputs):
-                raise ValueError("Refusing to overwrite configuration or rules")
-            if dest.suffix.lower() == ".lua" or dest.resolve().suffix.lower() == ".lua":
-                raise ValueError("Refusing to overwrite Lua source")
     except (OSError, ValueError, RuntimeError) as exc:
         typer.echo(f"Scan configuration error: {exc}", err=True)
         raise typer.Exit(code=2) from None
@@ -456,8 +449,23 @@ def scan(
     )
 
     try:
+        if out or write_baseline:
+            validate_outputs(
+                out, write_baseline,
+                inputs=[
+                    config, rules, baseline, default_rules_path(),
+                    Path("rimeguard.toml"), Path("pyproject.toml"),
+                    *(Path(m.file_path) for m in prog.modules.values()),
+                ],
+            )
         if baseline or write_baseline:
-            report.baseline = build_baseline(report, baseline)
+            report.baseline = build_baseline(
+                report, baseline, harness=harness, branch_refinement=branch_refinement,
+                lazy_load_exemption=lazy_load_exemption, assume_absent=assume_absent or (),
+                exclude=exclude or (),
+            )
+            if report.baseline.warning:
+                typer.echo(report.baseline.warning, err=True)
         if fmt_lower == "rich":
             render_rich(report, console, include_info=show_info, verbose=verbose)
             if out:
@@ -474,14 +482,13 @@ def scan(
             else:
                 text = render_markdown(report, include_info=show_info)
             if out:
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(text, encoding="utf-8")
+                atomic_write(out, text)
                 typer.echo(f"Wrote report to {out.name}")
             else:
                 typer.echo(text, nl=False)
         if write_baseline and report.baseline:
             report.baseline.write(write_baseline)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         typer.echo(f"Report or baseline error: {exc}", err=True)
         raise typer.Exit(code=2) from None
 
