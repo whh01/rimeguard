@@ -15,11 +15,11 @@ jobs:
     name: Check repository history
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - run: python scripts/scan_history.py
@@ -36,12 +36,16 @@ jobs:
       UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
+          version: "0.11.16"
+          require-checksums: true
+          enable-cache: auto
 
       - name: Set up Python
         shell: bash
@@ -49,20 +53,28 @@ jobs:
 
       - name: Sync dependencies
         shell: bash
-        run: uv sync --locked --extra dev
+        run: uv sync --locked --extra dev --group build --no-build-isolation-package rimeguard
 
       - name: Run Ruff linter
         shell: bash
-        run: uv run ruff check src tests scripts
+        run: uv run --locked ruff check src tests scripts
 
       - name: Run pytest suite
         shell: bash
-        run: uv run pytest
+        run: |
+          if [[ "$RUNNER_OS" == Linux && "$UV_PYTHON" == 3.11 ]]; then
+            uv run --locked coverage run -m pytest
+            uv run --locked python scripts/check_coverage.py
+          else
+            uv run --locked pytest
+          fi
 
       - name: Verify installed wheel in an isolated environment
         shell: bash
         run: |
-          uv build --out-dir "$RUNNER_TEMP/dist"
+          uv export --quiet --locked --only-group build -o "$RUNNER_TEMP/build.txt"
+          uv build --require-hashes --build-constraints "$RUNNER_TEMP/build.txt" --out-dir "$RUNNER_TEMP/dist"
+          uv export --quiet --locked --no-dev --no-emit-project -o "$RUNNER_TEMP/runtime.txt"
           cd "$RUNNER_TEMP"
           uv venv --python "$UV_PYTHON" wheel-env
           if [ -x wheel-env/Scripts/python.exe ]; then
@@ -70,7 +82,8 @@ jobs:
           else
             WHEEL_PY="wheel-env/bin/python"
           fi
-          uv pip install --python "$WHEEL_PY" dist/*.whl
+          uv pip install --python "$WHEEL_PY" --require-hashes -r runtime.txt
+          uv pip install --python "$WHEEL_PY" --no-index --no-cache dist/*.whl
           "$WHEEL_PY" -I "$GITHUB_WORKSPACE/scripts/verify_wheel.py"
 
   offline-gate-smoke:
@@ -79,30 +92,37 @@ jobs:
     needs: test-and-lint
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
+          version: "0.11.16"
+          require-checksums: true
+          enable-cache: auto
 
       - name: Set up Python 3.11
         run: uv python install 3.11
 
       - name: Sync dependencies
-        run: uv sync --locked --extra dev
+        run: uv sync --locked --extra dev --group build --no-build-isolation-package rimeguard
 
       - name: Export Markdown, JSON, CFG, and Call Graph artifacts
         run: |
           mkdir -p /tmp/rimeguard-ci-out
-          uv run rimeguard scan benchmarks/networked_plugins --smt --show-info --format markdown --out /tmp/rimeguard-ci-out/report.md
-          uv run rimeguard scan benchmarks/networked_plugins --smt --format json --out /tmp/rimeguard-ci-out/report.json
-          uv run rimeguard cfg benchmarks/synthetic/sample_rime_plugin.lua --out /tmp/rimeguard-ci-out/cfg.dot
-          uv run rimeguard cg benchmarks/networked_plugins --out /tmp/rimeguard-ci-out/cg.dot
+          uv run --locked rimeguard scan benchmarks/networked_plugins --smt --show-info --format markdown --out /tmp/rimeguard-ci-out/report.md
+          uv run --locked rimeguard scan benchmarks/networked_plugins --smt --format json --out /tmp/rimeguard-ci-out/report.json
+          uv run --locked rimeguard cfg benchmarks/synthetic/sample_rime_plugin.lua --out /tmp/rimeguard-ci-out/cfg.dot
+          uv run --locked rimeguard cg benchmarks/networked_plugins --out /tmp/rimeguard-ci-out/cg.dot
           test -s /tmp/rimeguard-ci-out/report.md
           test -s /tmp/rimeguard-ci-out/report.json
           test -s /tmp/rimeguard-ci-out/cfg.dot
           test -s /tmp/rimeguard-ci-out/cg.dot
+
+      - name: Check performance budgets
+        run: uv run --locked python scripts/benchmark.py --check --repeat 3
 
       - name: Run end-to-end offline demo
         run: bash scripts/demo.sh /tmp/rimeguard-ci-demo

@@ -41,3 +41,11 @@ report.json
 *.pem
 *.p12
 *.pfx
+
+# Test artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.json
+coverage.xml
+.hypothesis/

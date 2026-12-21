@@ -11,7 +11,7 @@ RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚
 
 ## 安装
 
-当前源码为 **v0.1.3（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
+当前源码为 **v0.1.4（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
 
 激活 Python 3.11 或更高版本的虚拟环境后，可直接从 Git 仓库安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)下载对应版本的 `.whl` 文件安装。
 
@@ -87,4 +87,4 @@ rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 
 ## 参与
 
-查看[开发指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md)、[技术规格](docs/SPEC.md)与 [CI 工作流](.github/workflows/ci.yml)。通过 [Issues](https://github.com/whh01/rimeguard/issues) 提交脱敏复现或建议。涉及安全问题请按[安全报告指南](SECURITY.md)私下联系。
+查阅[性能基线](docs/PERFORMANCE.md)了解测量方法和回归预算。参与开发前请阅读[开发指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md)、[技术规格](docs/SPEC.md)与 [CI 工作流](.github/workflows/ci.yml)。通过 [Issues](https://github.com/whh01/rimeguard/issues) 提交脱敏复现或建议。涉及安全问题请按[安全报告指南](SECURITY.md)私下联系。

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rimeguard"
-version = "0.1.3"
+version = "0.1.4"
 description = "Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -42,6 +42,8 @@ Issues = "https://github.com/whh01/rimeguard/issues"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
+    "coverage[toml]>=7.6",
+    "hypothesis>=6.115",
     "jsonschema>=4.18",
     "ruff>=0.6.0",
 ]
@@ -67,6 +69,7 @@ include = [
     "/README.md",
     "/README.en.md",
     "/docs/*.md",
+    "/docs/performance_baseline.json",
     "/SECURITY.md",
     "/CONTRIBUTING.md",
     "/CODE_OF_CONDUCT.md",
@@ -81,3 +84,14 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.coverage.run]
+branch = true
+source = ["src/rimeguard"]
+relative_files = true
+
+[tool.coverage.report]
+precision = 2
+
+[dependency-groups]
+build = ["hatchling>=1.27", "editables>=0.5"]

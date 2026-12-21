@@ -11,7 +11,7 @@ RimeGuard checks Rime Lua plugins without running the scripts or starting an inp
 
 ## Install
 
-The working tree targets **v0.1.3 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
+The working tree targets **v0.1.4 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
 
 In a Python 3.11+ virtual environment, install directly from Git or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.2).
 
@@ -87,4 +87,4 @@ See the [Lua quick reference](docs/LUA_RIME_CHEATSHEET.md) for plugin examples a
 
 ## Contribute
 
-See the [contributing guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [technical specification](docs/SPEC.md) and [CI workflow](.github/workflows/ci.yml). Most technical documentation is in Chinese. Use [Issues](https://github.com/whh01/rimeguard/issues) for sanitized reproductions and suggestions. Report security concerns privately following the [security policy](SECURITY.md).
+See the [performance baseline](docs/PERFORMANCE.md), [contributing guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [technical specification](docs/SPEC.md) and [CI workflow](.github/workflows/ci.yml). Most technical documentation is in Chinese. Use [Issues](https://github.com/whh01/rimeguard/issues) for sanitized reproductions and suggestions. Report security concerns privately following the [security policy](SECURITY.md).

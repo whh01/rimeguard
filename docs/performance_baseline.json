@@ -1,0 +1,77 @@
+{
+  "rimeguard": "0.1.4",
+  "python": "3.11.15",
+  "system": "Darwin",
+  "arch": "arm64",
+  "packages": {
+    "tree-sitter": "0.27.0",
+    "tree-sitter-lua": "0.5.0",
+    "z3-solver": "5.4.1.0"
+  },
+  "cases": {
+    "networked_smt": {
+      "lua_sha256": "65cee44aa5d71ca1fc94e8f30bcf25c9f5f503574e7e30933a4cec752a10f99c",
+      "modules": 18,
+      "functions": 63,
+      "smt_checked": 33,
+      "samples": [
+        {
+          "elapsed_ms": 52.51,
+          "peak_rss_mib": 65.39
+        },
+        {
+          "elapsed_ms": 51.57,
+          "peak_rss_mib": 65.19
+        },
+        {
+          "elapsed_ms": 51.71,
+          "peak_rss_mib": 65.5
+        },
+        {
+          "elapsed_ms": 51.1,
+          "peak_rss_mib": 65.41
+        },
+        {
+          "elapsed_ms": 51.83,
+          "peak_rss_mib": 65.67
+        }
+      ],
+      "median": {
+        "elapsed_ms": 51.71,
+        "peak_rss_mib": 65.41
+      }
+    },
+    "large": {
+      "lua_sha256": "e7264a31ed22b8c26ce5c5a2f6089f02401494b49a45b6cfc114ef2d0cb5e5f0",
+      "modules": 64,
+      "functions": 960,
+      "smt_checked": 0,
+      "samples": [
+        {
+          "elapsed_ms": 136.19,
+          "peak_rss_mib": 51.09
+        },
+        {
+          "elapsed_ms": 136.33,
+          "peak_rss_mib": 51.0
+        },
+        {
+          "elapsed_ms": 136.83,
+          "peak_rss_mib": 51.02
+        },
+        {
+          "elapsed_ms": 136.76,
+          "peak_rss_mib": 51.12
+        },
+        {
+          "elapsed_ms": 137.26,
+          "peak_rss_mib": 51.12
+        }
+      ],
+      "median": {
+        "elapsed_ms": 136.76,
+        "peak_rss_mib": 51.09
+      }
+    }
+  }
+}
