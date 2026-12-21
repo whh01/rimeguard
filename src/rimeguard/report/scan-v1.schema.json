@@ -12,6 +12,16 @@
       "required": ["target", "modules", "functions", "privacy_status", "custom_rules", "offline_verified", "complete", "incomplete_reasons", "assumed_absent", "counts", "elapsed_ms"],
       "properties": {
         "target": {"type": "string"},
+        "excluded_files": {"$ref": "#/$defs/count"},
+        "baseline": {
+          "type": "object",
+          "required": ["new", "unchanged", "resolved"],
+          "properties": {
+            "new": {"$ref": "#/$defs/count"},
+            "unchanged": {"$ref": "#/$defs/count"},
+            "resolved": {"type": ["integer", "null"], "minimum": 0}
+          }
+        },
         "modules": {"$ref": "#/$defs/count"},
         "functions": {"$ref": "#/$defs/count"},
         "privacy_status": {"enum": ["OFFLINE_VERIFIED", "OFFLINE_VIOLATION", "INCOMPLETE_SCAN"]},
@@ -56,6 +66,8 @@
       "required": ["rule_id", "category", "severity", "message", "file", "line", "col", "function", "trace", "tags", "smt_status", "witness"],
       "properties": {
         "rule_id": {"type": "string"},
+        "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "baseline_state": {"enum": ["new", "unchanged"]},
         "category": {"enum": ["PRIV", "NIL", "PERF"]},
         "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
         "message": {"type": "string"},

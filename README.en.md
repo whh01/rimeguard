@@ -11,7 +11,7 @@ RimeGuard checks Rime Lua plugins without running the scripts or starting an inp
 
 ## Install
 
-The working tree targets **v0.1.4 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
+The working tree targets **v0.2.0 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
 
 In a Python 3.11+ virtual environment, install directly from Git or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.2).
 
@@ -48,6 +48,17 @@ rimeguard scan lua/ --verbose
 rimeguard scan lua/ --smt --format markdown --out reports/report.md
 rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
+
+### Block only new findings with v0.2.0
+
+Create the baseline once on a reviewed revision. Run the second command on subsequent changes.
+
+```bash
+rimeguard scan lua/ --smt --write-baseline .rimeguard-baseline.json
+rimeguard scan lua/ --smt --baseline .rimeguard-baseline.json --fail-on-new --format sarif --out reports/rimeguard.sarif
+```
+
+Existing findings stay visible. New HIGH or CRITICAL findings exit 1. Incomplete scans exit 2. Set defaults in `rimeguard.toml` or `[tool.rimeguard]` in `pyproject.toml`. See the [project guide](docs/PROJECTS.md) for exclusions and baseline updates.
 
 ## Read the result
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rimeguard"
-version = "0.1.4"
+version = "0.2.0"
 description = "Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins"
 readme = "README.md"
 license = { file = "LICENSE" }

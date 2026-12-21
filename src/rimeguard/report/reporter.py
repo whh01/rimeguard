@@ -15,6 +15,7 @@ from rich.table import Table
 from rimeguard import __version__
 from rimeguard.analysis.models import Category, Diagnostic, Severity, load_rules
 from rimeguard.analysis.smt_refiner import SMTStats
+from rimeguard.report.baseline import BaselineResult, build_baseline
 
 SEVERITY_ORDER: dict[Severity, int] = {
     Severity.CRITICAL: 0,
@@ -52,6 +53,33 @@ class ScanReport:
     custom_rules: bool = False
     target_root: Path | None = None
     rules_sha256: str = field(default_factory=lambda: load_rules().sha256())
+
+    excluded_files: int = 0
+    baseline: BaselineResult | None = None
+
+    def fingerprint(self, d: Diagnostic) -> str:
+        if self.baseline is None:
+            self.baseline = build_baseline(self)
+        return self.baseline.fingerprint(d)
+
+    def baseline_state(self, d: Diagnostic) -> str | None:
+        return self.baseline.state(d) if self.baseline else None
+
+    @property
+    def baseline_summary(self) -> dict[str, int | None] | None:
+        return self.baseline.summary if self.baseline else None
+
+    def scope_notes(self) -> list[str]:
+        notes = []
+        if self.excluded_files:
+            notes.append(f"Excluded Lua files: {self.excluded_files}")
+        if counts := self.baseline_summary:
+            resolved = counts["resolved"] if self.is_complete else "unknown"
+            notes.append(
+                f"Baseline: {counts['new']} new, {counts['unchanged']} unchanged, "
+                f"{resolved} resolved"
+            )
+        return notes
 
     @property
     def display_target(self) -> str:
@@ -113,11 +141,15 @@ class ScanReport:
             "PERF": sum(1 for d in self.diagnostics if d.category is Category.PERF),
         }
 
-    def has_blocking_violations(self) -> bool:
+    def has_blocking_violations(self, *, new_only: bool = False) -> bool:
         """Return True if scan is incomplete or any CRITICAL/HIGH diagnostic exists."""
         if not self.is_complete:
             return True
-        return any(d.severity in (Severity.CRITICAL, Severity.HIGH) for d in self.diagnostics)
+        return any(
+            d.severity in (Severity.CRITICAL, Severity.HIGH)
+            and (not new_only or self.baseline_state(d) != "unchanged")
+            for d in self.diagnostics
+        )
 
     def to_dict(self) -> dict[str, Any]:
         cats = self.counts_by_category()
@@ -127,6 +159,8 @@ class ScanReport:
             "rules_sha256": self.rules_sha256,
             "summary": {
                 "target": self.display_target,
+                "excluded_files": self.excluded_files,
+                **({"baseline": self.baseline_summary} if self.baseline_summary else {}),
                 "modules": self.modules_count,
                 "functions": self.functions_count,
                 "privacy_status": self.privacy_status,
@@ -152,7 +186,12 @@ class ScanReport:
                 "unknown": self.smt_stats.unknown,
             },
             "diagnostics": [
-                {**d.to_dict(), "file": self.display_path(d.file)}
+                {
+                    **d.to_dict(),
+                    "file": self.display_path(d.file),
+                    "fingerprint": self.fingerprint(d),
+                    **({"baseline_state": self.baseline_state(d)} if self.baseline_summary else {}),
+                }
                 for d in self.sorted_diagnostics(include_info=True)
             ],
             "pruned_diagnostics": [
@@ -220,6 +259,8 @@ def render_rich(
         f"PERF=[bold]{cats['PERF']}[/bold]  (Pruned UNSAT: {len(report.pruned_diagnostics)})\n"
         f"{smt_line}"
     )
+    for note in report.scope_notes():
+        panel_body += "\n" + note
     if report.custom_rules:
         panel_body += "\n[yellow]Custom rules applied[/yellow]"
     if report.assumed_absent:
@@ -241,6 +282,8 @@ def render_rich(
     table.add_column("Location", style="green")
     if report.smt_enabled:
         table.add_column("SMT", justify="center")
+    if report.baseline_summary:
+        table.add_column("Baseline")
     table.add_column("Message")
 
     for d in shown[:max_rows]:
@@ -254,6 +297,8 @@ def render_rich(
         row = [f"[{s_style}]{d.severity.value}[/{s_style}]", d.rule_id, rich_escape(loc)]
         if report.smt_enabled:
             row.append(_format_smt_badge(d.smt_status))
+        if report.baseline_summary:
+            row.append(report.baseline_state(d))
         row.append(msg)
         table.add_row(*row)
 
@@ -311,6 +356,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
         "",
     ]
 
+    for note in report.scope_notes():
+        lines.extend([note, ""])
     if report.custom_rules:
         lines.extend(["Custom rules applied.", ""])
     if report.assumed_absent:
@@ -365,6 +412,8 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
             rel_file = report.display_path(d.file).replace("|", "\\|")
             loc = f"`{rel_file}:{d.line}`" if d.line else f"`{rel_file}`"
             msg = d.message.replace("|", "\\|")
+            if state := report.baseline_state(d):
+                msg = f"**{state}** {msg}"
             if d.witness:
                 w_str = ", ".join(f"`{k}={v}`" for k, v in list(d.witness.items())[:4])
                 msg += f" (Candidate witness: {w_str})"

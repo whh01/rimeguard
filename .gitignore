@@ -49,3 +49,7 @@ htmlcov/
 coverage.json
 coverage.xml
 .hypothesis/
+
+# SARIF reports
+*.sarif
+*.sarif.json

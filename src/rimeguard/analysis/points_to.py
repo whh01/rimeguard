@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -188,6 +188,16 @@ class Program:
     _stem_index: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
     # Set only for a file scan. Aliased calls to require may resolve during points-to.
     dependency_harness: bool | None = None
+    exclude: Callable[[str], bool] | None = None
+    excluded: set[str] = field(default_factory=set)
+    excluded_imports: set[tuple[str, str]] = field(default_factory=set)
+
+    def skips(self, relative: Path) -> bool:
+        name = relative.as_posix()
+        if self.exclude and self.exclude(name):
+            self.excluded.add(name)
+            return True
+        return False
 
     def add_module(self, module_key: str, module: IRModule) -> None:
         self.modules[module_key] = module
@@ -201,6 +211,9 @@ class Program:
     def resolve_require(self, req_name: str, from_module: str) -> str | None:
         """Resolve a static Lua `require("...")` string to a loaded module key."""
         for cand in _require_candidates(req_name, from_module):
+            if f"{cand}.lua" in self.excluded:
+                self.excluded_imports.add((from_module, req_name))
+                return None
             if cand in self.modules:
                 return cand
             if self.dependency_harness is not None and self.root_dir is not None:
@@ -211,6 +224,9 @@ class Program:
                     relative = path.resolve().relative_to(self.root_dir.resolve())
                 except (ValueError, OSError, RuntimeError):
                     continue
+                if self.skips(relative):
+                    self.excluded_imports.add((from_module, req_name))
+                    return None
                 key = relative.with_suffix("").as_posix()
                 if key not in self.modules:
                     self.load_module(self.root_dir / relative, self.dependency_harness)
@@ -266,7 +282,9 @@ def _literal_requires(module: IRModule) -> Iterator[str]:
                         yield str(name.value)
 
 
-def load_program(target: Path, *, attach_harness: bool = True) -> Program:
+def load_program(
+    target: Path, *, attach_harness: bool = True, exclude: Callable[[str], bool] | None = None
+) -> Program:
     """Load a single `.lua` file or directory of `.lua` files into a Program."""
     single_file = target.is_file()
     if single_file:
@@ -274,9 +292,13 @@ def load_program(target: Path, *, attach_harness: bool = True) -> Program:
         base_dir = next((p for p in target.parents if p.name == "lua"), target.parent)
     else:
         base_dir = target
-    prog = Program(root_dir=base_dir, dependency_harness=attach_harness if single_file else None)
+    prog = Program(
+        root_dir=base_dir, dependency_harness=attach_harness if single_file else None,
+        exclude=exclude,
+    )
     for path in discover_lua_files(target):
-        prog.load_module(path, attach_harness)
+        if not prog.skips(path.relative_to(base_dir)):
+            prog.load_module(path, attach_harness)
     if not single_file:
         return prog
     pending = deque(prog.modules)

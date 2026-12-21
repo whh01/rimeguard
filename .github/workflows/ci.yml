@@ -121,6 +121,12 @@ jobs:
           test -s /tmp/rimeguard-ci-out/cfg.dot
           test -s /tmp/rimeguard-ci-out/cg.dot
 
+      - name: Compare SARIF findings against a fresh test snapshot
+        run: |
+          uv run --locked rimeguard scan benchmarks/networked_plugins --smt --write-baseline "$RUNNER_TEMP/base.json" --format json --out "$RUNNER_TEMP/current.json"
+          uv run --locked rimeguard scan benchmarks/networked_plugins --smt --baseline "$RUNNER_TEMP/base.json" --fail-on-new --format sarif --out "$RUNNER_TEMP/report.sarif"
+          test -s "$RUNNER_TEMP/report.sarif"
+
       - name: Check performance budgets
         run: uv run --locked python scripts/benchmark.py --check --repeat 3
 

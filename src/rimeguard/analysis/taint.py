@@ -222,6 +222,9 @@ class InterproceduralTaintAnalyzer:
         flagged = self.rules.network_modules | self.rules.dynamic_exec_modules
         for mod_key, imports in sorted(self.pts.external_requires.items()):
             for name in sorted(imports):
+                if (mod_key, name) in self.program.excluded_imports:
+                    reasons.append(f"{mod_key}: dependency {name!r} was excluded")
+                    continue
                 flagged_import = any(name == m or name.startswith(f"{m}.") for m in flagged)
                 if name not in standard and not flagged_import:
                     if (

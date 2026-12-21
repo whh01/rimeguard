@@ -11,7 +11,7 @@ RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚
 
 ## 安装
 
-当前源码为 **v0.1.4（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
+当前源码为 **v0.2.0（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
 
 激活 Python 3.11 或更高版本的虚拟环境后，可直接从 Git 仓库安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)下载对应版本的 `.whl` 文件安装。
 
@@ -48,6 +48,17 @@ rimeguard scan lua/ --verbose
 rimeguard scan lua/ --smt --format markdown --out reports/report.md
 rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
+
+### v0.2.0 只阻断新增告警
+
+在已复核的提交上运行第一条命令生成基线。后续检查只运行第二条。
+
+```bash
+rimeguard scan lua/ --smt --write-baseline .rimeguard-baseline.json
+rimeguard scan lua/ --smt --baseline .rimeguard-baseline.json --fail-on-new --format sarif --out reports/rimeguard.sarif
+```
+
+已有告警仍会显示。新增 HIGH 或 CRITICAL 告警返回 1，扫描不完整返回 2。可在 `rimeguard.toml` 或 `pyproject.toml` 的 `[tool.rimeguard]` 中设置默认值。参见[项目配置、排除规则和基线更新](docs/PROJECTS.md)。
 
 ## 怎么看扫描结果
 

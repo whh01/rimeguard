@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated
@@ -18,11 +19,14 @@ from rimeguard.analysis.nil_ai import analyze_nil
 from rimeguard.analysis.points_to import analyze_points_to, load_program
 from rimeguard.analysis.smt_refiner import SMTStats, refine_diagnostics_with_smt
 from rimeguard.analysis.taint import analyze_taint
+from rimeguard.config import VALID_SCAN_FORMATS, is_excluded, load_config, validate_excludes
 from rimeguard.frontend.builder import build_ir_from_file
 from rimeguard.frontend.harness import attach_rime_harness
 from rimeguard.frontend.parser import discover_lua_files, parse_lua_file
+from rimeguard.report.baseline import build_baseline
 from rimeguard.report.dot import call_graph_to_dot, function_to_dot, module_to_dot, modules_to_dot
 from rimeguard.report.reporter import ScanReport, render_json, render_markdown, render_rich
+from rimeguard.report.sarif import render_sarif
 
 app = typer.Typer(
     name="rimeguard",
@@ -30,7 +34,6 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 console = Console()
-VALID_SCAN_FORMATS = frozenset({"rich", "json", "markdown", "md"})
 
 
 def _version_callback(value: bool) -> None:
@@ -270,6 +273,28 @@ def scan(
         Path,
         typer.Argument(exists=True, help="Lua file or directory to analyze."),
     ],
+    config: Annotated[
+        Path | None, typer.Option("--config", help="Use a project TOML file.")
+    ] = None,
+    no_config: Annotated[
+        bool, typer.Option("--no-config", help="Ignore project defaults.")
+    ] = False,
+    exclude: Annotated[
+        list[str] | None, typer.Option("--exclude", help="Skip a relative Lua glob. Repeatable.")
+    ] = None,
+    baseline: Annotated[
+        Path | None, typer.Option("--baseline", help="Compare with a saved baseline.")
+    ] = None,
+    write_baseline: Annotated[
+        Path | None, typer.Option("--write-baseline", help="Save a complete scan as a baseline.")
+    ] = None,
+    fail_on_new: Annotated[
+        bool | None,
+        typer.Option(
+            "--fail-on-new/--no-fail-on-new",
+            help="With --baseline, exit 1 only for new CRITICAL/HIGH findings, 2 if incomplete.",
+        ),
+    ] = None,
     assume_absent: Annotated[
         list[str] | None,
         typer.Option(
@@ -282,65 +307,105 @@ def scan(
         typer.Option("--rules", "-r", help="Validated YAML overlay on bundled rules."),
     ] = None,
     smt: Annotated[
-        bool,
+        bool | None,
         typer.Option("--smt/--no-smt", help="Enable Z3 SMT demand-driven path refinement."),
-    ] = False,
+    ] = None,
     harness: Annotated[
-        bool,
+        bool | None,
         typer.Option(
             "--harness/--no-harness",
             help="Attach the Rime lifecycle harness. Disabling it makes the scan incomplete.",
         ),
-    ] = True,
+    ] = None,
     branch_refinement: Annotated[
-        bool,
+        bool | None,
         typer.Option(
             "--branch-refinement/--no-branch-refinement",
             help="Enable branch-sensitive Nil guard refinement.",
         ),
-    ] = True,
+    ] = None,
     lazy_load_exemption: Annotated[
-        bool,
+        bool | None,
         typer.Option(
             "--lazy-load-exemption/--no-lazy-load-exemption",
             help="Exempt hot-path I/O guarded by persistent lazy-load caches.",
         ),
-    ] = True,
+    ] = None,
     fmt: Annotated[
-        str,
-        typer.Option("--format", "-f", help="Output format: rich, json, or markdown."),
-    ] = "rich",
+        str | None,
+        typer.Option("--format", "-f", help="Output format: rich, json, markdown, or sarif."),
+    ] = None,
     out: Annotated[
         Path | None,
-        typer.Option("--out", "-o", help="Write JSON or Markdown report to a file."),
+        typer.Option("--out", "-o", help="Write JSON, Markdown or SARIF report to a file."),
     ] = None,
     show_info: Annotated[
-        bool,
-        typer.Option("--show-info", help="Include INFO-level diagnostics (e.g. lazy-load exemptions)."),
-    ] = False,
+        bool | None,
+        typer.Option("--show-info/--no-show-info", help="Include INFO-level diagnostics (e.g. lazy-load exemptions)."),
+    ] = None,
     verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed traces, witnesses, and source snippets."),
-    ] = False,
+        bool | None,
+        typer.Option("--verbose/--no-verbose", "-v", help="Show detailed traces, witnesses, and source snippets."),
+    ] = None,
     fail_on_violation: Annotated[
-        bool,
+        bool | None,
         typer.Option(
             "--fail-on-violation/--no-fail-on-violation",
             help="Exit with code 2 for incomplete scans or code 1 for CRITICAL/HIGH findings.",
         ),
-    ] = False,
+    ] = None,
 ) -> None:
     """Run Privacy Taint, Nil AI, Hot-Path analysis, optional Z3 refinement, and report export."""
-    fmt_lower = fmt.lower()
-    if fmt_lower not in VALID_SCAN_FORMATS:
-        typer.echo(
-            f"Invalid format {fmt!r}. Expected one of: rich, json, markdown.",
-            err=True,
-        )
-        raise typer.Exit(code=2)
+    try:
+        defaults = load_config(config, disabled=no_config)
+        exclude = exclude or defaults.get("exclude", [])
+        validate_excludes(exclude)
+        assume_absent = assume_absent or defaults.get("assume_absent", [])
+        rules = rules or defaults.get("rules")
+        baseline = baseline or defaults.get("baseline")
+        fmt_lower = (defaults.get("format", "rich") if fmt is None else fmt).lower()
+        if fmt_lower not in VALID_SCAN_FORMATS:
+            raise ValueError(f"Invalid format {fmt!r}. Expected rich, json, markdown or sarif.")
+        smt = defaults.get("smt", False) if smt is None else smt
+        harness = defaults.get("harness", True) if harness is None else harness
+        if branch_refinement is None:
+            branch_refinement = defaults.get("branch_refinement", True)
+        if lazy_load_exemption is None:
+            lazy_load_exemption = defaults.get("lazy_load_exemption", True)
+        show_info = defaults.get("show_info", False) if show_info is None else show_info
+        verbose = defaults.get("verbose", False) if verbose is None else verbose
+
+        # An explicit positive gate overrides a different configured gate.
+        if not (fail_on_new or fail_on_violation):
+            if fail_on_new is None:
+                fail_on_new = defaults.get("fail_on_new", False)
+            if fail_on_violation is None:
+                fail_on_violation = defaults.get("fail_on_violation", False)
+        if fail_on_new and fail_on_violation:
+            raise ValueError("Choose either --fail-on-new or --fail-on-violation")
+        if fail_on_new and baseline is None:
+            raise ValueError("--fail-on-new requires --baseline")
+        paths = [p.resolve() for p in (baseline, write_baseline, out) if p is not None]
+        existing = [path for path in paths if path.exists()]
+        if len(set(paths)) != len(paths) or any(a.samefile(b) for a, b in combinations(existing, 2)):
+            raise ValueError("Input baseline, output baseline and report must be different files")
+        inputs = [config, rules, Path("rimeguard.toml"), Path("pyproject.toml")]
+        for dest in (write_baseline, out):
+            if not dest:
+                continue
+            if dest.exists() and any(p and p.exists() and p.samefile(dest) for p in inputs):
+                raise ValueError("Refusing to overwrite configuration or rules")
+            if dest.suffix.lower() == ".lua" or dest.resolve().suffix.lower() == ".lua":
+                raise ValueError("Refusing to overwrite Lua source")
+    except (OSError, ValueError, RuntimeError) as exc:
+        typer.echo(f"Scan configuration error: {exc}", err=True)
+        raise typer.Exit(code=2) from None
 
     t0 = perf_counter()
-    prog = load_program(target, attach_harness=harness)
+    prog = load_program(
+        target, attach_harness=harness,
+        exclude=(lambda name: is_excluded(name, exclude)) if exclude else None,
+    )
     if not prog.modules:
         console.print(f"[yellow]No .lua files found under {target}[/yellow]")
         raise typer.Exit(code=2)
@@ -371,8 +436,6 @@ def scan(
     incomplete_reasons = taint_res.incomplete_reasons
     elapsed_ms = (perf_counter() - t0) * 1000.0
 
-    resolved_target = target.resolve()
-    target_root = resolved_target if resolved_target.is_dir() else resolved_target.parent
     report = ScanReport(
         target=str(target),
         modules_count=len(prog.modules),
@@ -388,39 +451,44 @@ def scan(
         assumed_absent=sorted(taint_res.assumed_absent),
         custom_rules=rules is not None,
         rules_sha256=rule_cfg.sha256(),
-        target_root=target_root,
+        target_root=prog.root_dir,
+        excluded_files=len(prog.excluded),
     )
 
-    if fmt_lower == "json":
-        text = render_json(report)
-        if out is not None:
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(text, encoding="utf-8")
-            console.print(f"[green]Wrote JSON report to {out.name}[/green]")
-        else:
-            typer.echo(text, nl=False)
-    elif fmt_lower in ("markdown", "md"):
-        text = render_markdown(report, include_info=show_info)
-        if out is not None:
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(text, encoding="utf-8")
-            console.print(f"[green]Wrote Markdown report to {out.name}[/green]")
-        else:
-            typer.echo(text, nl=False)
-    else:
-        render_rich(report, console, include_info=show_info, verbose=verbose)
-        if out is not None:
-            out.parent.mkdir(parents=True, exist_ok=True)
-            if out.suffix.lower() == ".json":
-                out.write_text(render_json(report), encoding="utf-8")
+    try:
+        if baseline or write_baseline:
+            report.baseline = build_baseline(report, baseline)
+        if fmt_lower == "rich":
+            render_rich(report, console, include_info=show_info, verbose=verbose)
+            if out:
+                suffix = out.name.lower()
+                if suffix.endswith((".sarif", ".sarif.json")):
+                    fmt_lower = "sarif"
+                else:
+                    fmt_lower = "json" if suffix.endswith(".json") else "markdown"
+        if fmt_lower != "rich":
+            if fmt_lower == "sarif":
+                text = render_sarif(report)
+            elif fmt_lower == "json":
+                text = render_json(report)
             else:
-                out.write_text(render_markdown(report, include_info=show_info), encoding="utf-8")
-            console.print(f"[green]Wrote report to {out.name}[/green]")
+                text = render_markdown(report, include_info=show_info)
+            if out:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8")
+                typer.echo(f"Wrote report to {out.name}")
+            else:
+                typer.echo(text, nl=False)
+        if write_baseline and report.baseline:
+            report.baseline.write(write_baseline)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Report or baseline error: {exc}", err=True)
+        raise typer.Exit(code=2) from None
 
-    if fail_on_violation:
+    if fail_on_violation or fail_on_new:
         if not report.is_complete:
             raise typer.Exit(code=2)
-        if report.has_blocking_violations():
+        if report.has_blocking_violations(new_only=bool(fail_on_new)):
             raise typer.Exit(code=1)
 
 

@@ -80,5 +80,27 @@ def main() -> None:
             print(f"{name}: {status} (exit {code})")
 
 
+        # Exercise the packaged CLI from a project with its own TOML and baseline.
+        plugin = work / "example.lua"
+        plugin.write_text('load("return 1")\n', encoding="utf-8")
+        subprocess.run(
+            [cli, "scan", plugin.name, "--write-baseline", "base.json", "--format", "json"],
+            cwd=work, capture_output=True, check=True,
+        )
+        (work / "rimeguard.toml").write_text(
+            'format="sarif"\nbaseline="base.json"\nfail_on_new=true\n', encoding="utf-8"
+        )
+        for code in (0, 1):
+            if code:
+                plugin.write_text('load("return 2")\n', encoding="utf-8")
+            result = subprocess.run([cli, "scan", plugin.name], cwd=work, capture_output=True, check=False)
+            check(result.returncode == code, f"Unexpected baseline gate: {result.returncode}")
+            document = json.loads(result.stdout)
+            check(document["version"] == "2.1.0", "Expected SARIF")
+            state = document["runs"][0]["results"][0]["baselineState"]
+            check(state == ("new" if code else "unchanged"), "Unexpected baseline state")
+            print(f"SARIF: {state} (exit {code})")
+
+
 if __name__ == "__main__":
     main()
