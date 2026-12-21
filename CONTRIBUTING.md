@@ -8,9 +8,14 @@
 
 ```bash
 uv sync --locked --extra dev
+uv run python scripts/scan_history.py
 uv run pytest
 uv run ruff check src tests scripts
 ```
+
+历史检查需要完整 Git 克隆。它扫描本地引用可达的历史对象，检查常见令牌、私钥、个人目录和敏感文件名。退出码 1 表示命中，2 表示检查未完成。日志只给出对象 ID、类型和规则名。未提交的文件不在范围内，请在提交前检查暂存区，将报告放在被忽略的 `reports/` 中。
+
+发布流程复用完整 CI。手动运行只验证构建产物。只有新建并推送与包版本相符的 `v*` 标签才会尝试创建 Release。已有版本禁止覆盖，修订请使用新版本号。更改仓库可见性前请完成[私密报告渠道检查](SECURITY.md)。
 
 可以使用 `bash scripts/demo.sh` 在本地复现一次完整扫描。发布包相关改动还应使用 `uv build`，并在仓库外用干净虚拟环境安装新 wheel，检查默认规则能否加载。
 

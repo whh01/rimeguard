@@ -11,6 +11,8 @@ RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚
 
 ## 安装
 
+当前源码为 **v0.1.3（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
+
 激活 Python 3.11 或更高版本的虚拟环境后，可直接从 Git 仓库安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)下载对应版本的 `.whl` 文件安装。
 
 ```bash
@@ -43,8 +45,8 @@ uv run rimeguard scan benchmarks/networked_plugins/unchecked_reader.lua --smt
 
 ```bash
 rimeguard scan lua/ --verbose
-rimeguard scan lua/ --smt --format markdown --out report.md
-rimeguard scan lua/ --format json --out report.json --fail-on-violation
+rimeguard scan lua/ --smt --format markdown --out reports/report.md
+rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
 ## 怎么看扫描结果
@@ -57,7 +59,22 @@ rimeguard scan lua/ --format json --out report.json --fail-on-violation
 | `OFFLINE_VIOLATION` | 存在 HIGH 或 CRITICAL 级隐私告警。沿调用链检查哪些数据能到达相关操作。仅导入网络模块也可能触发告警，不能据此断定数据已经发出。 |
 | `OFFLINE_VERIFIED` | 扫描已完成，当前规则下未发现 HIGH 或 CRITICAL 级隐私告警。仍需查看其他级别的告警、nil 风险和性能问题。 |
 
-**为什么隐私检查通过，命令却返回 1？** 启用 `--fail-on-violation` 后，任何类别的 HIGH 或 CRITICAL 告警都会让完整扫描返回 `1`，例如上面样例中的两处文件操作。完整扫描没有此类告警时返回 `0`。扫描不完整、输入或配置有误时可能返回 `2`。如果没有生成报告，请检查终端的错误提示。
+### CI 退出码
+
+| 扫描结果 | 默认 | `--fail-on-violation` |
+| --- | --- | --- |
+| 完整，无 HIGH 或 CRITICAL 告警 | 0 | 0 |
+| 完整，任意类别有 HIGH 或 CRITICAL 告警 | 0 | 1 |
+| 不完整，即使同时存在阻断级告警 | 0 | 2 |
+
+输入或配置错误也可能返回 2 且不生成报告。上面的试扫样例通过隐私检查，但两处 HIGH 性能告警会阻断 CI。在已安装 RimeGuard 的 GitHub Actions 作业中加入以下步骤。
+
+```yaml
+- name: Check Lua plugins
+  run: rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
+```
+
+从 v0.1.3 起，JSON 包含工具版本 `tool_version`、格式版本 `schema_version` 和合并后的规则摘要 `rules_sha256`。参见 [v1 Schema](src/rimeguard/report/scan-v1.schema.json)。同一格式版本允许新增字段，读取时可忽略未知字段。分享前请检查调用追踪和源码字面量。
 
 ## 哪些情况需要人工复核
 

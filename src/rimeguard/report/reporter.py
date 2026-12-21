@@ -12,7 +12,8 @@ from rich.markup import escape as rich_escape
 from rich.panel import Panel
 from rich.table import Table
 
-from rimeguard.analysis.models import Category, Diagnostic, Severity
+from rimeguard import __version__
+from rimeguard.analysis.models import Category, Diagnostic, Severity, load_rules
 from rimeguard.analysis.smt_refiner import SMTStats
 
 SEVERITY_ORDER: dict[Severity, int] = {
@@ -50,6 +51,15 @@ class ScanReport:
     assumed_absent: list[str] = field(default_factory=list)
     custom_rules: bool = False
     target_root: Path | None = None
+    rules_sha256: str = field(default_factory=lambda: load_rules().sha256())
+
+    @property
+    def display_target(self) -> str:
+        """Keep ordinary relative targets, omitting host-specific parent directories."""
+        path = Path(self.target)
+        if path.anchor or ".." in path.parts:
+            return path.name if path.name not in {"", ".."} else "."
+        return path.as_posix()
 
     def display_path(self, file_path: str) -> str:
         """Format a diagnostic file path relative to the scan root without leaking host paths."""
@@ -68,7 +78,8 @@ class ScanReport:
             try:
                 return path.resolve().relative_to(root).as_posix()
             except ValueError:
-                pass
+                # A symlink can resolve outside the scan root, even inside the cwd.
+                return path.name
         if path.is_absolute():
             try:
                 return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
@@ -111,8 +122,11 @@ class ScanReport:
     def to_dict(self) -> dict[str, Any]:
         cats = self.counts_by_category()
         return {
+            "schema_version": 1,
+            "tool_version": __version__,
+            "rules_sha256": self.rules_sha256,
             "summary": {
-                "target": self.target,
+                "target": self.display_target,
                 "modules": self.modules_count,
                 "functions": self.functions_count,
                 "privacy_status": self.privacy_status,
@@ -199,7 +213,7 @@ def render_rich(
         else "SMT (Z3): disabled (pass --smt to enable)"
     )
     panel_body = (
-        f"Target: [cyan]{rich_escape(report.target)}[/cyan]  |  Privacy Gate: {badge}\n"
+        f"Target: [cyan]{rich_escape(report.display_target)}[/cyan]  |  Privacy Gate: {badge}\n"
         f"Scope:  {report.modules_count} module(s), {report.functions_count} function(s)  |  "
         f"Elapsed: {report.elapsed_ms:.1f} ms\n"
         f"Counts: PRIV=[bold]{cats['PRIV']}[/bold]  NIL=[bold]{cats['NIL']}[/bold]  "
@@ -280,7 +294,7 @@ def render_markdown(report: ScanReport, *, include_info: bool = False) -> str:
     shown = report.sorted_diagnostics(include_info=include_info)
 
     lines: list[str] = [
-        f"# RimeGuard Audit Report — `{report.target}`",
+        f"# RimeGuard Audit Report — `{report.display_target}`",
         "",
         "## Summary",
         "",

@@ -1,6 +1,7 @@
 """Check an installed wheel from outside the checkout using its own Python."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,11 @@ def main() -> None:
     check(rules == package / "rules/rime_default.yaml", f"Unexpected rules file: {rules}")
     check(rules.read_bytes() == (ROOT / "rules/rime_default.yaml").read_bytes(), "Rules differ")
 
+    schema = package / "report/scan-v1.schema.json"
+    check(schema.is_file(), "Missing JSON report schema")
+    check(schema.read_bytes() == (ROOT / "src/rimeguard/report" / schema.name).read_bytes(),
+          "Schema differs from source")
+
     cli = Path(sys.executable).with_name("rimeguard.exe" if sys.platform == "win32" else "rimeguard")
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -58,6 +64,9 @@ def main() -> None:
             check(result.returncode == code, f"{name}: exit {result.returncode}, {result.stderr}")
             check(not result.stderr, f"{name}: unexpected stderr: {result.stderr}")
             report = json.loads(result.stdout)
+            check(report["schema_version"] == 1, "Unexpected schema version")
+            check(report["tool_version"] == expected, "Unexpected report version")
+            check(bool(re.fullmatch("[0-9a-f]{64}", report["rules_sha256"])), "Bad rule digest")
             summary = report["summary"]
             check(summary["privacy_status"] == status, f"{name}: {summary}")
             check(summary["complete"] is (code != 2), f"{name}: {summary}")

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -120,6 +122,11 @@ class RuleConfig:
     hotpath_blocking_ops: set[str] = field(default_factory=set)
     streaming_iterators: set[str] = field(default_factory=lambda: {"iter"})
     yield_functions: set[str] = field(default_factory=lambda: {"yield"})
+
+    def sha256(self) -> str:
+        """Fingerprint the merged policy, independent of YAML formatting and set order."""
+        canonical = json.dumps(asdict(self), sort_keys=True, default=sorted, separators=(",", ":"))
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def default_rules_path() -> Path:

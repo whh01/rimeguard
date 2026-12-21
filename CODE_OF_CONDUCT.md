@@ -40,7 +40,9 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainers using the private contact channels described in [SECURITY.md](SECURITY.md). All complaints will be reviewed and investigated promptly and fairly.
+私有期请按[私密联系流程](SECURITY.md)约定一对一沟通。Issue 对所有仓库读者可见，请勿写明投诉内容或当事人信息。
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainers by following [SECURITY.md](SECURITY.md). Use an issue only to arrange private contact. Omit names and complaint details. All complaints will be reviewed and investigated promptly and fairly.
 
 ## Attribution
 

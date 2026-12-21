@@ -170,7 +170,7 @@ def cfg(
                 dot_text = module_to_dot(mod)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(dot_text, encoding="utf-8")
-            console.print(f"[green]Wrote DOT graph to {out}[/green]")
+            console.print(f"[green]Wrote DOT graph to {out.name}[/green]")
         return
 
     # Directory batch mode
@@ -196,7 +196,7 @@ def cfg(
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(modules_to_dot(export_modules, target.name), encoding="utf-8")
-        console.print(f"[green]Wrote DOT graph to {out}[/green]")
+        console.print(f"[green]Wrote DOT graph to {out.name}[/green]")
 
     console.print(
         f"[bold green]Built IR/CFG for {len(files)}/{len(files)} Lua file(s) cleanly[/bold green]\n"
@@ -261,7 +261,7 @@ def cg(
         dot_text = call_graph_to_dot(res, title=f"Call Graph: {target.name}")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(dot_text, encoding="utf-8")
-        console.print(f"[green]Wrote Call Graph DOT to {out}[/green]")
+        console.print(f"[green]Wrote Call Graph DOT to {out.name}[/green]")
 
 
 @app.command()
@@ -387,6 +387,7 @@ def scan(
         incomplete_reasons=incomplete_reasons,
         assumed_absent=sorted(taint_res.assumed_absent),
         custom_rules=rules is not None,
+        rules_sha256=rule_cfg.sha256(),
         target_root=target_root,
     )
 
@@ -395,7 +396,7 @@ def scan(
         if out is not None:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(text, encoding="utf-8")
-            console.print(f"[green]Wrote JSON report to {out}[/green]")
+            console.print(f"[green]Wrote JSON report to {out.name}[/green]")
         else:
             typer.echo(text, nl=False)
     elif fmt_lower in ("markdown", "md"):
@@ -403,7 +404,7 @@ def scan(
         if out is not None:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(text, encoding="utf-8")
-            console.print(f"[green]Wrote Markdown report to {out}[/green]")
+            console.print(f"[green]Wrote Markdown report to {out.name}[/green]")
         else:
             typer.echo(text, nl=False)
     else:
@@ -414,7 +415,7 @@ def scan(
                 out.write_text(render_json(report), encoding="utf-8")
             else:
                 out.write_text(render_markdown(report, include_info=show_info), encoding="utf-8")
-            console.print(f"[green]Wrote report to {out}[/green]")
+            console.print(f"[green]Wrote report to {out.name}[/green]")
 
     if fail_on_violation:
         if not report.is_complete:

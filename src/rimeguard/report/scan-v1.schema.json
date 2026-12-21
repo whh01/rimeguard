@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RimeGuard scan report v1",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "rules_sha256", "summary", "smt", "diagnostics", "pruned_diagnostics"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "tool_version": {"type": "string", "minLength": 1},
+    "rules_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "summary": {
+      "type": "object",
+      "required": ["target", "modules", "functions", "privacy_status", "custom_rules", "offline_verified", "complete", "incomplete_reasons", "assumed_absent", "counts", "elapsed_ms"],
+      "properties": {
+        "target": {"type": "string"},
+        "modules": {"$ref": "#/$defs/count"},
+        "functions": {"$ref": "#/$defs/count"},
+        "privacy_status": {"enum": ["OFFLINE_VERIFIED", "OFFLINE_VIOLATION", "INCOMPLETE_SCAN"]},
+        "custom_rules": {"type": "boolean"},
+        "offline_verified": {"type": "boolean"},
+        "complete": {"type": "boolean"},
+        "incomplete_reasons": {"$ref": "#/$defs/strings"},
+        "assumed_absent": {"$ref": "#/$defs/strings"},
+        "counts": {
+          "type": "object",
+          "required": ["total", "priv", "nil", "perf", "pruned_unsat"],
+          "properties": {
+            "total": {"$ref": "#/$defs/count"},
+            "priv": {"$ref": "#/$defs/count"},
+            "nil": {"$ref": "#/$defs/count"},
+            "perf": {"$ref": "#/$defs/count"},
+            "pruned_unsat": {"$ref": "#/$defs/count"}
+          }
+        },
+        "elapsed_ms": {"type": "number", "minimum": 0}
+      }
+    },
+    "smt": {
+      "type": "object",
+      "required": ["enabled", "checked", "pruned_unsat", "verified_sat", "unknown"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "checked": {"$ref": "#/$defs/count"},
+        "pruned_unsat": {"$ref": "#/$defs/count"},
+        "verified_sat": {"$ref": "#/$defs/count"},
+        "unknown": {"$ref": "#/$defs/count"}
+      }
+    },
+    "diagnostics": {"type": "array", "items": {"$ref": "#/$defs/diagnostic"}},
+    "pruned_diagnostics": {"type": "array", "items": {"$ref": "#/$defs/diagnostic"}}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "diagnostic": {
+      "type": "object",
+      "required": ["rule_id", "category", "severity", "message", "file", "line", "col", "function", "trace", "tags", "smt_status", "witness"],
+      "properties": {
+        "rule_id": {"type": "string"},
+        "category": {"enum": ["PRIV", "NIL", "PERF"]},
+        "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
+        "message": {"type": "string"},
+        "file": {"type": "string"},
+        "line": {"$ref": "#/$defs/count"},
+        "col": {"$ref": "#/$defs/count"},
+        "function": {"type": "string"},
+        "trace": {"$ref": "#/$defs/strings"},
+        "tags": {"$ref": "#/$defs/strings"},
+        "smt_status": {"enum": ["NOT_CHECKED", "PRUNED_UNSAT", "VERIFIED_SAT_MODEL", "UNKNOWN"]},
+        "witness": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

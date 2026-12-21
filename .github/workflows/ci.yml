@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_call:
   push:
     branches: [main]
   pull_request:
@@ -10,6 +11,19 @@ permissions:
   contents: read
 
 jobs:
+  history:
+    name: Check repository history
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python scripts/scan_history.py
+
   test-and-lint:
     name: Lint & Test (${{ matrix.os }}, Python ${{ matrix.python }})
     strategy:

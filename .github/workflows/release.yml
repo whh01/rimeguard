@@ -10,8 +10,12 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build-and-verify:
     name: Build & Verify Distribution
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -34,12 +38,6 @@ jobs:
             echo "Tag version ($TAG_VER) does not match pyproject.toml ($PKG_VER)" >&2
             exit 1
           fi
-
-      - name: Run test suite and linter
-        run: |
-          uv sync --locked --extra dev
-          uv run ruff check src tests scripts
-          uv run pytest
 
       - name: Build wheel and sdist
         run: uv build --out-dir dist
@@ -69,7 +67,7 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: build-and-verify
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,16 +78,21 @@ jobs:
           name: rimeguard-dist
           path: dist
 
-      - name: Create or update GitHub Release
+      - name: Verify downloaded checksums
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS
+
+      - name: Create GitHub Release once
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" \
-              dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "RimeGuard $GITHUB_REF_NAME" \
-              --generate-notes
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            echo "Release already exists. Refusing to replace published assets." >&2
+            exit 1
           fi
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "RimeGuard $GITHUB_REF_NAME" \
+            --generate-notes

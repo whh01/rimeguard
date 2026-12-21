@@ -11,6 +11,8 @@ RimeGuard checks Rime Lua plugins without running the scripts or starting an inp
 
 ## Install
 
+The working tree targets **v0.1.3 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
+
 In a Python 3.11+ virtual environment, install directly from Git or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.2).
 
 ```bash
@@ -43,8 +45,8 @@ Replace `lua/` with a directory or a Lua file. Prefix each command with `uv run`
 
 ```bash
 rimeguard scan lua/ --verbose
-rimeguard scan lua/ --smt --format markdown --out report.md
-rimeguard scan lua/ --format json --out report.json --fail-on-violation
+rimeguard scan lua/ --smt --format markdown --out reports/report.md
+rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
 ## Read the result
@@ -57,7 +59,22 @@ Start with the terminal's **Privacy Gate** or the JSON field `summary.privacy_st
 | `OFFLINE_VIOLATION` | Review HIGH or CRITICAL privacy findings. Follow the reported path to see what data can reach the operation. An import alone does not establish that data was sent. |
 | `OFFLINE_VERIFIED` | The scan completed without HIGH or CRITICAL privacy findings under the selected rules. Check lower-severity findings, nil risks and performance separately. |
 
-**Why can a verified scan exit with code 1?** With `--fail-on-violation`, any HIGH or CRITICAL finding counts, including the two I/O calls in the example above. A complete scan without such findings returns `0`. Incomplete scans return `2`. Input and configuration errors can also return `2`. Check stderr if no report was produced.
+### CI exit codes
+
+| Scan outcome | Default | `--fail-on-violation` |
+| --- | --- | --- |
+| Complete, no HIGH or CRITICAL finding | 0 | 0 |
+| Complete, HIGH or CRITICAL in any category | 0 | 1 |
+| Incomplete, even with blocking findings | 0 | 2 |
+
+Input and configuration errors can also return 2 without a report. For example, the sample above passes the privacy check but its two HIGH I/O findings block CI. After installing RimeGuard, add this GitHub Actions step.
+
+```yaml
+- name: Check Lua plugins
+  run: rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
+```
+
+Starting in v0.1.3, JSON reports include `tool_version`, `schema_version` and `rules_sha256` for the merged policy. See the [v1 schema](src/rimeguard/report/scan-v1.schema.json). Ignore extra fields within a version. Check traces and literals before sharing any report.
 
 ## Check the scope
 

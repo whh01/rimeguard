@@ -23,3 +23,21 @@ benchmarks/real_world/rime_wanxiang/
 .vscode/
 .idea/
 .codex/
+
+# CLI and demo reports outside reports/
+report.md
+report.json
+*_report.md
+*_report.json
+*-report.md
+*-report.json
+!docs/SAMPLE_REPORT.md
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
