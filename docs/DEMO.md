@@ -4,7 +4,7 @@
 
 ## 运行离线演示
 
-演示使用源码仓库中的脚本和样例。仅安装 wheel 的用户可以按[源码安装说明](../README.md#用自带样例试扫)获取它们。
+演示使用源码仓库中的脚本和样例。仅安装 wheel 的用户可以按[源码安装说明](../README.md#安装)获取它们。
 
 在仓库根目录运行以下命令（macOS / Linux / Git Bash）。首次安装依赖可能需要联网。依赖就绪后，演示脚本可离线运行，不会执行待扫描的 Lua 脚本。Windows PowerShell 用户可直接运行下方对应的 `rimeguard scan` 命令。
 
@@ -21,9 +21,9 @@ bash scripts/demo.sh
 | --- | --- | --- |
 | `offline_whitelisted_logger.lua` | `OFFLINE_VERIFIED`，退出码 0 | 日志路径符合默认白名单，没有阻断级告警。 |
 | `cloud_pinyin_translator.lua` | `OFFLINE_VIOLATION`，退出码 1 | 输入数据可能流向网络请求。脚本会检查这个预期的退出码，然后继续演示。 |
-| 整个 `networked_plugins` 目录 | 保留 28 条诊断，另有 5 条被排除 | 保留项中有 1 条 INFO。查看报告末尾的 `PRUNED_UNSAT`，了解哪些分支条件无法同时成立。 |
+| 整个 `networked_plugins` 目录 | 保留 28 条诊断，另有 4 条被 SMT 排除 | 保留项中有 1 条 INFO。查看报告末尾的 `PRUNED_UNSAT`，了解哪些分支条件无法同时成立。 |
 
-如果已按[评测说明](EVALUATION.md#1-评测语料与复现)下载雾凇拼音，脚本还会扫描该快照。默认扫描无法确认可选旧词表是否存在，会报告 `INCOMPLETE_SCAN`。没有下载该仓库时，脚本会跳过这一步。
+如果已按[评测说明](EVALUATION.md#复现)下载雾凇拼音，脚本还会扫描该快照。默认扫描无法确认可选旧词表是否存在，会报告 `INCOMPLETE_SCAN`。没有下载该仓库时，脚本会跳过这一步。
 
 ## 打开报告和调用图
 

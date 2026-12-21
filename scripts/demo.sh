@@ -86,7 +86,7 @@ if [[ -d "$ROOT_DIR/benchmarks/real_world/rime-ice/lua" ]]; then
     printf '[OK] Real-world rime-ice scan completed -> %s/rime_ice_report.md\n' "$OUT_DIR"
 else
     printf '[SKIP] benchmarks/real_world/rime-ice/lua not found locally.\n'
-    printf '       See docs/EVALUATION.md#1-评测语料与复现 to clone pinned snapshots.\n'
+    printf '       See docs/EVALUATION.md#复现 to clone pinned snapshots.\n'
 fi
 
 banner "Demo Completed Successfully"

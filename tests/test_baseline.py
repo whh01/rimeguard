@@ -45,7 +45,10 @@ def test_portable_snapshot_matches_by_content_and_multiplicity(tmp_path):
     snapshot.write(path)
     raw = path.read_text("utf-8")
     assert "private" not in raw and "plugin.lua" not in raw
-    assert json.loads(raw) == {"version": 1, "fingerprints": [snapshot.fingerprint(first)]}
+    data = json.loads(raw)
+    assert data["version"] == 2
+    assert data["fingerprints"] == [snapshot.fingerprint(first)]
+    assert data["context"]["rules_sha256"] == initial.rules_sha256
 
     original, extra = finding(b, 2), finding(b, 3)
     current = report(b.parent, extra, original)
@@ -125,9 +128,135 @@ def test_invalid_baseline_rejected(tmp_path, text):
         build_baseline(report(tmp_path), path)
 
 
-def test_failed_replace_removes_scratch_file(tmp_path):
-    path = tmp_path / "directory"
-    path.mkdir()
-    with pytest.raises(OSError):
+def test_failed_replace_removes_scratch_file(tmp_path, monkeypatch):
+    path = tmp_path / "baseline.json"
+    path.write_bytes(b"previous")
+
+    def fail_replace(self, dest):
+        assert self.exists() and dest == path
+        raise OSError("replace failed")
+
+    monkeypatch.setattr(Path, "replace", fail_replace)
+    with pytest.raises(OSError, match="replace failed"):
         build_baseline(report(tmp_path)).write(path)
     assert list(tmp_path.iterdir()) == [path]
+    assert path.read_bytes() == b"previous"
+
+
+def test_v1_read_preserves_matching_and_upgrades_on_explicit_write(tmp_path):
+    file = tmp_path / "example.lua"
+    file.write_bytes(b"os.execute(input)")
+    d = finding(file)
+    current = report(tmp_path, d)
+    key = build_baseline(current).fingerprint(d)
+    path = tmp_path / "baseline.json"
+    old = json.dumps({"version": 1, "fingerprints": [key]})
+    path.write_text(old, encoding="utf-8")
+    result = build_baseline(current, path)
+    assert "v1" in result.warning and result.state(d) == "unchanged"
+    assert path.read_text("utf-8") == old
+    result.write(path)
+    assert build_baseline(current, path).warning is None
+
+
+def test_context_is_portable_and_reports_changed_options(tmp_path, monkeypatch):
+    path = tmp_path / "baseline.json"
+    old, new = tmp_path / "a", tmp_path / "b"
+    for root in old, new:
+        (root / "lua").mkdir(parents=True)
+    monkeypatch.chdir(old)
+    build_baseline(
+        report(Path("lua")), assume_absent=["private"], exclude=["vendor", "secret"]
+    ).write(path)
+    raw = path.read_text("utf-8")
+    assert not any(item in raw for item in (str(tmp_path), "private", "vendor", "secret"))
+    monkeypatch.chdir(new)
+    current = report(new / "lua")
+    same = build_baseline(
+        current, path, assume_absent=["private"], exclude=["secret", "vendor", "secret"]
+    )
+    assert same.warning is None
+    changed = build_baseline(
+        replace(current, target=str(new), rules_sha256="a" * 64, smt_enabled=True),
+        path,
+        harness=False,
+        branch_refinement=False,
+        lazy_load_exemption=False,
+    )
+    for field in (
+        "rules",
+        "smt",
+        "target",
+        "exclude",
+        "harness",
+        "branch_refinement",
+        "lazy_load_exemption",
+        "assume_absent",
+    ):
+        assert field in changed.warning
+
+
+@pytest.mark.parametrize("change", [{"harness": 1}, {"rules_sha256": "bad"}, {"unknown": True}])
+def test_invalid_context_rejected(tmp_path, change):
+    path = tmp_path / "base.json"
+    current = report(tmp_path)
+    build_baseline(current).write(path)
+    data = json.loads(path.read_bytes())
+    data["context"].update(change)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="context"):
+        build_baseline(current, path)
+
+
+def test_context_warning_in_all_reports(tmp_path):
+    from rimeguard.report.reporter import render_json, render_markdown
+    from rimeguard.report.sarif import render_sarif
+
+    path = tmp_path / "base.json"
+    current = report(tmp_path)
+    build_baseline(current).write(path)
+    current.baseline = build_baseline(current, path, harness=False)
+    warning = current.baseline.warning
+    assert "harness" in warning
+    assert warning in render_markdown(current)
+    assert warning in current.scope_notes()
+    assert warning == json.loads(render_json(current))["summary"]["baseline_warning"]
+    run = json.loads(render_sarif(current))["runs"][0]
+    assert warning == run["properties"]["baseline_warning"]
+
+
+def test_cli_context_effective_defaults_and_overrides(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from rimeguard.cli import app
+
+    monkeypatch.chdir(tmp_path)
+    Path("sample.lua").write_text('load("return 1")', encoding="utf-8")
+    Path("rimeguard.toml").write_text(
+        'branch_refinement = false\nexclude = ["private/"]\nassume_absent = ["secret"]\n',
+        encoding="utf-8",
+    )
+    args = ["scan", "sample.lua", "--format", "json"]
+    runner = CliRunner()
+    written = runner.invoke(app, [*args, "--write-baseline", "base.json"])
+    assert written.exit_code == 0, written.output
+    context = json.loads(Path("base.json").read_bytes())["context"]
+    assert context["branch_refinement"] is False
+    args.extend(["--baseline", "base.json", "--fail-on-new"])
+    same = runner.invoke(app, args)
+    assert same.exit_code == 0 and not same.stderr
+    assert "baseline_warning" not in json.loads(same.stdout)["summary"]
+    changed = runner.invoke(app, [*args, "--no-config", "--smt", "--no-lazy-load-exemption"])
+    assert changed.exit_code == 0
+    incomplete = runner.invoke(app, [*args, "--no-harness"])
+    assert incomplete.exit_code == 2 and "harness" in incomplete.stderr
+    warning = json.loads(changed.stdout)["summary"]["baseline_warning"]
+    assert warning == changed.stderr.strip()
+    for key in (
+        "exclude",
+        "assume_absent",
+        "smt",
+        "branch_refinement",
+        "lazy_load_exemption",
+    ):
+        assert key in warning

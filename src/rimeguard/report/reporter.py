@@ -73,6 +73,8 @@ class ScanReport:
         notes = []
         if self.excluded_files:
             notes.append(f"Excluded Lua files: {self.excluded_files}")
+        if self.baseline and self.baseline.warning:
+            notes.append(self.baseline.warning)
         if counts := self.baseline_summary:
             resolved = counts["resolved"] if self.is_complete else "unknown"
             notes.append(
@@ -161,6 +163,8 @@ class ScanReport:
                 "target": self.display_target,
                 "excluded_files": self.excluded_files,
                 **({"baseline": self.baseline_summary} if self.baseline_summary else {}),
+                **({"baseline_warning": self.baseline.warning}
+                   if self.baseline and self.baseline.warning else {}),
                 "modules": self.modules_count,
                 "functions": self.functions_count,
                 "privacy_status": self.privacy_status,

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Demo](docs/DEMO.md) · [Sample report](docs/SAMPLE_REPORT.md)
 
-[![Version v0.1.2](https://img.shields.io/badge/version-v0.1.2-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)
+[![Version v0.2.0](https://img.shields.io/badge/version-v0.2.0-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.2.0)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
@@ -11,35 +11,38 @@ RimeGuard checks Rime Lua plugins without running the scripts or starting an inp
 
 ## Install
 
-The working tree targets **v0.2.0 (unreleased)**. Install it from a local checkout with `python -m pip install .`. The commands below target v0.1.2.
+Requires Python 3.11 or newer.
 
-In a Python 3.11+ virtual environment, install directly from Git or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.1.2).
+### Install from Releases or Git
+
+In a Python 3.11+ virtual environment, install directly from a Git tag or download the wheel from [Releases](https://github.com/whh01/rimeguard/releases/tag/v0.2.0).
 
 ```bash
-# Install directly from Git
-python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.1.2"
+# Install directly from a Git tag
+python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.2.0"
 
 # Or install a downloaded wheel from Releases
-python -m pip install ./rimeguard-0.1.2-py3-none-any.whl
+python -m pip install ./rimeguard-0.2.0-py3-none-any.whl
 
 rimeguard --version
 rimeguard --help
 ```
 
-### Try the bundled example
+### Run from source
 
-To run the examples from source, install [uv](https://docs.astral.sh/uv/) and clone the repository.
+Install [uv](https://docs.astral.sh/uv/), clone the repository, and run an offline sample scan with locked dependencies.
 
 ```bash
 git clone https://github.com/whh01/rimeguard.git
 cd rimeguard
 uv sync --locked
+uv run rimeguard --version
 uv run rimeguard scan benchmarks/networked_plugins/unchecked_reader.lua --smt
 ```
 
 Expect two hot-path I/O findings and one call on a possibly nil file handle. See the [review walkthrough](docs/CASE_STUDY.md) in Chinese.
 
-## Scan a plugin
+## Basic scans
 
 Replace `lua/` with a directory or a Lua file. Prefix each command with `uv run` when working from source.
 
@@ -49,9 +52,9 @@ rimeguard scan lua/ --smt --format markdown --out reports/report.md
 rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
-### Block only new findings with v0.2.0
+## Block new findings with baselines
 
-Create the baseline once on a reviewed revision. Run the second command on subsequent changes.
+Create a baseline once on a reviewed revision, then run the second command on subsequent changes. Prefix with `uv run` when running from source.
 
 ```bash
 rimeguard scan lua/ --smt --write-baseline .rimeguard-baseline.json
@@ -85,7 +88,7 @@ Input and configuration errors can also return 2 without a report. For example, 
   run: rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
-Starting in v0.1.3, JSON reports include `tool_version`, `schema_version` and `rules_sha256` for the merged policy. See the [v1 schema](src/rimeguard/report/scan-v1.schema.json). Ignore extra fields within a version. Check traces and literals before sharing any report.
+JSON reports include `tool_version`, `schema_version` and `rules_sha256` for the merged policy. See the [v1 schema](src/rimeguard/report/scan-v1.schema.json). Ignore extra fields within a version. Check traces and literals before sharing any report.
 
 ## Check the scope
 

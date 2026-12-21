@@ -79,7 +79,11 @@ def test_networked_plugins_benchmark_full_pipeline_with_smt() -> None:
     ]
     refined = refine_diagnostics_with_smt(prog, diags)
 
-    assert refined.stats.pruned_unsat == 5
+    # Correlated initialization is handled before SMT, even in the default scan.
+    assert not any(
+        Path(d.file).name == "guarded_dead_branch.lua" and d.line == 15 for d in diags
+    )
+    assert refined.stats.pruned_unsat == 4
     assert [(d.line, d.rule_id) for d in refined.pruned if Path(d.file).name == "mode_guard.lua"] == [
         (6, "PERF_HOTPATH_IO")
     ]
@@ -217,6 +221,7 @@ def test_evaluation_checks_all_corpora_before_writing(
     script = tmp_path / "scripts" / "evaluate.py"
     script.parent.mkdir()
     copyfile(EVALUATOR, script)
+    copyfile(EVALUATOR.with_name("real_labels.py"), script.with_name("real_labels.py"))
     first = tmp_path / "benchmarks" / "real_world" / "rime-ice" / "lua"
     first.mkdir(parents=True)
     (first / "plugin.lua").write_text("return {}\n", encoding="utf-8")

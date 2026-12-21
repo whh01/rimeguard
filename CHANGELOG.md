@@ -2,24 +2,29 @@
 
 本文档记录 **RimeGuard** 的所有重要变更。
 
-## [0.2.0] - 未发布
+## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+- 修复动态 `find` 的第二个返回值和跨文件包装的 `io.open` 句柄漏报。改进关联初始化、短路守卫、组字区非空检查及字符串转换。保留通用循环出口，复核旧基线时请留意循环后的新增告警。
+- 统一保护图、扫描报告和基线的输出路径，逐文件原子替换。基线 v2 保存扫描上下文，读取旧基线及策略变化时提示复核。
+- [评测](docs/EVALUATION.md)扩展到六个真实仓库，记录 123 个抽查点及已知误报与漏报。
 - 新增 SARIF 2.1.0 导出，包含相对位置、稳定指纹、告警级别和不完整扫描原因。
 - 支持 `rimeguard.toml`、`pyproject.toml`、显式配置和路径排除。导入已排除的本地依赖会触发不完整扫描。
 - 支持保存和比较告警基线。`--fail-on-new` 仅阻断新增 HIGH 或 CRITICAL 告警，保留现有隐私状态和全量门禁。详见[项目指南](docs/PROJECTS.md)。
 
-## [0.1.4] - 未发布
+### 测试与持续集成
 
 - 增加 CLI、报告导出和 Lua 字符串转义回归测试，使用 Hypothesis 生成 Lua 表达式、控制流、污点传播和残缺输入样例。
 - 在 Linux Python 3.11 上分别检查语句覆盖率和分支覆盖率，最低要求为 94% 和 88%。
 - 建立两组离线[性能基线](docs/PERFORMANCE.md)，按耗时和峰值内存检查严重退化。
 - 外部 GitHub Actions 固定到完整提交 SHA。CI 校验 uv、构建依赖及 wheel 运行依赖，关闭检出后的凭据保留。Dependabot 改为每周检查。
 
-## [0.1.3] - 未发布
+### 报告与发布流程
 
 - JSON、Markdown 和终端报告缩短绝对扫描目标，保留根目录内的相对诊断位置。写出成功提示仅显示文件名。
 - JSON 新增工具版本、格式版本和合并规则的 SHA-256 摘要。随包提供 [v1 Schema](src/rimeguard/report/scan-v1.schema.json)。
-- 新增 Git 历史敏感信息检查，忽略常见本地报告文件，明确私有期的联系流程。
+- 新增 Git 历史敏感信息检查，忽略常见本地报告文件，将安全报告渠道切至 GitHub Private Vulnerability Reporting 并补充 Issue 模板导航配置。
 - 发布前执行完整跨平台 CI 和离线演示，校验下载产物，拒绝覆盖已有发布。手动运行仅验收。
 
 ## [0.1.2] - 2026-12-20
@@ -44,3 +49,9 @@
 - 使用 `--fail-on-violation` 在 CI 中区分检查通过、阻断级告警和扫描不完整。
 - 使用 `inspect` 检查语法，使用 `cfg` 和 `cg` 导出控制流图和调用图。
 - 提供默认 YAML 规则、插件样例、离线演示和评测脚本。
+
+[Unreleased]: https://github.com/whh01/rimeguard/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/whh01/rimeguard/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/whh01/rimeguard/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/whh01/rimeguard/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/whh01/rimeguard/releases/tag/v0.1.0

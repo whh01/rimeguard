@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [使用演示](docs/DEMO.md) · [报告样例](docs/SAMPLE_REPORT.md)
 
-[![版本 v0.1.2](https://img.shields.io/badge/version-v0.1.2-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)
+[![版本 v0.2.0](https://img.shields.io/badge/version-v0.2.0-5865AB)](https://github.com/whh01/rimeguard/releases/tag/v0.2.0)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![CI](https://github.com/whh01/rimeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/whh01/rimeguard/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-287850)](LICENSE)
@@ -11,35 +11,38 @@ RimeGuard 静态检查 Rime Lua 插件，无需启动输入法或执行目标脚
 
 ## 安装
 
-当前源码为 **v0.2.0（未发布）**，在本地仓库根目录执行 `python -m pip install .` 即可安装。以下命令适用于 v0.1.2。
+需要 Python 3.11 或更高版本。
 
-激活 Python 3.11 或更高版本的虚拟环境后，可直接从 Git 仓库安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.1.2)下载对应版本的 `.whl` 文件安装。
+### 从发布页或 Git 安装
+
+激活虚拟环境后，可直接从 Git 标签安装，或从[发布页](https://github.com/whh01/rimeguard/releases/tag/v0.2.0)下载 `.whl` 文件安装。
 
 ```bash
-# 直接从仓库安装
-python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.1.2"
+# 直接从 Git 标签安装
+python -m pip install "git+https://github.com/whh01/rimeguard.git@v0.2.0"
 
 # 或在下载目录安装发布页的 wheel
-python -m pip install ./rimeguard-0.1.2-py3-none-any.whl
+python -m pip install ./rimeguard-0.2.0-py3-none-any.whl
 
 rimeguard --version
 rimeguard --help
 ```
 
-### 用自带样例试扫
+### 从源码运行
 
-如果想先看看报告长什么样，可以安装 [uv](https://docs.astral.sh/uv/)，从源码运行样例。
+安装 [uv](https://docs.astral.sh/uv/) 后，克隆仓库并用锁定的依赖运行示例扫描。
 
 ```bash
 git clone https://github.com/whh01/rimeguard.git
 cd rimeguard
 uv sync --locked
+uv run rimeguard --version
 uv run rimeguard scan benchmarks/networked_plugins/unchecked_reader.lua --smt
 ```
 
 这个样例会报告两处热路径 I/O 和一次可能的空文件句柄调用。参见[如何复核告警](docs/CASE_STUDY.md)。
 
-## 扫描你的插件
+## 基本扫描
 
 将 `lua/` 换成插件目录或单个 Lua 文件。源码安装时在命令前加 `uv run`。
 
@@ -49,9 +52,9 @@ rimeguard scan lua/ --smt --format markdown --out reports/report.md
 rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
-### v0.2.0 只阻断新增告警
+## 新增告警检查与基线
 
-在已复核的提交上运行第一条命令生成基线。后续检查只运行第二条。
+在已复核的提交上运行第一条命令生成基线，后续变更只运行第二条。源码目录下运行请加 `uv run` 前缀。
 
 ```bash
 rimeguard scan lua/ --smt --write-baseline .rimeguard-baseline.json
@@ -85,7 +88,7 @@ rimeguard scan lua/ --smt --baseline .rimeguard-baseline.json --fail-on-new --fo
   run: rimeguard scan lua/ --format json --out reports/report.json --fail-on-violation
 ```
 
-从 v0.1.3 起，JSON 包含工具版本 `tool_version`、格式版本 `schema_version` 和合并后的规则摘要 `rules_sha256`。参见 [v1 Schema](src/rimeguard/report/scan-v1.schema.json)。同一格式版本允许新增字段，读取时可忽略未知字段。分享前请检查调用追踪和源码字面量。
+JSON 报告包含工具版本 `tool_version`、格式版本 `schema_version` 和合并后的规则摘要 `rules_sha256`。参见 [v1 Schema](src/rimeguard/report/scan-v1.schema.json)。同一格式版本允许新增字段，读取时可忽略未知字段。分享前请检查调用追踪和源码字面量。
 
 ## 哪些情况需要人工复核
 

@@ -1,5 +1,5 @@
 {
-  "rimeguard": "0.1.4",
+  "rimeguard": "0.2.0",
   "python": "3.11.15",
   "system": "Darwin",
   "arch": "arm64",
@@ -10,35 +10,35 @@
   },
   "cases": {
     "networked_smt": {
-      "lua_sha256": "65cee44aa5d71ca1fc94e8f30bcf25c9f5f503574e7e30933a4cec752a10f99c",
+      "lua_sha256": "731a6d1062704ad70c81eb29fbc35cb7d4405f22f3428e858dcda1f1b662e0cd",
       "modules": 18,
       "functions": 63,
-      "smt_checked": 33,
+      "smt_checked": 32,
       "samples": [
         {
-          "elapsed_ms": 52.51,
-          "peak_rss_mib": 65.39
+          "elapsed_ms": 54.15,
+          "peak_rss_mib": 66.0
         },
         {
-          "elapsed_ms": 51.57,
-          "peak_rss_mib": 65.19
+          "elapsed_ms": 54.73,
+          "peak_rss_mib": 65.69
         },
         {
-          "elapsed_ms": 51.71,
-          "peak_rss_mib": 65.5
+          "elapsed_ms": 55.56,
+          "peak_rss_mib": 65.94
         },
         {
-          "elapsed_ms": 51.1,
-          "peak_rss_mib": 65.41
+          "elapsed_ms": 54.42,
+          "peak_rss_mib": 65.95
         },
         {
-          "elapsed_ms": 51.83,
-          "peak_rss_mib": 65.67
+          "elapsed_ms": 54.25,
+          "peak_rss_mib": 65.61
         }
       ],
       "median": {
-        "elapsed_ms": 51.71,
-        "peak_rss_mib": 65.41
+        "elapsed_ms": 54.42,
+        "peak_rss_mib": 65.94
       }
     },
     "large": {
@@ -48,29 +48,29 @@
       "smt_checked": 0,
       "samples": [
         {
-          "elapsed_ms": 136.19,
-          "peak_rss_mib": 51.09
+          "elapsed_ms": 153.74,
+          "peak_rss_mib": 51.34
         },
         {
-          "elapsed_ms": 136.33,
-          "peak_rss_mib": 51.0
+          "elapsed_ms": 152.65,
+          "peak_rss_mib": 51.39
         },
         {
-          "elapsed_ms": 136.83,
-          "peak_rss_mib": 51.02
+          "elapsed_ms": 152.27,
+          "peak_rss_mib": 51.36
         },
         {
-          "elapsed_ms": 136.76,
-          "peak_rss_mib": 51.12
+          "elapsed_ms": 152.0,
+          "peak_rss_mib": 51.28
         },
         {
-          "elapsed_ms": 137.26,
-          "peak_rss_mib": 51.12
+          "elapsed_ms": 152.83,
+          "peak_rss_mib": 51.3
         }
       ],
       "median": {
-        "elapsed_ms": 136.76,
-        "peak_rss_mib": 51.09
+        "elapsed_ms": 152.65,
+        "peak_rss_mib": 51.34
       }
     }
   }

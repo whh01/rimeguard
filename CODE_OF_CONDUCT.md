@@ -40,9 +40,9 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-私有期请按[私密联系流程](SECURITY.md)约定一对一沟通。Issue 对所有仓库读者可见，请勿写明投诉内容或当事人信息。
+本项目目前由单一维护者维护，所有反馈均会得到认真、公正的审查与处理。请勿在公开 Issue 或 PR 中发布投诉详情、私人信息或当事人身份。涉及安全漏洞或隐私侵害请按[安全报告指南](SECURITY.md)通过 GitHub 私密安全入口提交；如需就行为准则问题私下联系，请勿在公开评论中披露细节。
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainers by following [SECURITY.md](SECURITY.md). Use an issue only to arrange private contact. Omit names and complaint details. All complaints will be reviewed and investigated promptly and fairly.
+This project is currently maintained by a single maintainer, and all complaints will be reviewed and investigated promptly and fairly. Do not post complaint details, personal information, or names in public issues or pull requests. For security or privacy-related abuse, report privately via [SECURITY.md](SECURITY.md).
 
 ## Attribution
 

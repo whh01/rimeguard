@@ -7,7 +7,8 @@ name = "rimeguard"
 version = "0.2.0"
 description = "Static privacy, nil-safety, and hot-path analyzer for Rime Lua plugins"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Hidden Boat" },
 ]
@@ -16,7 +17,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -36,8 +36,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/whh01/rimeguard"
+Documentation = "https://github.com/whh01/rimeguard/tree/main/docs"
 Repository = "https://github.com/whh01/rimeguard"
 Issues = "https://github.com/whh01/rimeguard/issues"
+Changelog = "https://github.com/whh01/rimeguard/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
@@ -84,6 +86,10 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+ignore = ["B905", "UP042"]
 
 [tool.coverage.run]
 branch = true
