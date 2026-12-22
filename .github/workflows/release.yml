@@ -12,6 +12,8 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    with:
+      full_matrix: true
 
   build-and-verify:
     name: Build & Verify Distribution
