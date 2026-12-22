@@ -13,7 +13,6 @@ build/
 # Local artifacts & outputs
 *.dot
 *.png
-!docs/assets/course_report/*.png
 *.svg
 reports/
 benchmarks/real_world/
@@ -32,7 +31,6 @@ report.json
 *-report.md
 *-report.json
 !docs/SAMPLE_REPORT.md
-!docs/COURSE_REPORT.md
 
 # Local credentials
 .env
