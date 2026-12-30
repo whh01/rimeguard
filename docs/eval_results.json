@@ -4,8 +4,8 @@
     "python": "3.11.15",
     "tree-sitter": "0.27.0",
     "tree-sitter-lua": "0.5.0",
-    "z3-solver": "5.4.1.0",
-    "z3": "5.4.1",
+    "z3-solver": "5.5.0.0",
+    "z3": "5.5.0",
     "system": "Darwin",
     "machine": "arm64",
     "repeat": 3
@@ -80,47 +80,47 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 17,
-          "actionable_diagnostics": 17,
+          "total_diagnostics": 8,
+          "actionable_diagnostics": 8,
           "by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 15,
+            "MEDIUM": 6,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 2,
+            "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 12,
+            "NIL_OP": 4,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 17,
+            "checked": 8,
             "pruned_unsat": 0,
-            "verified_sat": 15,
-            "unknown": 2
+            "verified_sat": 7,
+            "unknown": 1
           },
           "timing_ms": {
-            "load": 32.05,
-            "points_to": 21.26,
-            "taint": 28.96,
-            "nil": 91.7,
-            "hotpath": 1.69,
-            "smt": 59.6,
-            "total": 248.32
+            "load": 36.33,
+            "points_to": 26.29,
+            "taint": 34.2,
+            "nil": 132.54,
+            "hotpath": 1.89,
+            "smt": 25.16,
+            "total": 256.08
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -199,39 +199,9 @@
               "NIL_OP"
             ],
             [
-              "lunar.lua",
-              73,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "lunar.lua",
-              73,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              17,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              54,
-              30,
-              "NIL_OP"
-            ],
-            [
               "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "reduce_english_filter.lua",
-              67,
-              22,
               "NIL_CALL"
             ],
             [
@@ -241,96 +211,47 @@
               "NIL_OP"
             ],
             [
-              "search.lua",
-              219,
-              29,
-              "NIL_OP"
-            ],
-            [
               "select_character.lua",
               45,
               39,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              21,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              27,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              29,
-              44,
               "NIL_OP"
             ]
           ],
           "timing_samples_ms": [
             {
-              "load": 32.05,
-              "points_to": 21.26,
-              "taint": 34.13,
-              "nil": 99.6,
-              "hotpath": 1.69,
-              "smt": 59.6,
-              "total": 248.32
+              "load": 36.53,
+              "points_to": 23.86,
+              "taint": 32.76,
+              "nil": 130.65,
+              "hotpath": 1.89,
+              "smt": 27.21,
+              "total": 252.9
             },
             {
-              "load": 31.99,
-              "points_to": 21.87,
-              "taint": 28.96,
-              "nil": 91.7,
-              "hotpath": 2.06,
-              "smt": 99.39,
-              "total": 275.98
+              "load": 34.91,
+              "points_to": 26.48,
+              "taint": 34.91,
+              "nil": 134.11,
+              "hotpath": 1.96,
+              "smt": 25.16,
+              "total": 257.54
             },
             {
-              "load": 33.58,
-              "points_to": 20.97,
-              "taint": 27.64,
-              "nil": 89.52,
-              "hotpath": 1.6,
-              "smt": 53.13,
-              "total": 226.44
+              "load": 36.33,
+              "points_to": 26.29,
+              "taint": 34.2,
+              "nil": 132.54,
+              "hotpath": 1.87,
+              "smt": 24.84,
+              "total": 256.08
             }
           ],
           "reviewed_score": {
-            "tp": 5,
-            "tn": 25,
-            "fp_items": [
-              [
-                "lunar.lua",
-                73,
-                8,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                21,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                27,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                29,
-                44,
-                "NIL_OP"
-              ]
-            ],
+            "tp": 8,
+            "tn": 33,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 8
+            "unreviewed_predictions": 0
           }
         },
         "no_smt": {
@@ -346,29 +267,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 17,
-          "actionable_diagnostics": 17,
+          "total_diagnostics": 8,
+          "actionable_diagnostics": 8,
           "by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 15,
+            "MEDIUM": 6,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 2,
+            "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 12,
+            "NIL_OP": 4,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -380,13 +301,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.76,
-            "points_to": 21.87,
-            "taint": 28.61,
-            "nil": 95.8,
-            "hotpath": 1.72,
+            "load": 38.13,
+            "points_to": 25.29,
+            "taint": 34.14,
+            "nil": 135.2,
+            "hotpath": 2.13,
             "smt": 0.0,
-            "total": 179.57
+            "total": 235.35
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -463,39 +384,9 @@
               "NIL_OP"
             ],
             [
-              "lunar.lua",
-              73,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "lunar.lua",
-              73,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              17,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              54,
-              30,
-              "NIL_OP"
-            ],
-            [
               "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "reduce_english_filter.lua",
-              67,
-              22,
               "NIL_CALL"
             ],
             [
@@ -505,96 +396,47 @@
               "NIL_OP"
             ],
             [
-              "search.lua",
-              219,
-              29,
-              "NIL_OP"
-            ],
-            [
               "select_character.lua",
               45,
               39,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              21,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              27,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              29,
-              44,
               "NIL_OP"
             ]
           ],
           "timing_samples_ms": [
             {
-              "load": 30.74,
-              "points_to": 21.28,
-              "taint": 27.64,
-              "nil": 95.8,
-              "hotpath": 1.7,
+              "load": 38.27,
+              "points_to": 25.48,
+              "taint": 34.14,
+              "nil": 137.69,
+              "hotpath": 2.13,
               "smt": 0.0,
-              "total": 177.16
+              "total": 237.71
             },
             {
-              "load": 31.76,
-              "points_to": 21.87,
-              "taint": 28.61,
-              "nil": 97.74,
-              "hotpath": 1.75,
+              "load": 38.13,
+              "points_to": 25.29,
+              "taint": 34.59,
+              "nil": 135.2,
+              "hotpath": 2.13,
               "smt": 0.0,
-              "total": 181.73
+              "total": 235.35
             },
             {
-              "load": 32.92,
-              "points_to": 22.45,
-              "taint": 28.95,
-              "nil": 93.53,
-              "hotpath": 1.72,
+              "load": 34.99,
+              "points_to": 24.67,
+              "taint": 33.32,
+              "nil": 132.55,
+              "hotpath": 2.21,
               "smt": 0.0,
-              "total": 179.57
+              "total": 227.75
             }
           ],
           "reviewed_score": {
-            "tp": 5,
-            "tn": 25,
-            "fp_items": [
-              [
-                "lunar.lua",
-                73,
-                8,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                21,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                27,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                29,
-                44,
-                "NIL_OP"
-              ]
-            ],
+            "tp": 8,
+            "tn": 33,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 8
+            "unreviewed_predictions": 0
           }
         },
         "no_harness": {
@@ -612,29 +454,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 17,
-          "actionable_diagnostics": 17,
+          "total_diagnostics": 13,
+          "actionable_diagnostics": 13,
           "by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 11,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 11,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 2,
-            "MEDIUM": 15,
+            "MEDIUM": 11,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 2,
+            "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 12,
+            "NIL_OP": 9,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -646,13 +488,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.23,
-            "points_to": 11.21,
-            "taint": 14.97,
-            "nil": 79.98,
-            "hotpath": 1.72,
+            "load": 36.71,
+            "points_to": 13.45,
+            "taint": 18.1,
+            "nil": 117.05,
+            "hotpath": 2.08,
             "smt": 0.0,
-            "total": 141.46
+            "total": 184.98
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -728,18 +570,6 @@
               "NIL_OP"
             ],
             [
-              "lunar.lua",
-              73,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "lunar.lua",
-              73,
-              28,
-              "NIL_OP"
-            ],
-            [
               "number_translator.lua",
               17,
               30,
@@ -747,20 +577,8 @@
             ],
             [
               "number_translator.lua",
-              54,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "reduce_english_filter.lua",
-              67,
-              22,
               "NIL_CALL"
             ],
             [
@@ -802,41 +620,47 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 31.23,
-              "points_to": 11.88,
-              "taint": 15.76,
-              "nil": 85.49,
-              "hotpath": 1.78,
+              "load": 34.75,
+              "points_to": 12.83,
+              "taint": 18.33,
+              "nil": 117.05,
+              "hotpath": 2.02,
               "smt": 0.0,
-              "total": 146.14
+              "total": 184.98
             },
             {
-              "load": 30.36,
-              "points_to": 11.17,
-              "taint": 14.97,
-              "nil": 79.5,
-              "hotpath": 1.6,
+              "load": 38.32,
+              "points_to": 13.94,
+              "taint": 18.1,
+              "nil": 109.65,
+              "hotpath": 2.17,
               "smt": 0.0,
-              "total": 137.61
+              "total": 182.18
             },
             {
-              "load": 33.58,
-              "points_to": 11.21,
-              "taint": 14.97,
-              "nil": 79.98,
-              "hotpath": 1.72,
+              "load": 36.71,
+              "points_to": 13.45,
+              "taint": 18.07,
+              "nil": 119.15,
+              "hotpath": 2.08,
               "smt": 0.0,
-              "total": 141.46
+              "total": 189.45
             }
           ],
           "reviewed_score": {
-            "tp": 5,
-            "tn": 25,
+            "tp": 8,
+            "tn": 28,
             "fp_items": [
               [
-                "lunar.lua",
-                73,
-                8,
+                "number_translator.lua",
+                17,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "search.lua",
+                219,
+                29,
                 "NIL_OP"
               ],
               [
@@ -859,7 +683,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 8
+            "unreviewed_predictions": 0
           }
         },
         "no_branch_refinement": {
@@ -909,13 +733,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 31.72,
-            "points_to": 21.39,
-            "taint": 27.88,
-            "nil": 84.28,
-            "hotpath": 1.75,
+            "load": 36.03,
+            "points_to": 26.92,
+            "taint": 34.66,
+            "nil": 100.64,
+            "hotpath": 2.16,
             "smt": 0.0,
-            "total": 169.57
+            "total": 201.37
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1390,35 +1214,35 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 30.73,
-              "points_to": 21.35,
-              "taint": 27.47,
-              "nil": 83.81,
-              "hotpath": 1.66,
+              "load": 35.33,
+              "points_to": 24.91,
+              "taint": 32.9,
+              "nil": 100.64,
+              "hotpath": 2.16,
               "smt": 0.0,
-              "total": 165.02
+              "total": 195.95
             },
             {
-              "load": 33.95,
-              "points_to": 21.39,
-              "taint": 29.12,
-              "nil": 84.28,
-              "hotpath": 1.75,
+              "load": 41.99,
+              "points_to": 26.92,
+              "taint": 36.36,
+              "nil": 97.88,
+              "hotpath": 2.15,
               "smt": 0.0,
-              "total": 170.48
+              "total": 205.3
             },
             {
-              "load": 31.72,
-              "points_to": 22.36,
-              "taint": 27.88,
-              "nil": 85.82,
-              "hotpath": 1.8,
+              "load": 36.03,
+              "points_to": 27.23,
+              "taint": 34.66,
+              "nil": 101.1,
+              "hotpath": 2.34,
               "smt": 0.0,
-              "total": 169.57
+              "total": 201.37
             }
           ],
           "reviewed_score": {
-            "tp": 5,
+            "tp": 8,
             "tn": 13,
             "fp_items": [
               [
@@ -1458,6 +1282,24 @@
                 "NIL_OP"
               ],
               [
+                "number_translator.lua",
+                17,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "number_translator.lua",
+                54,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "reduce_english_filter.lua",
+                67,
+                22,
+                "NIL_CALL"
+              ],
+              [
                 "search.lua",
                 211,
                 29,
@@ -1468,6 +1310,12 @@
                 218,
                 25,
                 "NIL_CALL"
+              ],
+              [
+                "search.lua",
+                219,
+                29,
+                "NIL_OP"
               ],
               [
                 "select_character.lua",
@@ -1519,7 +1367,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 50
+            "unreviewed_predictions": 43
           }
         },
         "no_lazy_exemption": {
@@ -1535,29 +1383,29 @@
           "assumed_absent": [
             "cold_word_drop/turn_down_words"
           ],
-          "total_diagnostics": 17,
-          "actionable_diagnostics": 17,
+          "total_diagnostics": 8,
+          "actionable_diagnostics": 8,
           "by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "actionable_by_category": {
             "PRIV": 1,
-            "NIL": 15,
+            "NIL": 6,
             "PERF": 1
           },
           "by_severity": {
             "CRITICAL": 1,
             "HIGH": 1,
-            "MEDIUM": 15,
+            "MEDIUM": 6,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 2,
+            "NIL_CALL": 1,
             "NIL_DEREF": 1,
-            "NIL_OP": 12,
+            "NIL_OP": 4,
             "PERF_HOTPATH_IO": 1,
             "PRIV_DYNAMIC_EXEC": 1
           },
@@ -1569,13 +1417,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 30.88,
-            "points_to": 21.19,
-            "taint": 27.8,
-            "nil": 92.51,
-            "hotpath": 1.43,
+            "load": 35.42,
+            "points_to": 24.88,
+            "taint": 35.65,
+            "nil": 134.17,
+            "hotpath": 1.69,
             "smt": 0.0,
-            "total": 174.55
+            "total": 236.29
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -1652,39 +1500,9 @@
               "NIL_OP"
             ],
             [
-              "lunar.lua",
-              73,
-              8,
-              "NIL_OP"
-            ],
-            [
-              "lunar.lua",
-              73,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              17,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "number_translator.lua",
-              54,
-              30,
-              "NIL_OP"
-            ],
-            [
               "number_translator.lua",
               148,
               9,
-              "NIL_CALL"
-            ],
-            [
-              "reduce_english_filter.lua",
-              67,
-              22,
               "NIL_CALL"
             ],
             [
@@ -1694,96 +1512,47 @@
               "NIL_OP"
             ],
             [
-              "search.lua",
-              219,
-              29,
-              "NIL_OP"
-            ],
-            [
               "select_character.lua",
               45,
               39,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              21,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              27,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "unicode.lua",
-              29,
-              44,
               "NIL_OP"
             ]
           ],
           "timing_samples_ms": [
             {
-              "load": 34.04,
-              "points_to": 21.78,
-              "taint": 27.8,
-              "nil": 90.06,
-              "hotpath": 1.43,
+              "load": 35.33,
+              "points_to": 24.88,
+              "taint": 36.17,
+              "nil": 138.23,
+              "hotpath": 1.69,
               "smt": 0.0,
-              "total": 175.11
+              "total": 236.29
             },
             {
-              "load": 30.59,
-              "points_to": 21.19,
-              "taint": 27.57,
-              "nil": 93.59,
-              "hotpath": 1.42,
+              "load": 35.42,
+              "points_to": 24.8,
+              "taint": 33.45,
+              "nil": 128.01,
+              "hotpath": 1.62,
               "smt": 0.0,
-              "total": 174.35
+              "total": 223.3
             },
             {
-              "load": 30.88,
-              "points_to": 20.95,
-              "taint": 28.25,
-              "nil": 92.51,
-              "hotpath": 1.95,
+              "load": 40.05,
+              "points_to": 27.34,
+              "taint": 35.65,
+              "nil": 134.17,
+              "hotpath": 1.74,
               "smt": 0.0,
-              "total": 174.55
+              "total": 238.95
             }
           ],
           "reviewed_score": {
-            "tp": 5,
-            "tn": 25,
-            "fp_items": [
-              [
-                "lunar.lua",
-                73,
-                8,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                21,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                27,
-                12,
-                "NIL_OP"
-              ],
-              [
-                "unicode.lua",
-                29,
-                44,
-                "NIL_OP"
-              ]
-            ],
+            "tp": 8,
+            "tn": 33,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 8
+            "unreviewed_predictions": 0
           }
         },
         "smt_without_branch": {
@@ -1833,13 +1602,13 @@
             "unknown": 31
           },
           "timing_ms": {
-            "load": 31.83,
-            "points_to": 22.06,
-            "taint": 28.82,
-            "nil": 85.44,
-            "hotpath": 1.76,
-            "smt": 446.23,
-            "total": 622.05
+            "load": 36.46,
+            "points_to": 25.51,
+            "taint": 34.36,
+            "nil": 98.82,
+            "hotpath": 1.99,
+            "smt": 752.17,
+            "total": 953.13
           },
           "pruned_samples": [
             {
@@ -2538,41 +2307,65 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 36.47,
-              "points_to": 22.37,
-              "taint": 29.8,
-              "nil": 85.44,
-              "hotpath": 1.76,
-              "smt": 446.23,
-              "total": 622.05
+              "load": 40.56,
+              "points_to": 25.51,
+              "taint": 35.23,
+              "nil": 97.24,
+              "hotpath": 1.95,
+              "smt": 755.29,
+              "total": 955.78
             },
             {
-              "load": 31.83,
-              "points_to": 22.06,
-              "taint": 28.82,
-              "nil": 89.37,
-              "hotpath": 1.76,
-              "smt": 475.21,
-              "total": 649.04
+              "load": 36.46,
+              "points_to": 25.21,
+              "taint": 34.36,
+              "nil": 103.75,
+              "hotpath": 2.1,
+              "smt": 751.24,
+              "total": 953.13
             },
             {
-              "load": 31.5,
-              "points_to": 21.18,
-              "taint": 28.2,
-              "nil": 84.89,
-              "hotpath": 1.76,
-              "smt": 439.21,
-              "total": 606.74
+              "load": 35.53,
+              "points_to": 27.73,
+              "taint": 33.9,
+              "nil": 98.82,
+              "hotpath": 1.99,
+              "smt": 752.17,
+              "total": 950.14
             }
           ],
           "reviewed_score": {
-            "tp": 5,
+            "tp": 8,
             "tn": 23,
             "fp_items": [
               [
                 "lunar.lua",
                 73,
                 8,
+                "NIL_OP"
+              ],
+              [
+                "number_translator.lua",
+                17,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "number_translator.lua",
+                54,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "reduce_english_filter.lua",
+                67,
+                22,
+                "NIL_CALL"
+              ],
+              [
+                "search.lua",
+                219,
+                29,
                 "NIL_OP"
               ],
               [
@@ -2607,7 +2400,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 43
+            "unreviewed_predictions": 36
           }
         }
       },
@@ -2632,10 +2425,28 @@
             "PERF_HOTPATH_IO"
           ],
           [
+            "cold_word_drop/processor.lua",
+            111,
+            15,
+            "NIL_DEREF"
+          ],
+          [
+            "convert_ar_num_to_zh.lua",
+            110,
+            50,
+            "NIL_OP"
+          ],
+          [
             "number_translator.lua",
             148,
             9,
             "NIL_CALL"
+          ],
+          [
+            "reduce_english_filter.lua",
+            99,
+            25,
+            "NIL_OP"
           ],
           [
             "select_character.lua",
@@ -2760,6 +2571,24 @@
             "NIL_OP"
           ],
           [
+            "number_translator.lua",
+            17,
+            30,
+            "NIL_OP"
+          ],
+          [
+            "number_translator.lua",
+            54,
+            30,
+            "NIL_OP"
+          ],
+          [
+            "reduce_english_filter.lua",
+            67,
+            22,
+            "NIL_CALL"
+          ],
+          [
             "search.lua",
             211,
             29,
@@ -2770,6 +2599,12 @@
             218,
             25,
             "NIL_CALL"
+          ],
+          [
+            "search.lua",
+            219,
+            29,
+            "NIL_OP"
           ],
           [
             "select_character.lua",
@@ -2839,48 +2674,48 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 86,
-          "actionable_diagnostics": 86,
+          "total_diagnostics": 28,
+          "actionable_diagnostics": 28,
           "by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 9,
-            "MEDIUM": 75,
+            "MEDIUM": 17,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 11,
-            "NIL_DEREF": 15,
-            "NIL_OP": 49,
+            "NIL_CALL": 4,
+            "NIL_DEREF": 8,
+            "NIL_OP": 5,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 86,
+            "checked": 28,
             "pruned_unsat": 0,
-            "verified_sat": 68,
-            "unknown": 18
+            "verified_sat": 25,
+            "unknown": 3
           },
           "timing_ms": {
-            "load": 244.2,
-            "points_to": 242.02,
-            "taint": 266.88,
-            "nil": 2840.67,
-            "hotpath": 15.79,
-            "smt": 260.44,
-            "total": 3890.75
+            "load": 283.44,
+            "points_to": 297.99,
+            "taint": 325.42,
+            "nil": 3654.03,
+            "hotpath": 19.24,
+            "smt": 91.7,
+            "total": 4680.95
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -2921,7 +2756,6 @@
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
               "witness": {
-                "global:tonumber": "false",
                 "global:rime_api": "true",
                 "global:loadstring": "true"
               }
@@ -3128,58 +2962,10 @@
           ],
           "all_actionable_sites": [
             [
-              "wanxiang/auto_phrase.lua",
-              25,
-              26,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
               "PRIV_DYNAMIC_EXEC"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              44,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              185,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              207,
-              25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              84,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              183,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              370,
-              27,
-              "NIL_OP"
             ],
             [
               "wanxiang/random_tools.lua",
@@ -3219,36 +3005,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              110,
-              36,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              18,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              61,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -3261,60 +3017,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1426,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1428,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1433,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1434,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1439,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1440,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1443,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1444,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1445,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1610,
               19,
               "NIL_OP"
@@ -3323,60 +3025,6 @@
               "wanxiang/shijian.lua",
               1622,
               23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1935,
-              28,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1937,
-              27,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2043,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              36,
               "NIL_OP"
             ],
             [
@@ -3414,18 +3062,6 @@
               2604,
               20,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              53,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -3459,84 +3095,6 @@
             ],
             [
               "wanxiang/super_calculator.lua",
-              472,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              482,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              488,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              65,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              2358,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
               2805,
               20,
               "NIL_CALL"
@@ -3554,63 +3112,9 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_comment_preedit.lua",
-              118,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              288,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              705,
-              48,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              282,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              283,
-              31,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_replacer.lua",
               351,
               17,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              957,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              958,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              984,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              985,
-              41,
               "NIL_CALL"
             ],
             [
@@ -3628,46 +3132,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 235.27,
-              "points_to": 242.02,
-              "taint": 262.48,
-              "nil": 2794.96,
-              "hotpath": 14.88,
-              "smt": 259.69,
-              "total": 3809.29
+              "load": 283.44,
+              "points_to": 286.27,
+              "taint": 314.5,
+              "nil": 3638.13,
+              "hotpath": 19.26,
+              "smt": 102.0,
+              "total": 4643.61
             },
             {
-              "load": 244.2,
-              "points_to": 230.06,
-              "taint": 266.88,
-              "nil": 2873.32,
-              "hotpath": 15.79,
-              "smt": 265.88,
-              "total": 3896.13
+              "load": 305.83,
+              "points_to": 324.73,
+              "taint": 338.81,
+              "nil": 3654.03,
+              "hotpath": 17.72,
+              "smt": 91.28,
+              "total": 4732.4
             },
             {
-              "load": 252.81,
-              "points_to": 243.9,
-              "taint": 276.66,
-              "nil": 2840.67,
-              "hotpath": 16.26,
-              "smt": 260.44,
-              "total": 3890.75
+              "load": 280.09,
+              "points_to": 297.99,
+              "taint": 325.42,
+              "nil": 3666.52,
+              "hotpath": 19.24,
+              "smt": 91.7,
+              "total": 4680.95
             }
           ],
           "reviewed_score": {
-            "tp": 10,
-            "tn": 78,
-            "fp_items": [
-              [
-                "wanxiang/auto_phrase.lua",
-                25,
-                26,
-                "NIL_CALL"
-              ]
-            ],
+            "tp": 28,
+            "tn": 133,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 72
+            "unreviewed_predictions": 0
           }
         },
         "no_smt": {
@@ -3681,29 +3178,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 86,
-          "actionable_diagnostics": 86,
+          "total_diagnostics": 28,
+          "actionable_diagnostics": 28,
           "by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 9,
-            "MEDIUM": 75,
+            "MEDIUM": 17,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 11,
-            "NIL_DEREF": 15,
-            "NIL_OP": 49,
+            "NIL_CALL": 4,
+            "NIL_DEREF": 8,
+            "NIL_OP": 5,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -3716,13 +3213,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 241.61,
-            "points_to": 247.08,
-            "taint": 268.67,
-            "nil": 2832.95,
-            "hotpath": 15.9,
+            "load": 284.09,
+            "points_to": 305.35,
+            "taint": 332.79,
+            "nil": 3715.82,
+            "hotpath": 18.8,
             "smt": 0.0,
-            "total": 3599.09
+            "total": 4656.75
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -3958,58 +3455,10 @@
           ],
           "all_actionable_sites": [
             [
-              "wanxiang/auto_phrase.lua",
-              25,
-              26,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
               "PRIV_DYNAMIC_EXEC"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              44,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              185,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              207,
-              25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              84,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              183,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              370,
-              27,
-              "NIL_OP"
             ],
             [
               "wanxiang/random_tools.lua",
@@ -4049,36 +3498,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              110,
-              36,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              18,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              61,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -4091,60 +3510,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1426,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1428,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1433,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1434,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1439,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1440,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1443,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1444,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1445,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1610,
               19,
               "NIL_OP"
@@ -4153,60 +3518,6 @@
               "wanxiang/shijian.lua",
               1622,
               23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1935,
-              28,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1937,
-              27,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2043,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              36,
               "NIL_OP"
             ],
             [
@@ -4244,18 +3555,6 @@
               2604,
               20,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              53,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -4289,84 +3588,6 @@
             ],
             [
               "wanxiang/super_calculator.lua",
-              472,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              482,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              488,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              65,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              2358,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
               2805,
               20,
               "NIL_CALL"
@@ -4384,63 +3605,9 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_comment_preedit.lua",
-              118,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              288,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              705,
-              48,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              282,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              283,
-              31,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_replacer.lua",
               351,
               17,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              957,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              958,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              984,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              985,
-              41,
               "NIL_CALL"
             ],
             [
@@ -4458,46 +3625,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 233.62,
-              "points_to": 247.08,
-              "taint": 267.37,
-              "nil": 2832.95,
-              "hotpath": 15.86,
+              "load": 283.54,
+              "points_to": 298.38,
+              "taint": 329.42,
+              "nil": 3698.04,
+              "hotpath": 18.82,
               "smt": 0.0,
-              "total": 3596.88
+              "total": 4628.2
             },
             {
-              "load": 241.61,
-              "points_to": 232.49,
-              "taint": 269.53,
-              "nil": 2839.36,
-              "hotpath": 16.11,
+              "load": 284.09,
+              "points_to": 305.62,
+              "taint": 332.79,
+              "nil": 3715.82,
+              "hotpath": 18.43,
               "smt": 0.0,
-              "total": 3599.09
+              "total": 4656.75
             },
             {
-              "load": 256.37,
-              "points_to": 252.69,
-              "taint": 268.67,
-              "nil": 2832.69,
-              "hotpath": 15.9,
+              "load": 284.73,
+              "points_to": 305.35,
+              "taint": 333.35,
+              "nil": 3739.23,
+              "hotpath": 18.8,
               "smt": 0.0,
-              "total": 3626.31
+              "total": 4681.46
             }
           ],
           "reviewed_score": {
-            "tp": 10,
-            "tn": 78,
-            "fp_items": [
-              [
-                "wanxiang/auto_phrase.lua",
-                25,
-                26,
-                "NIL_CALL"
-              ]
-            ],
+            "tp": 28,
+            "tn": 133,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 72
+            "unreviewed_predictions": 0
           }
         },
         "no_harness": {
@@ -4513,29 +3673,29 @@
             "Rime lifecycle harness is disabled or missing"
           ],
           "assumed_absent": [],
-          "total_diagnostics": 81,
-          "actionable_diagnostics": 81,
+          "total_diagnostics": 35,
+          "actionable_diagnostics": 35,
           "by_category": {
             "PRIV": 5,
-            "NIL": 70,
+            "NIL": 24,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 70,
+            "NIL": 24,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 0,
             "HIGH": 11,
-            "MEDIUM": 70,
+            "MEDIUM": 24,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 10,
-            "NIL_DEREF": 13,
-            "NIL_OP": 47,
+            "NIL_CALL": 7,
+            "NIL_DEREF": 12,
+            "NIL_OP": 5,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -4548,13 +3708,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 240.29,
-            "points_to": 223.57,
-            "taint": 260.85,
-            "nil": 2485.31,
-            "hotpath": 15.32,
+            "load": 296.53,
+            "points_to": 273.94,
+            "taint": 325.6,
+            "nil": 3296.65,
+            "hotpath": 18.94,
             "smt": 0.0,
-            "total": 3231.97
+            "total": 4211.26
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -4806,24 +3966,6 @@
               "NIL_CALL"
             ],
             [
-              "wanxiang/number_conversion.lua",
-              84,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              183,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              370,
-              27,
-              "NIL_OP"
-            ],
-            [
               "wanxiang/random_tools.lua",
               80,
               16,
@@ -4861,36 +4003,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              110,
-              36,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              18,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              61,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -4903,60 +4015,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1426,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1428,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1433,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1434,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1439,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1440,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1443,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1444,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1445,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1610,
               19,
               "NIL_OP"
@@ -4965,60 +4023,6 @@
               "wanxiang/shijian.lua",
               1622,
               23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1935,
-              28,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1937,
-              27,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2043,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              36,
               "NIL_OP"
             ],
             [
@@ -5056,18 +4060,6 @@
               2604,
               20,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              53,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -5101,84 +4093,6 @@
             ],
             [
               "wanxiang/super_calculator.lua",
-              472,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              482,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              488,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              65,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              2358,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
               2805,
               20,
               "NIL_CALL"
@@ -5200,18 +4114,6 @@
               705,
               48,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              282,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              283,
-              31,
-              "NIL_CALL"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -5258,39 +4160,82 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 245.36,
-              "points_to": 223.57,
-              "taint": 261.64,
-              "nil": 2485.31,
-              "hotpath": 15.1,
+              "load": 285.91,
+              "points_to": 290.68,
+              "taint": 325.6,
+              "nil": 3274.97,
+              "hotpath": 17.48,
               "smt": 0.0,
-              "total": 3230.99
+              "total": 4194.65
             },
             {
-              "load": 236.86,
-              "points_to": 242.1,
-              "taint": 259.78,
-              "nil": 2477.92,
-              "hotpath": 15.32,
+              "load": 296.53,
+              "points_to": 273.94,
+              "taint": 325.19,
+              "nil": 3296.65,
+              "hotpath": 18.94,
               "smt": 0.0,
-              "total": 3231.97
+              "total": 4211.26
             },
             {
-              "load": 240.29,
-              "points_to": 222.18,
-              "taint": 260.85,
-              "nil": 2509.21,
-              "hotpath": 15.64,
+              "load": 300.92,
+              "points_to": 272.4,
+              "taint": 325.66,
+              "nil": 3372.95,
+              "hotpath": 20.45,
               "smt": 0.0,
-              "total": 3248.17
+              "total": 4292.39
             }
           ],
           "reviewed_score": {
-            "tp": 10,
-            "tn": 79,
-            "fp_items": [],
+            "tp": 28,
+            "tn": 126,
+            "fp_items": [
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                20,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                44,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_processor.lua",
+                705,
+                48,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                957,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                958,
+                41,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                984,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                985,
+                41,
+                "NIL_CALL"
+              ]
+            ],
             "fn_items": [],
-            "unreviewed_predictions": 68
+            "unreviewed_predictions": 0
           }
         },
         "no_branch_refinement": {
@@ -5304,29 +4249,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 595,
-          "actionable_diagnostics": 595,
+          "total_diagnostics": 604,
+          "actionable_diagnostics": 604,
           "by_category": {
             "PRIV": 5,
-            "NIL": 584,
+            "NIL": 593,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 584,
+            "NIL": 593,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 11,
-            "MEDIUM": 582,
+            "MEDIUM": 591,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 150,
             "NIL_DEREF": 162,
-            "NIL_OP": 272,
+            "NIL_OP": 281,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -5339,13 +4284,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 240.57,
-            "points_to": 252.02,
-            "taint": 269.46,
-            "nil": 1646.25,
-            "hotpath": 16.2,
+            "load": 297.43,
+            "points_to": 311.71,
+            "taint": 341.19,
+            "nil": 2015.38,
+            "hotpath": 20.09,
             "smt": 0.0,
-            "total": 2413.07
+            "total": 3001.0
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -8276,6 +7221,36 @@
             ],
             [
               "wanxiang/super_replacer.lua",
+              792,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              828,
+              54,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              849,
+              68,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              864,
+              68,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              880,
+              58,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
               916,
               29,
               "NIL_CALL"
@@ -8450,6 +7425,12 @@
             ],
             [
               "wanxiang/super_replacer.lua",
+              1225,
+              35,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
               1246,
               37,
               "NIL_OP"
@@ -8477,6 +7458,12 @@
               1431,
               32,
               "NIL_DEREF"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1450,
+              56,
+              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -8513,6 +7500,18 @@
               1489,
               29,
               "NIL_DEREF"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1499,
+              32,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1501,
+              46,
+              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -9135,35 +8134,35 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 248.81,
-              "points_to": 231.09,
-              "taint": 267.36,
-              "nil": 1649.82,
-              "hotpath": 15.98,
-              "smt": 0.0,
-              "total": 2413.07
+              "load": 297.43,
+              "points_to": 311.71,
+              "taint": 340.38,
+              "nil": 2009.27,
+              "hotpath": 42.19,
+              "smt": 0.01,
+              "total": 3001.0
             },
             {
-              "load": 240.57,
-              "points_to": 278.76,
-              "taint": 269.46,
-              "nil": 1646.25,
-              "hotpath": 16.2,
+              "load": 309.15,
+              "points_to": 291.7,
+              "taint": 341.19,
+              "nil": 2015.38,
+              "hotpath": 19.83,
               "smt": 0.0,
-              "total": 2451.25
+              "total": 2977.26
             },
             {
-              "load": 235.85,
-              "points_to": 252.02,
-              "taint": 269.57,
-              "nil": 1630.32,
-              "hotpath": 16.48,
+              "load": 296.22,
+              "points_to": 322.22,
+              "taint": 342.85,
+              "nil": 2029.38,
+              "hotpath": 20.09,
               "smt": 0.0,
-              "total": 2404.24
+              "total": 3010.77
             }
           ],
           "reviewed_score": {
-            "tp": 10,
+            "tp": 28,
             "tn": 15,
             "fp_items": [
               [
@@ -9177,6 +8176,18 @@
                 271,
                 39,
                 "NIL_DEREF"
+              ],
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                20,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                44,
+                "NIL_CALL"
               ],
               [
                 "wanxiang/charset_filter.lua",
@@ -9215,6 +8226,18 @@
                 "NIL_CALL"
               ],
               [
+                "wanxiang/force_upper_aux.lua",
+                185,
+                29,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/force_upper_aux.lua",
+                207,
+                25,
+                "NIL_DEREF"
+              ],
+              [
                 "wanxiang/input_statistics.lua",
                 87,
                 21,
@@ -9243,6 +8266,24 @@
                 293,
                 12,
                 "NIL_CALL"
+              ],
+              [
+                "wanxiang/number_conversion.lua",
+                84,
+                39,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/number_conversion.lua",
+                183,
+                39,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/number_conversion.lua",
+                370,
+                27,
+                "NIL_OP"
               ],
               [
                 "wanxiang/set_input_types.lua",
@@ -9276,6 +8317,144 @@
               ],
               [
                 "wanxiang/shijian.lua",
+                110,
+                36,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                18,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                29,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                45,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                61,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1426,
+                28,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1428,
+                23,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1433,
+                25,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1434,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1439,
+                16,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1440,
+                23,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1443,
+                26,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1444,
+                25,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1445,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1935,
+                28,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1937,
+                27,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2043,
+                31,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2151,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2151,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2163,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2163,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2174,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2174,
+                36,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
                 2475,
                 53,
                 "NIL_OP"
@@ -9291,6 +8470,96 @@
                 2490,
                 45,
                 "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2824,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2824,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                17,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                17,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                482,
+                12,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                488,
+                12,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                46,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                65,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                71,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                2358,
+                16,
+                "NIL_OP"
               ],
               [
                 "wanxiang/super_calculator.lua",
@@ -9339,6 +8608,18 @@
                 98,
                 27,
                 "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_comment_preedit.lua",
+                118,
+                44,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_comment_preedit.lua",
+                288,
+                20,
+                "NIL_DEREF"
               ],
               [
                 "wanxiang/super_english.lua",
@@ -9407,6 +8688,12 @@
                 "NIL_DEREF"
               ],
               [
+                "wanxiang/super_processor.lua",
+                705,
+                48,
+                "NIL_DEREF"
+              ],
+              [
                 "wanxiang/super_replacer.lua",
                 242,
                 18,
@@ -9416,6 +8703,18 @@
                 "wanxiang/super_replacer.lua",
                 247,
                 29,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                282,
+                24,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                283,
+                31,
                 "NIL_CALL"
               ],
               [
@@ -9446,6 +8745,30 @@
                 "wanxiang/super_replacer.lua",
                 953,
                 34,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                957,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                958,
+                41,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                984,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                985,
+                41,
                 "NIL_CALL"
               ],
               [
@@ -9552,7 +8875,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 518
+            "unreviewed_predictions": 455
           }
         },
         "no_lazy_exemption": {
@@ -9566,29 +8889,29 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 86,
-          "actionable_diagnostics": 86,
+          "total_diagnostics": 28,
+          "actionable_diagnostics": 28,
           "by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 75,
+            "NIL": 17,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 9,
-            "MEDIUM": 75,
+            "MEDIUM": 17,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
-            "NIL_CALL": 11,
-            "NIL_DEREF": 15,
-            "NIL_OP": 49,
+            "NIL_CALL": 4,
+            "NIL_DEREF": 8,
+            "NIL_OP": 5,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
@@ -9601,13 +8924,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 235.09,
-            "points_to": 248.11,
-            "taint": 265.62,
-            "nil": 2808.27,
-            "hotpath": 10.27,
+            "load": 315.02,
+            "points_to": 326.38,
+            "taint": 382.11,
+            "nil": 4361.82,
+            "hotpath": 14.61,
             "smt": 0.0,
-            "total": 3559.46
+            "total": 5441.66
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -9843,58 +9166,10 @@
           ],
           "all_actionable_sites": [
             [
-              "wanxiang/auto_phrase.lua",
-              25,
-              26,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/bit.lua",
               88,
               16,
               "PRIV_DYNAMIC_EXEC"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/charset_filter.lua",
-              205,
-              44,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              185,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/force_upper_aux.lua",
-              207,
-              25,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              84,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              183,
-              39,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/number_conversion.lua",
-              370,
-              27,
-              "NIL_OP"
             ],
             [
               "wanxiang/random_tools.lua",
@@ -9934,36 +9209,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              110,
-              36,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              18,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              29,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              45,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              113,
-              61,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1258,
               22,
               "NIL_OP"
@@ -9976,60 +9221,6 @@
             ],
             [
               "wanxiang/shijian.lua",
-              1426,
-              28,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1428,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1433,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1434,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1439,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1440,
-              23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1443,
-              26,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1444,
-              25,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1445,
-              53,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
               1610,
               19,
               "NIL_OP"
@@ -10038,60 +9229,6 @@
               "wanxiang/shijian.lua",
               1622,
               23,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1935,
-              28,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              1937,
-              27,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2043,
-              31,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2151,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2163,
-              30,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              5,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2174,
-              36,
               "NIL_OP"
             ],
             [
@@ -10129,18 +9266,6 @@
               2604,
               20,
               "NIL_DEREF"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/shijian.lua",
-              2824,
-              53,
-              "NIL_OP"
             ],
             [
               "wanxiang/shijian.lua",
@@ -10174,84 +9299,6 @@
             ],
             [
               "wanxiang/super_calculator.lua",
-              472,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              472,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              17,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              473,
-              35,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              482,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              488,
-              12,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              27,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              46,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              65,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              1555,
-              71,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
-              2358,
-              16,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_calculator.lua",
               2805,
               20,
               "NIL_CALL"
@@ -10269,63 +9316,9 @@
               "NIL_OP"
             ],
             [
-              "wanxiang/super_comment_preedit.lua",
-              118,
-              44,
-              "NIL_OP"
-            ],
-            [
-              "wanxiang/super_comment_preedit.lua",
-              288,
-              20,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_processor.lua",
-              705,
-              48,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              282,
-              24,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              283,
-              31,
-              "NIL_CALL"
-            ],
-            [
               "wanxiang/super_replacer.lua",
               351,
               17,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              957,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              958,
-              41,
-              "NIL_CALL"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              984,
-              36,
-              "NIL_DEREF"
-            ],
-            [
-              "wanxiang/super_replacer.lua",
-              985,
-              41,
               "NIL_CALL"
             ],
             [
@@ -10343,46 +9336,39 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 235.09,
-              "points_to": 248.86,
-              "taint": 268.47,
-              "nil": 2833.71,
-              "hotpath": 10.19,
+              "load": 302.4,
+              "points_to": 326.38,
+              "taint": 356.07,
+              "nil": 3986.09,
+              "hotpath": 13.0,
               "smt": 0.0,
-              "total": 3596.32
+              "total": 4983.93
             },
             {
-              "load": 240.22,
-              "points_to": 227.73,
-              "taint": 263.18,
-              "nil": 2808.27,
-              "hotpath": 10.27,
+              "load": 315.02,
+              "points_to": 309.58,
+              "taint": 384.89,
+              "nil": 4417.56,
+              "hotpath": 14.61,
               "smt": 0.0,
-              "total": 3549.67
+              "total": 5441.66
             },
             {
-              "load": 233.01,
-              "points_to": 248.11,
-              "taint": 265.62,
-              "nil": 2802.41,
-              "hotpath": 10.32,
+              "load": 360.6,
+              "points_to": 331.22,
+              "taint": 382.11,
+              "nil": 4361.82,
+              "hotpath": 18.14,
               "smt": 0.0,
-              "total": 3559.46
+              "total": 5453.89
             }
           ],
           "reviewed_score": {
-            "tp": 10,
-            "tn": 78,
-            "fp_items": [
-              [
-                "wanxiang/auto_phrase.lua",
-                25,
-                26,
-                "NIL_CALL"
-              ]
-            ],
+            "tp": 28,
+            "tn": 133,
+            "fp_items": [],
             "fn_items": [],
-            "unreviewed_predictions": 72
+            "unreviewed_predictions": 0
           }
         },
         "smt_without_branch": {
@@ -10396,48 +9382,48 @@
           "privacy_gate": "OFFLINE_VIOLATION",
           "incomplete_reasons": [],
           "assumed_absent": [],
-          "total_diagnostics": 440,
-          "actionable_diagnostics": 440,
+          "total_diagnostics": 449,
+          "actionable_diagnostics": 449,
           "by_category": {
             "PRIV": 5,
-            "NIL": 429,
+            "NIL": 438,
             "PERF": 6
           },
           "actionable_by_category": {
             "PRIV": 5,
-            "NIL": 429,
+            "NIL": 438,
             "PERF": 6
           },
           "by_severity": {
             "CRITICAL": 2,
             "HIGH": 11,
-            "MEDIUM": 427,
+            "MEDIUM": 436,
             "LOW": 0,
             "INFO": 0
           },
           "by_rule": {
             "NIL_CALL": 98,
             "NIL_DEREF": 107,
-            "NIL_OP": 224,
+            "NIL_OP": 233,
             "PERF_HOTPATH_IO": 6,
             "PRIV_DYNAMIC_EXEC": 4,
             "PRIV_FILE_WRITE": 1
           },
           "smt": {
             "enabled": true,
-            "checked": 595,
+            "checked": 604,
             "pruned_unsat": 155,
-            "verified_sat": 152,
-            "unknown": 288
+            "verified_sat": 153,
+            "unknown": 296
           },
           "timing_ms": {
-            "load": 237.09,
-            "points_to": 232.52,
-            "taint": 263.56,
-            "nil": 1672.71,
-            "hotpath": 15.87,
-            "smt": 3285.18,
-            "total": 5693.21
+            "load": 426.11,
+            "points_to": 404.3,
+            "taint": 480.25,
+            "nil": 2609.56,
+            "hotpath": 23.59,
+            "smt": 5771.18,
+            "total": 9646.68
           },
           "pruned_samples": [
             {
@@ -12465,7 +11451,7 @@
               "function": "wanxiang/super_replacer::get_file_signature",
               "trace": [
                 "origin: io.open() via return #1 of %t1",
-                "wanxiang/super_replacer::get_file_signature (BB7): %t10 = %mfn11(file, 64)"
+                "wanxiang/super_replacer::get_file_signature (BB7): %t12 = %mfn13(file, 64)"
               ],
               "tags": [
                 "maybe-nil"
@@ -12503,7 +11489,7 @@
               "function": "wanxiang/super_replacer::get_file_signature",
               "trace": [
                 "origin: io.open() via return #1 of %t1",
-                "wanxiang/super_replacer::get_file_signature (BB11): %t18 = %mfn19(file, 64)"
+                "wanxiang/super_replacer::get_file_signature (BB11): %t20 = %mfn21(file, 64)"
               ],
               "tags": [
                 "maybe-nil"
@@ -12541,7 +11527,7 @@
               "function": "wanxiang/super_replacer::get_file_signature",
               "trace": [
                 "origin: io.open() via return #1 of %t1",
-                "wanxiang/super_replacer::get_file_signature (BB15): %t27 = %mfn28(file, 64)"
+                "wanxiang/super_replacer::get_file_signature (BB15): %t29 = %mfn30(file, 64)"
               ],
               "tags": [
                 "maybe-nil"
@@ -13424,7 +12410,6 @@
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
               "witness": {
-                "global:tonumber": "false",
                 "global:rime_api": "true",
                 "global:loadstring": "true"
               }
@@ -15624,6 +14609,36 @@
             ],
             [
               "wanxiang/super_replacer.lua",
+              792,
+              23,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              828,
+              54,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              849,
+              68,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              864,
+              68,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              880,
+              58,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
               930,
               36,
               "NIL_CALL"
@@ -15756,6 +14771,12 @@
             ],
             [
               "wanxiang/super_replacer.lua",
+              1225,
+              35,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
               1246,
               37,
               "NIL_OP"
@@ -15783,6 +14804,12 @@
               1431,
               32,
               "NIL_DEREF"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1450,
+              56,
+              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -15819,6 +14846,18 @@
               1489,
               29,
               "NIL_DEREF"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1499,
+              32,
+              "NIL_OP"
+            ],
+            [
+              "wanxiang/super_replacer.lua",
+              1501,
+              46,
+              "NIL_OP"
             ],
             [
               "wanxiang/super_replacer.lua",
@@ -16255,35 +15294,35 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 248.79,
-              "points_to": 232.52,
-              "taint": 267.33,
-              "nil": 1691.55,
-              "hotpath": 31.04,
-              "smt": 3285.18,
-              "total": 5756.41
+              "load": 426.11,
+              "points_to": 404.3,
+              "taint": 480.25,
+              "nil": 2927.61,
+              "hotpath": 27.38,
+              "smt": 8520.13,
+              "total": 12785.78
             },
             {
-              "load": 237.09,
-              "points_to": 227.17,
-              "taint": 263.56,
-              "nil": 1633.07,
-              "hotpath": 15.38,
-              "smt": 3316.93,
-              "total": 5693.21
+              "load": 437.13,
+              "points_to": 464.14,
+              "taint": 490.92,
+              "nil": 2043.35,
+              "hotpath": 17.37,
+              "smt": 5655.39,
+              "total": 9108.29
             },
             {
-              "load": 232.65,
-              "points_to": 243.59,
-              "taint": 261.68,
-              "nil": 1672.71,
-              "hotpath": 15.87,
-              "smt": 3245.11,
-              "total": 5671.59
+              "load": 409.6,
+              "points_to": 391.65,
+              "taint": 441.1,
+              "nil": 2609.56,
+              "hotpath": 23.59,
+              "smt": 5771.18,
+              "total": 9646.68
             }
           ],
           "reviewed_score": {
-            "tp": 10,
+            "tp": 28,
             "tn": 26,
             "fp_items": [
               [
@@ -16297,6 +15336,18 @@
                 271,
                 39,
                 "NIL_DEREF"
+              ],
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                20,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/charset_filter.lua",
+                205,
+                44,
+                "NIL_CALL"
               ],
               [
                 "wanxiang/charset_filter.lua",
@@ -16335,6 +15386,18 @@
                 "NIL_CALL"
               ],
               [
+                "wanxiang/force_upper_aux.lua",
+                185,
+                29,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/force_upper_aux.lua",
+                207,
+                25,
+                "NIL_DEREF"
+              ],
+              [
                 "wanxiang/input_statistics.lua",
                 90,
                 25,
@@ -16359,6 +15422,162 @@
                 "NIL_CALL"
               ],
               [
+                "wanxiang/number_conversion.lua",
+                84,
+                39,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/number_conversion.lua",
+                183,
+                39,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/number_conversion.lua",
+                370,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                110,
+                36,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                18,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                29,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                45,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                113,
+                61,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1426,
+                28,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1428,
+                23,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1433,
+                25,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1434,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1439,
+                16,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1440,
+                23,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1443,
+                26,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1444,
+                25,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1445,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1935,
+                28,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                1937,
+                27,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2043,
+                31,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2151,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2151,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2163,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2163,
+                30,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2174,
+                5,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2174,
+                36,
+                "NIL_OP"
+              ],
+              [
                 "wanxiang/shijian.lua",
                 2475,
                 53,
@@ -16375,6 +15594,96 @@
                 2490,
                 45,
                 "NIL_CALL"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2824,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/shijian.lua",
+                2824,
+                53,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                17,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                472,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                17,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                473,
+                35,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                482,
+                12,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                488,
+                12,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                27,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                46,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                65,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                1555,
+                71,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_calculator.lua",
+                2358,
+                16,
+                "NIL_OP"
               ],
               [
                 "wanxiang/super_calculator.lua",
@@ -16417,6 +15726,18 @@
                 98,
                 27,
                 "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_comment_preedit.lua",
+                118,
+                44,
+                "NIL_OP"
+              ],
+              [
+                "wanxiang/super_comment_preedit.lua",
+                288,
+                20,
+                "NIL_DEREF"
               ],
               [
                 "wanxiang/super_english.lua",
@@ -16485,6 +15806,24 @@
                 "NIL_DEREF"
               ],
               [
+                "wanxiang/super_processor.lua",
+                705,
+                48,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                282,
+                24,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                283,
+                31,
+                "NIL_CALL"
+              ],
+              [
                 "wanxiang/super_replacer.lua",
                 519,
                 25,
@@ -16512,6 +15851,30 @@
                 "wanxiang/super_replacer.lua",
                 953,
                 34,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                957,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                958,
+                41,
+                "NIL_CALL"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                984,
+                36,
+                "NIL_DEREF"
+              ],
+              [
+                "wanxiang/super_replacer.lua",
+                985,
+                41,
                 "NIL_CALL"
               ],
               [
@@ -16606,7 +15969,7 @@
               ]
             ],
             "fn_items": [],
-            "unreviewed_predictions": 374
+            "unreviewed_predictions": 311
           }
         }
       },
@@ -16655,6 +16018,84 @@
             "PERF_HOTPATH_IO"
           ],
           [
+            "wanxiang/shijian.lua",
+            1258,
+            22,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1273,
+            24,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1610,
+            19,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1622,
+            23,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2479,
+            13,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2479,
+            28,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2481,
+            13,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2481,
+            28,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2604,
+            5,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2604,
+            20,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2896,
+            33,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            3021,
+            5,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            3021,
+            20,
+            "NIL_DEREF"
+          ],
+          [
             "wanxiang/super_calculator.lua",
             172,
             22,
@@ -16667,10 +16108,40 @@
             "PRIV_DYNAMIC_EXEC"
           ],
           [
+            "wanxiang/super_calculator.lua",
+            2805,
+            20,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            2807,
+            20,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            2898,
+            16,
+            "NIL_OP"
+          ],
+          [
             "wanxiang/super_replacer.lua",
             351,
             17,
             "NIL_CALL"
+          ],
+          [
+            "wanxiang/wanxiang.lua",
+            148,
+            15,
+            "PERF_HOTPATH_IO"
+          ],
+          [
+            "wanxiang/wanxiang.lua",
+            233,
+            21,
+            "PERF_HOTPATH_IO"
           ]
         ],
         "negative": [
@@ -16709,6 +16180,18 @@
             271,
             39,
             "NIL_DEREF"
+          ],
+          [
+            "wanxiang/charset_filter.lua",
+            205,
+            20,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/charset_filter.lua",
+            205,
+            44,
+            "NIL_CALL"
           ],
           [
             "wanxiang/charset_filter.lua",
@@ -16753,6 +16236,18 @@
             "NIL_DEREF"
           ],
           [
+            "wanxiang/force_upper_aux.lua",
+            185,
+            29,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/force_upper_aux.lua",
+            207,
+            25,
+            "NIL_DEREF"
+          ],
+          [
             "wanxiang/input_statistics.lua",
             87,
             21,
@@ -16781,6 +16276,24 @@
             293,
             12,
             "NIL_CALL"
+          ],
+          [
+            "wanxiang/number_conversion.lua",
+            84,
+            39,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/number_conversion.lua",
+            183,
+            39,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/number_conversion.lua",
+            370,
+            27,
+            "NIL_OP"
           ],
           [
             "wanxiang/set_input_types.lua",
@@ -16814,8 +16327,146 @@
           ],
           [
             "wanxiang/shijian.lua",
+            110,
+            36,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            113,
+            18,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            113,
+            29,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            113,
+            45,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            113,
+            61,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1426,
+            28,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1428,
+            23,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1433,
+            25,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1434,
+            53,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1439,
+            16,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1440,
+            23,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1443,
+            26,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1444,
+            25,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1445,
+            53,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
             1602,
             12,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1935,
+            28,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            1937,
+            27,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2043,
+            31,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2151,
+            5,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2151,
+            30,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2163,
+            5,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2163,
+            30,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2174,
+            5,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2174,
+            36,
             "NIL_OP"
           ],
           [
@@ -16835,6 +16486,96 @@
             2490,
             45,
             "NIL_CALL"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2824,
+            35,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/shijian.lua",
+            2824,
+            53,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            472,
+            17,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            472,
+            27,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            472,
+            35,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            473,
+            17,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            473,
+            27,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            473,
+            35,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            482,
+            12,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            488,
+            12,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            1555,
+            27,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            1555,
+            46,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            1555,
+            65,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            1555,
+            71,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_calculator.lua",
+            2358,
+            16,
+            "NIL_OP"
           ],
           [
             "wanxiang/super_calculator.lua",
@@ -16889,6 +16630,18 @@
             99,
             24,
             "NIL_CALL"
+          ],
+          [
+            "wanxiang/super_comment_preedit.lua",
+            118,
+            44,
+            "NIL_OP"
+          ],
+          [
+            "wanxiang/super_comment_preedit.lua",
+            288,
+            20,
+            "NIL_DEREF"
           ],
           [
             "wanxiang/super_english.lua",
@@ -16975,6 +16728,12 @@
             "NIL_DEREF"
           ],
           [
+            "wanxiang/super_processor.lua",
+            705,
+            48,
+            "NIL_DEREF"
+          ],
+          [
             "wanxiang/super_replacer.lua",
             242,
             18,
@@ -16991,6 +16750,18 @@
             280,
             12,
             "NIL_DEREF"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
+            282,
+            24,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
+            283,
+            31,
+            "NIL_CALL"
           ],
           [
             "wanxiang/super_replacer.lua",
@@ -17030,8 +16801,32 @@
           ],
           [
             "wanxiang/super_replacer.lua",
+            957,
+            36,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
+            958,
+            41,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
             959,
             49,
+            "NIL_CALL"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
+            984,
+            36,
+            "NIL_DEREF"
+          ],
+          [
+            "wanxiang/super_replacer.lua",
+            985,
+            41,
             "NIL_CALL"
           ],
           [
@@ -17198,13 +16993,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.87,
-            "points_to": 0.3,
-            "taint": 0.27,
-            "nil": 1.11,
-            "hotpath": 0.06,
-            "smt": 0.57,
-            "total": 3.19
+            "load": 1.01,
+            "points_to": 0.36,
+            "taint": 0.32,
+            "nil": 1.73,
+            "hotpath": 0.07,
+            "smt": 0.83,
+            "total": 4.32
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17218,31 +17013,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.02,
-              "points_to": 0.3,
-              "taint": 0.27,
-              "nil": 1.16,
+              "load": 1.16,
+              "points_to": 0.39,
+              "taint": 0.34,
+              "nil": 1.88,
+              "hotpath": 0.08,
+              "smt": 0.94,
+              "total": 4.79
+            },
+            {
+              "load": 1.01,
+              "points_to": 0.36,
+              "taint": 0.32,
+              "nil": 1.73,
               "hotpath": 0.07,
-              "smt": 0.67,
-              "total": 5.49
+              "smt": 0.83,
+              "total": 4.32
             },
             {
-              "load": 0.84,
-              "points_to": 0.3,
-              "taint": 0.27,
-              "nil": 1.11,
-              "hotpath": 0.06,
-              "smt": 0.55,
-              "total": 3.12
-            },
-            {
-              "load": 0.87,
-              "points_to": 0.3,
-              "taint": 0.27,
-              "nil": 1.11,
-              "hotpath": 0.06,
-              "smt": 0.57,
-              "total": 3.19
+              "load": 0.98,
+              "points_to": 0.36,
+              "taint": 0.32,
+              "nil": 1.71,
+              "hotpath": 0.07,
+              "smt": 0.8,
+              "total": 4.24
             }
           ]
         },
@@ -17287,13 +17082,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.79,
-            "points_to": 0.31,
-            "taint": 0.26,
-            "nil": 1.07,
-            "hotpath": 0.06,
+            "load": 0.93,
+            "points_to": 0.38,
+            "taint": 0.32,
+            "nil": 1.62,
+            "hotpath": 0.07,
             "smt": 0.0,
-            "total": 2.47
+            "total": 3.31
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17307,31 +17102,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 0.79,
-              "points_to": 0.29,
-              "taint": 0.26,
-              "nil": 1.07,
-              "hotpath": 0.06,
+              "load": 0.93,
+              "points_to": 0.35,
+              "taint": 0.31,
+              "nil": 1.67,
+              "hotpath": 0.07,
               "smt": 0.0,
-              "total": 2.47
+              "total": 3.33
             },
             {
-              "load": 0.75,
-              "points_to": 0.31,
-              "taint": 0.26,
-              "nil": 1.08,
-              "hotpath": 0.06,
+              "load": 0.91,
+              "points_to": 0.39,
+              "taint": 0.32,
+              "nil": 1.61,
+              "hotpath": 0.07,
               "smt": 0.0,
-              "total": 2.47
+              "total": 3.3
             },
             {
-              "load": 0.8,
-              "points_to": 0.32,
-              "taint": 0.26,
-              "nil": 1.02,
-              "hotpath": 0.06,
+              "load": 0.93,
+              "points_to": 0.38,
+              "taint": 0.32,
+              "nil": 1.62,
+              "hotpath": 0.08,
               "smt": 0.0,
-              "total": 2.46
+              "total": 3.31
             }
           ]
         },
@@ -17378,13 +17173,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.73,
-            "points_to": 0.27,
-            "taint": 0.24,
-            "nil": 0.94,
-            "hotpath": 0.06,
+            "load": 0.88,
+            "points_to": 0.33,
+            "taint": 0.28,
+            "nil": 1.53,
+            "hotpath": 0.07,
             "smt": 0.0,
-            "total": 2.24
+            "total": 3.12
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17398,31 +17193,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 0.75,
-              "points_to": 0.28,
-              "taint": 0.24,
-              "nil": 0.95,
-              "hotpath": 0.06,
+              "load": 0.91,
+              "points_to": 0.33,
+              "taint": 0.28,
+              "nil": 1.53,
+              "hotpath": 0.07,
               "smt": 0.0,
-              "total": 2.28
+              "total": 3.12
             },
             {
-              "load": 0.73,
-              "points_to": 0.27,
-              "taint": 0.24,
-              "nil": 0.94,
-              "hotpath": 0.06,
+              "load": 0.88,
+              "points_to": 0.32,
+              "taint": 0.28,
+              "nil": 1.51,
+              "hotpath": 0.07,
               "smt": 0.0,
-              "total": 2.24
+              "total": 3.06
             },
             {
-              "load": 0.72,
-              "points_to": 0.27,
-              "taint": 0.23,
-              "nil": 0.94,
-              "hotpath": 0.06,
+              "load": 0.87,
+              "points_to": 0.33,
+              "taint": 0.28,
+              "nil": 1.65,
+              "hotpath": 0.08,
               "smt": 0.0,
-              "total": 2.23
+              "total": 3.2
             }
           ]
         },
@@ -17467,13 +17262,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.77,
-            "points_to": 0.32,
-            "taint": 0.26,
-            "nil": 0.92,
-            "hotpath": 0.06,
+            "load": 0.96,
+            "points_to": 0.4,
+            "taint": 0.33,
+            "nil": 1.2,
+            "hotpath": 0.08,
             "smt": 0.0,
-            "total": 2.4
+            "total": 2.98
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17487,31 +17282,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 0.73,
-              "points_to": 0.31,
-              "taint": 0.26,
-              "nil": 0.9,
-              "hotpath": 0.06,
-              "smt": 0.0,
-              "total": 2.25
-            },
-            {
-              "load": 0.77,
-              "points_to": 0.32,
-              "taint": 0.26,
-              "nil": 0.99,
-              "hotpath": 0.06,
-              "smt": 0.0,
-              "total": 2.4
-            },
-            {
-              "load": 0.78,
-              "points_to": 2.58,
-              "taint": 0.26,
-              "nil": 0.92,
+              "load": 0.96,
+              "points_to": 0.39,
+              "taint": 0.32,
+              "nil": 1.14,
               "hotpath": 0.07,
               "smt": 0.0,
-              "total": 4.61
+              "total": 2.87
+            },
+            {
+              "load": 0.94,
+              "points_to": 0.4,
+              "taint": 0.33,
+              "nil": 1.24,
+              "hotpath": 0.08,
+              "smt": 0.0,
+              "total": 2.98
+            },
+            {
+              "load": 1.0,
+              "points_to": 0.4,
+              "taint": 0.34,
+              "nil": 1.2,
+              "hotpath": 0.08,
+              "smt": 0.0,
+              "total": 3.03
             }
           ]
         },
@@ -17556,13 +17351,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.8,
-            "points_to": 0.32,
-            "taint": 0.27,
-            "nil": 1.04,
-            "hotpath": 0.05,
+            "load": 0.96,
+            "points_to": 0.39,
+            "taint": 0.33,
+            "nil": 1.78,
+            "hotpath": 0.06,
             "smt": 0.0,
-            "total": 2.47
+            "total": 3.47
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17576,31 +17371,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 0.81,
-              "points_to": 0.33,
-              "taint": 0.27,
-              "nil": 1.06,
-              "hotpath": 0.05,
+              "load": 0.96,
+              "points_to": 0.4,
+              "taint": 0.33,
+              "nil": 1.78,
+              "hotpath": 0.06,
               "smt": 0.0,
-              "total": 2.52
+              "total": 3.53
             },
             {
-              "load": 0.8,
-              "points_to": 0.32,
-              "taint": 0.26,
-              "nil": 1.04,
-              "hotpath": 0.05,
+              "load": 0.96,
+              "points_to": 0.39,
+              "taint": 0.33,
+              "nil": 1.7,
+              "hotpath": 0.06,
               "smt": 0.0,
-              "total": 2.47
+              "total": 3.43
             },
             {
-              "load": 0.75,
-              "points_to": 0.31,
-              "taint": 0.3,
-              "nil": 1.01,
-              "hotpath": 0.05,
+              "load": 0.92,
+              "points_to": 0.39,
+              "taint": 0.32,
+              "nil": 1.78,
+              "hotpath": 0.06,
               "smt": 0.0,
-              "total": 2.42
+              "total": 3.47
             }
           ]
         },
@@ -17645,13 +17440,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 0.75,
-            "points_to": 0.32,
-            "taint": 0.26,
-            "nil": 0.9,
-            "hotpath": 0.06,
-            "smt": 0.56,
-            "total": 2.85
+            "load": 0.94,
+            "points_to": 0.39,
+            "taint": 0.32,
+            "nil": 1.22,
+            "hotpath": 0.08,
+            "smt": 0.88,
+            "total": 3.84
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17665,31 +17460,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 0.76,
-              "points_to": 0.31,
-              "taint": 0.26,
-              "nil": 0.9,
-              "hotpath": 0.06,
-              "smt": 0.69,
-              "total": 2.98
+              "load": 0.93,
+              "points_to": 0.39,
+              "taint": 0.32,
+              "nil": 1.18,
+              "hotpath": 0.08,
+              "smt": 1.06,
+              "total": 3.95
             },
             {
-              "load": 0.75,
-              "points_to": 0.32,
-              "taint": 0.26,
-              "nil": 0.9,
-              "hotpath": 0.06,
-              "smt": 0.56,
-              "total": 2.85
+              "load": 0.94,
+              "points_to": 0.39,
+              "taint": 0.32,
+              "nil": 1.22,
+              "hotpath": 0.08,
+              "smt": 0.88,
+              "total": 3.84
             },
             {
-              "load": 0.75,
-              "points_to": 0.33,
-              "taint": 0.27,
-              "nil": 0.91,
-              "hotpath": 0.06,
-              "smt": 0.52,
-              "total": 2.83
+              "load": 0.95,
+              "points_to": 0.4,
+              "taint": 0.33,
+              "nil": 1.23,
+              "hotpath": 0.08,
+              "smt": 0.79,
+              "total": 3.76
             }
           ]
         }
@@ -17746,13 +17541,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 5.12,
-            "points_to": 2.52,
-            "taint": 3.66,
-            "nil": 5.64,
-            "hotpath": 0.18,
-            "smt": 1.11,
-            "total": 18.18
+            "load": 6.23,
+            "points_to": 3.1,
+            "taint": 4.58,
+            "nil": 9.47,
+            "hotpath": 0.23,
+            "smt": 1.65,
+            "total": 25.39
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17766,31 +17561,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 8.79,
-              "points_to": 2.52,
-              "taint": 3.66,
-              "nil": 5.64,
-              "hotpath": 0.18,
-              "smt": 1.11,
-              "total": 21.9
+              "load": 6.36,
+              "points_to": 3.11,
+              "taint": 4.58,
+              "nil": 9.7,
+              "hotpath": 0.23,
+              "smt": 1.55,
+              "total": 25.52
             },
             {
-              "load": 5.12,
-              "points_to": 2.52,
-              "taint": 3.72,
-              "nil": 5.53,
-              "hotpath": 0.18,
-              "smt": 1.11,
-              "total": 18.18
+              "load": 6.23,
+              "points_to": 3.04,
+              "taint": 4.32,
+              "nil": 8.83,
+              "hotpath": 0.22,
+              "smt": 1.65,
+              "total": 24.28
             },
             {
-              "load": 5.05,
-              "points_to": 2.5,
-              "taint": 3.65,
-              "nil": 5.69,
-              "hotpath": 0.18,
-              "smt": 1.11,
-              "total": 18.17
+              "load": 6.17,
+              "points_to": 3.1,
+              "taint": 4.67,
+              "nil": 9.47,
+              "hotpath": 0.23,
+              "smt": 1.75,
+              "total": 25.39
             }
           ]
         },
@@ -17839,13 +17634,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 5.12,
-            "points_to": 2.5,
-            "taint": 3.61,
-            "nil": 5.53,
-            "hotpath": 0.18,
+            "load": 6.36,
+            "points_to": 3.08,
+            "taint": 4.58,
+            "nil": 9.28,
+            "hotpath": 0.23,
             "smt": 0.0,
-            "total": 16.98
+            "total": 23.67
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17859,31 +17654,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 5.05,
-              "points_to": 2.55,
-              "taint": 3.68,
-              "nil": 5.53,
-              "hotpath": 0.18,
+              "load": 6.38,
+              "points_to": 3.27,
+              "taint": 4.59,
+              "nil": 9.28,
+              "hotpath": 0.23,
               "smt": 0.0,
-              "total": 16.98
+              "total": 23.75
             },
             {
-              "load": 5.17,
-              "points_to": 2.5,
-              "taint": 3.61,
-              "nil": 5.51,
-              "hotpath": 0.18,
+              "load": 6.36,
+              "points_to": 3.08,
+              "taint": 4.39,
+              "nil": 9.06,
+              "hotpath": 0.23,
               "smt": 0.0,
-              "total": 16.97
+              "total": 23.13
             },
             {
-              "load": 5.12,
-              "points_to": 2.5,
-              "taint": 3.61,
-              "nil": 5.77,
-              "hotpath": 0.18,
+              "load": 6.35,
+              "points_to": 3.07,
+              "taint": 4.58,
+              "nil": 9.44,
+              "hotpath": 0.25,
               "smt": 0.0,
-              "total": 17.18
+              "total": 23.67
             }
           ]
         },
@@ -17933,13 +17728,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.91,
-            "points_to": 2.22,
-            "taint": 1.53,
-            "nil": 5.45,
-            "hotpath": 0.18,
+            "load": 6.24,
+            "points_to": 2.76,
+            "taint": 1.94,
+            "nil": 9.04,
+            "hotpath": 0.22,
             "smt": 0.0,
-            "total": 14.27
+            "total": 20.51
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -17953,31 +17748,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.86,
-              "points_to": 2.23,
-              "taint": 1.53,
-              "nil": 5.45,
-              "hotpath": 0.18,
+              "load": 9.13,
+              "points_to": 2.56,
+              "taint": 1.84,
+              "nil": 8.79,
+              "hotpath": 0.22,
               "smt": 0.0,
-              "total": 14.24
+              "total": 22.55
             },
             {
-              "load": 5.12,
-              "points_to": 2.22,
-              "taint": 1.53,
-              "nil": 5.46,
-              "hotpath": 0.19,
+              "load": 6.24,
+              "points_to": 2.76,
+              "taint": 1.94,
+              "nil": 9.34,
+              "hotpath": 0.22,
               "smt": 0.0,
-              "total": 14.53
+              "total": 20.51
             },
             {
-              "load": 4.91,
-              "points_to": 2.22,
-              "taint": 1.53,
-              "nil": 5.43,
-              "hotpath": 0.18,
+              "load": 6.24,
+              "points_to": 2.8,
+              "taint": 1.97,
+              "nil": 9.04,
+              "hotpath": 0.22,
               "smt": 0.0,
-              "total": 14.27
+              "total": 20.27
             }
           ]
         },
@@ -18026,13 +17821,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 5.1,
-            "points_to": 2.47,
-            "taint": 3.61,
-            "nil": 5.64,
-            "hotpath": 0.18,
+            "load": 6.08,
+            "points_to": 2.97,
+            "taint": 4.39,
+            "nil": 7.46,
+            "hotpath": 0.23,
             "smt": 0.0,
-            "total": 17.01
+            "total": 21.29
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -18052,31 +17847,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 5.11,
-              "points_to": 2.47,
-              "taint": 3.61,
-              "nil": 5.64,
-              "hotpath": 0.18,
+              "load": 6.08,
+              "points_to": 2.97,
+              "taint": 4.39,
+              "nil": 7.41,
+              "hotpath": 0.23,
               "smt": 0.0,
-              "total": 17.01
+              "total": 21.08
             },
             {
-              "load": 5.1,
-              "points_to": 2.61,
-              "taint": 3.63,
-              "nil": 5.61,
-              "hotpath": 0.18,
+              "load": 6.04,
+              "points_to": 2.93,
+              "taint": 4.38,
+              "nil": 7.68,
+              "hotpath": 0.26,
               "smt": 0.0,
-              "total": 17.13
+              "total": 21.29
             },
             {
-              "load": 5.02,
-              "points_to": 2.46,
-              "taint": 3.58,
-              "nil": 5.64,
-              "hotpath": 0.18,
+              "load": 6.35,
+              "points_to": 3.14,
+              "taint": 4.64,
+              "nil": 7.46,
+              "hotpath": 0.23,
               "smt": 0.0,
-              "total": 16.89
+              "total": 21.82
             }
           ]
         },
@@ -18125,13 +17920,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 5.0,
-            "points_to": 2.47,
-            "taint": 3.68,
-            "nil": 5.51,
-            "hotpath": 0.14,
+            "load": 6.31,
+            "points_to": 3.27,
+            "taint": 4.61,
+            "nil": 9.38,
+            "hotpath": 0.17,
             "smt": 0.0,
-            "total": 16.83
+            "total": 23.61
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [],
@@ -18145,31 +17940,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 5.0,
-              "points_to": 2.47,
-              "taint": 3.68,
-              "nil": 5.54,
-              "hotpath": 0.14,
+              "load": 6.48,
+              "points_to": 3.08,
+              "taint": 4.49,
+              "nil": 9.38,
+              "hotpath": 0.17,
               "smt": 0.0,
-              "total": 16.83
+              "total": 23.6
             },
             {
-              "load": 5.0,
-              "points_to": 2.63,
-              "taint": 3.68,
-              "nil": 5.51,
-              "hotpath": 0.14,
+              "load": 6.16,
+              "points_to": 3.27,
+              "taint": 4.61,
+              "nil": 9.38,
+              "hotpath": 0.17,
               "smt": 0.0,
-              "total": 16.95
+              "total": 23.61
             },
             {
-              "load": 5.09,
-              "points_to": 2.45,
-              "taint": 3.61,
-              "nil": 5.49,
-              "hotpath": 0.14,
+              "load": 6.31,
+              "points_to": 3.27,
+              "taint": 4.61,
+              "nil": 9.75,
+              "hotpath": 0.2,
               "smt": 0.0,
-              "total": 16.79
+              "total": 24.14
             }
           ]
         },
@@ -18218,13 +18013,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 5.11,
-            "points_to": 2.48,
-            "taint": 3.61,
-            "nil": 5.67,
-            "hotpath": 0.18,
-            "smt": 1.74,
-            "total": 18.96
+            "load": 6.41,
+            "points_to": 3.1,
+            "taint": 4.62,
+            "nil": 7.51,
+            "hotpath": 0.23,
+            "smt": 2.44,
+            "total": 24.51
           },
           "pruned_samples": [
             {
@@ -18258,31 +18053,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 7.14,
-              "points_to": 2.48,
-              "taint": 3.6,
-              "nil": 5.61,
-              "hotpath": 0.18,
-              "smt": 1.9,
-              "total": 20.92
+              "load": 6.41,
+              "points_to": 3.13,
+              "taint": 4.62,
+              "nil": 7.51,
+              "hotpath": 0.23,
+              "smt": 2.61,
+              "total": 24.51
             },
             {
-              "load": 5.11,
-              "points_to": 2.47,
-              "taint": 3.61,
-              "nil": 5.85,
-              "hotpath": 0.18,
-              "smt": 1.74,
-              "total": 18.96
+              "load": 6.59,
+              "points_to": 3.09,
+              "taint": 4.65,
+              "nil": 7.57,
+              "hotpath": 0.23,
+              "smt": 2.44,
+              "total": 24.58
             },
             {
-              "load": 5.0,
-              "points_to": 2.48,
-              "taint": 3.69,
-              "nil": 5.67,
-              "hotpath": 0.2,
-              "smt": 1.74,
-              "total": 18.78
+              "load": 6.31,
+              "points_to": 3.1,
+              "taint": 4.61,
+              "nil": 7.46,
+              "hotpath": 0.24,
+              "smt": 2.28,
+              "total": 24.01
             }
           ]
         }
@@ -18339,13 +18134,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.2,
-            "points_to": 1.2,
-            "taint": 2.09,
-            "nil": 5.34,
-            "hotpath": 0.13,
-            "smt": 8.61,
-            "total": 21.6
+            "load": 5.21,
+            "points_to": 1.49,
+            "taint": 2.64,
+            "nil": 8.53,
+            "hotpath": 0.16,
+            "smt": 18.11,
+            "total": 36.22
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18405,31 +18200,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 7.41,
-              "points_to": 1.2,
-              "taint": 2.09,
-              "nil": 5.34,
-              "hotpath": 0.13,
-              "smt": 8.74,
-              "total": 24.9
+              "load": 5.21,
+              "points_to": 1.47,
+              "taint": 2.58,
+              "nil": 8.53,
+              "hotpath": 0.16,
+              "smt": 18.52,
+              "total": 36.46
             },
             {
-              "load": 4.2,
-              "points_to": 1.2,
-              "taint": 2.09,
-              "nil": 5.44,
-              "hotpath": 0.13,
-              "smt": 8.54,
-              "total": 21.6
+              "load": 5.21,
+              "points_to": 1.62,
+              "taint": 2.64,
+              "nil": 8.47,
+              "hotpath": 0.16,
+              "smt": 18.11,
+              "total": 36.22
             },
             {
-              "load": 4.13,
-              "points_to": 1.2,
-              "taint": 2.05,
-              "nil": 5.27,
-              "hotpath": 0.13,
-              "smt": 8.61,
-              "total": 21.38
+              "load": 5.2,
+              "points_to": 1.49,
+              "taint": 2.64,
+              "nil": 8.78,
+              "hotpath": 0.16,
+              "smt": 17.49,
+              "total": 35.75
             }
           ]
         },
@@ -18478,13 +18273,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.16,
-            "points_to": 1.21,
-            "taint": 2.06,
-            "nil": 5.32,
-            "hotpath": 0.13,
+            "load": 5.22,
+            "points_to": 1.48,
+            "taint": 2.58,
+            "nil": 8.57,
+            "hotpath": 0.16,
             "smt": 0.0,
-            "total": 12.91
+            "total": 18.21
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18542,31 +18337,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.19,
-              "points_to": 1.21,
-              "taint": 2.06,
-              "nil": 5.32,
-              "hotpath": 0.13,
+              "load": 4.96,
+              "points_to": 1.4,
+              "taint": 2.45,
+              "nil": 8.02,
+              "hotpath": 0.15,
               "smt": 0.0,
-              "total": 12.91
+              "total": 16.98
             },
             {
-              "load": 4.16,
-              "points_to": 1.21,
-              "taint": 2.09,
-              "nil": 5.55,
-              "hotpath": 0.13,
+              "load": 8.56,
+              "points_to": 1.48,
+              "taint": 2.58,
+              "nil": 8.66,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 13.14
+              "total": 21.44
             },
             {
-              "load": 4.11,
-              "points_to": 1.19,
-              "taint": 2.06,
-              "nil": 5.32,
-              "hotpath": 0.13,
+              "load": 5.22,
+              "points_to": 1.48,
+              "taint": 2.78,
+              "nil": 8.57,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 12.8
+              "total": 18.21
             }
           ]
         },
@@ -18616,13 +18411,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.12,
-            "points_to": 1.15,
-            "taint": 0.68,
-            "nil": 5.19,
-            "hotpath": 0.13,
+            "load": 4.83,
+            "points_to": 1.41,
+            "taint": 0.79,
+            "nil": 8.33,
+            "hotpath": 0.16,
             "smt": 0.0,
-            "total": 11.25
+            "total": 15.4
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18679,31 +18474,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.16,
-              "points_to": 1.15,
-              "taint": 0.68,
-              "nil": 5.19,
-              "hotpath": 0.13,
+              "load": 4.83,
+              "points_to": 1.31,
+              "taint": 0.77,
+              "nil": 8.33,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 11.31
+              "total": 15.4
             },
             {
-              "load": 4.08,
-              "points_to": 1.19,
-              "taint": 0.65,
-              "nil": 5.19,
-              "hotpath": 0.13,
+              "load": 5.07,
+              "points_to": 1.41,
+              "taint": 0.81,
+              "nil": 8.38,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 11.25
+              "total": 15.83
             },
             {
-              "load": 4.12,
-              "points_to": 1.14,
-              "taint": 0.69,
-              "nil": 5.16,
-              "hotpath": 0.13,
+              "load": 4.83,
+              "points_to": 1.47,
+              "taint": 0.79,
+              "nil": 7.88,
+              "hotpath": 0.15,
               "smt": 0.0,
-              "total": 11.24
+              "total": 15.13
             }
           ]
         },
@@ -18752,13 +18547,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.05,
-            "points_to": 1.19,
-            "taint": 2.06,
-            "nil": 4.35,
-            "hotpath": 0.13,
+            "load": 5.1,
+            "points_to": 1.5,
+            "taint": 2.56,
+            "nil": 5.97,
+            "hotpath": 0.16,
             "smt": 0.0,
-            "total": 11.9
+            "total": 15.35
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18822,31 +18617,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.04,
-              "points_to": 1.2,
-              "taint": 2.06,
-              "nil": 4.59,
-              "hotpath": 0.13,
+              "load": 4.8,
+              "points_to": 1.5,
+              "taint": 2.5,
+              "nil": 5.84,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 12.02
+              "total": 14.79
             },
             {
-              "load": 4.05,
-              "points_to": 1.19,
-              "taint": 2.09,
-              "nil": 4.35,
-              "hotpath": 0.13,
+              "load": 5.1,
+              "points_to": 1.46,
+              "taint": 2.61,
+              "nil": 6.02,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 11.8
+              "total": 15.35
             },
             {
-              "load": 4.22,
-              "points_to": 1.19,
-              "taint": 2.04,
-              "nil": 4.33,
-              "hotpath": 0.13,
+              "load": 5.2,
+              "points_to": 1.61,
+              "taint": 2.56,
+              "nil": 5.97,
+              "hotpath": 0.16,
               "smt": 0.0,
-              "total": 11.9
+              "total": 15.5
             }
           ]
         },
@@ -18895,13 +18690,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.08,
-            "points_to": 1.22,
-            "taint": 2.1,
-            "nil": 5.38,
-            "hotpath": 0.11,
+            "load": 5.25,
+            "points_to": 1.5,
+            "taint": 2.62,
+            "nil": 8.48,
+            "hotpath": 0.14,
             "smt": 0.0,
-            "total": 12.92
+            "total": 18.1
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -18959,31 +18754,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.07,
-              "points_to": 1.19,
-              "taint": 2.06,
-              "nil": 5.26,
-              "hotpath": 0.11,
+              "load": 5.2,
+              "points_to": 1.5,
+              "taint": 2.58,
+              "nil": 8.72,
+              "hotpath": 0.14,
               "smt": 0.0,
-              "total": 12.68
+              "total": 18.14
             },
             {
-              "load": 4.08,
-              "points_to": 1.22,
-              "taint": 2.12,
-              "nil": 5.38,
-              "hotpath": 0.12,
+              "load": 5.36,
+              "points_to": 1.51,
+              "taint": 2.62,
+              "nil": 8.47,
+              "hotpath": 0.14,
               "smt": 0.0,
-              "total": 12.92
+              "total": 18.1
             },
             {
-              "load": 4.43,
-              "points_to": 1.33,
-              "taint": 2.1,
-              "nil": 7.77,
-              "hotpath": 0.11,
+              "load": 5.25,
+              "points_to": 1.47,
+              "taint": 2.62,
+              "nil": 8.48,
+              "hotpath": 0.14,
               "smt": 0.0,
-              "total": 15.73
+              "total": 17.96
             }
           ]
         },
@@ -19032,13 +18827,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 4.16,
-            "points_to": 1.19,
-            "taint": 2.06,
-            "nil": 4.43,
-            "hotpath": 0.13,
-            "smt": 8.74,
-            "total": 20.78
+            "load": 5.29,
+            "points_to": 1.48,
+            "taint": 2.67,
+            "nil": 5.97,
+            "hotpath": 0.16,
+            "smt": 18.43,
+            "total": 34.02
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -19104,31 +18899,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 4.08,
-              "points_to": 1.17,
-              "taint": 2.07,
-              "nil": 4.46,
-              "hotpath": 0.13,
-              "smt": 9.08,
-              "total": 20.99
+              "load": 5.18,
+              "points_to": 1.48,
+              "taint": 2.67,
+              "nil": 6.21,
+              "hotpath": 0.16,
+              "smt": 18.75,
+              "total": 34.45
             },
             {
-              "load": 4.21,
-              "points_to": 1.19,
-              "taint": 2.02,
-              "nil": 4.43,
-              "hotpath": 0.13,
-              "smt": 8.62,
-              "total": 20.6
+              "load": 5.29,
+              "points_to": 1.49,
+              "taint": 2.68,
+              "nil": 5.97,
+              "hotpath": 0.16,
+              "smt": 18.43,
+              "total": 34.02
             },
             {
-              "load": 4.16,
-              "points_to": 1.31,
-              "taint": 2.06,
-              "nil": 4.39,
-              "hotpath": 0.13,
-              "smt": 8.74,
-              "total": 20.78
+              "load": 5.29,
+              "points_to": 1.48,
+              "taint": 2.56,
+              "nil": 5.94,
+              "hotpath": 0.16,
+              "smt": 18.33,
+              "total": 33.76
             }
           ]
         }
@@ -19185,13 +18980,13 @@
             "unknown": 1
           },
           "timing_ms": {
-            "load": 22.72,
-            "points_to": 25.68,
-            "taint": 19.24,
-            "nil": 90.1,
-            "hotpath": 1.31,
-            "smt": 47.84,
-            "total": 209.81
+            "load": 28.37,
+            "points_to": 36.73,
+            "taint": 35.32,
+            "nil": 124.99,
+            "hotpath": 1.68,
+            "smt": 79.77,
+            "total": 307.22
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -19330,10 +19125,7 @@
                 "exec"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "name": "false",
-                "script_body": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PRIV_DYNAMIC_EXEC",
@@ -19371,9 +19163,7 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "upvalue:i$2": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -19490,10 +19280,7 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "name": "false",
-                "script_body": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -19751,31 +19538,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 23.2,
-              "points_to": 25.68,
-              "taint": 19.61,
-              "nil": 89.8,
-              "hotpath": 1.26,
-              "smt": 51.29,
-              "total": 210.84
+              "load": 32.17,
+              "points_to": 36.73,
+              "taint": 35.58,
+              "nil": 124.99,
+              "hotpath": 1.65,
+              "smt": 80.42,
+              "total": 311.54
             },
             {
-              "load": 22.72,
-              "points_to": 25.61,
-              "taint": 19.24,
-              "nil": 91.06,
-              "hotpath": 1.31,
-              "smt": 47.28,
-              "total": 207.22
+              "load": 28.16,
+              "points_to": 37.03,
+              "taint": 35.16,
+              "nil": 124.24,
+              "hotpath": 1.68,
+              "smt": 79.04,
+              "total": 305.32
             },
             {
-              "load": 22.38,
-              "points_to": 29.15,
-              "taint": 19.01,
-              "nil": 90.1,
-              "hotpath": 1.33,
-              "smt": 47.84,
-              "total": 209.81
+              "load": 28.37,
+              "points_to": 33.28,
+              "taint": 35.32,
+              "nil": 128.78,
+              "hotpath": 1.71,
+              "smt": 79.77,
+              "total": 307.22
             }
           ]
         },
@@ -19824,13 +19611,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 22.61,
-            "points_to": 25.73,
-            "taint": 19.12,
-            "nil": 93.69,
-            "hotpath": 1.27,
+            "load": 28.41,
+            "points_to": 33.13,
+            "taint": 35.18,
+            "nil": 129.85,
+            "hotpath": 1.72,
             "smt": 0.0,
-            "total": 162.32
+            "total": 228.23
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -20366,31 +20153,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 22.67,
-              "points_to": 25.71,
-              "taint": 19.06,
-              "nil": 94.86,
-              "hotpath": 1.31,
+              "load": 28.41,
+              "points_to": 33.16,
+              "taint": 34.89,
+              "nil": 129.85,
+              "hotpath": 1.74,
               "smt": 0.0,
-              "total": 163.6
+              "total": 228.05
             },
             {
-              "load": 22.2,
-              "points_to": 25.93,
-              "taint": 19.23,
-              "nil": 93.69,
-              "hotpath": 1.27,
+              "load": 28.24,
+              "points_to": 32.87,
+              "taint": 35.22,
+              "nil": 130.55,
+              "hotpath": 1.72,
               "smt": 0.0,
-              "total": 162.32
+              "total": 228.6
             },
             {
-              "load": 22.61,
-              "points_to": 25.73,
-              "taint": 19.12,
-              "nil": 90.46,
-              "hotpath": 1.21,
+              "load": 28.73,
+              "points_to": 33.13,
+              "taint": 35.18,
+              "nil": 129.55,
+              "hotpath": 1.64,
               "smt": 0.0,
-              "total": 159.13
+              "total": 228.23
             }
           ]
         },
@@ -20440,13 +20227,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 22.42,
-            "points_to": 15.11,
-            "taint": 14.65,
-            "nil": 77.9,
-            "hotpath": 0.36,
+            "load": 28.65,
+            "points_to": 18.57,
+            "taint": 27.3,
+            "nil": 105.96,
+            "hotpath": 0.45,
             "smt": 0.0,
-            "total": 132.72
+            "total": 182.15
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -20668,31 +20455,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 25.04,
-              "points_to": 15.09,
-              "taint": 14.64,
-              "nil": 77.6,
-              "hotpath": 0.35,
+              "load": 28.65,
+              "points_to": 18.57,
+              "taint": 27.26,
+              "nil": 112.54,
+              "hotpath": 0.45,
               "smt": 0.0,
-              "total": 132.72
+              "total": 187.46
             },
             {
-              "load": 22.32,
-              "points_to": 15.15,
-              "taint": 14.65,
-              "nil": 81.01,
-              "hotpath": 0.36,
+              "load": 28.33,
+              "points_to": 18.63,
+              "taint": 27.3,
+              "nil": 105.96,
+              "hotpath": 0.44,
               "smt": 0.0,
-              "total": 133.5
+              "total": 180.66
             },
             {
-              "load": 22.42,
-              "points_to": 15.11,
-              "taint": 14.78,
-              "nil": 77.9,
-              "hotpath": 0.36,
+              "load": 30.42,
+              "points_to": 18.24,
+              "taint": 27.43,
+              "nil": 105.58,
+              "hotpath": 0.47,
               "smt": 0.0,
-              "total": 130.57
+              "total": 182.15
             }
           ]
         },
@@ -20742,13 +20529,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 22.5,
-            "points_to": 26.18,
-            "taint": 19.46,
-            "nil": 66.07,
-            "hotpath": 1.24,
+            "load": 27.17,
+            "points_to": 31.91,
+            "taint": 36.28,
+            "nil": 83.49,
+            "hotpath": 1.68,
             "smt": 0.0,
-            "total": 137.79
+            "total": 182.39
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -21404,31 +21191,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 22.45,
-              "points_to": 29.07,
-              "taint": 19.85,
-              "nil": 66.07,
-              "hotpath": 1.24,
+              "load": 27.17,
+              "points_to": 33.06,
+              "taint": 35.07,
+              "nil": 87.7,
+              "hotpath": 1.61,
               "smt": 0.0,
-              "total": 138.68
+              "total": 184.61
             },
             {
-              "load": 22.5,
-              "points_to": 26.18,
-              "taint": 19.09,
-              "nil": 65.97,
-              "hotpath": 1.25,
+              "load": 26.82,
+              "points_to": 31.05,
+              "taint": 36.28,
+              "nil": 83.49,
+              "hotpath": 1.68,
               "smt": 0.0,
-              "total": 135.0
+              "total": 179.33
             },
             {
-              "load": 25.46,
-              "points_to": 25.5,
-              "taint": 19.46,
-              "nil": 66.14,
-              "hotpath": 1.22,
+              "load": 28.17,
+              "points_to": 31.91,
+              "taint": 38.62,
+              "nil": 82.0,
+              "hotpath": 1.68,
               "smt": 0.0,
-              "total": 137.79
+              "total": 182.39
             }
           ]
         },
@@ -21477,13 +21264,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 22.86,
-            "points_to": 25.79,
-            "taint": 19.27,
-            "nil": 90.81,
-            "hotpath": 0.72,
+            "load": 27.77,
+            "points_to": 31.86,
+            "taint": 35.45,
+            "nil": 127.91,
+            "hotpath": 0.9,
             "smt": 0.0,
-            "total": 163.13
+            "total": 224.12
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -22019,31 +21806,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 22.86,
-              "points_to": 25.54,
-              "taint": 19.27,
-              "nil": 95.19,
-              "hotpath": 0.71,
+              "load": 28.46,
+              "points_to": 31.33,
+              "taint": 35.11,
+              "nil": 127.8,
+              "hotpath": 0.98,
               "smt": 0.0,
-              "total": 163.58
+              "total": 223.68
             },
             {
-              "load": 22.51,
-              "points_to": 25.9,
-              "taint": 19.19,
-              "nil": 90.54,
-              "hotpath": 0.74,
+              "load": 27.77,
+              "points_to": 31.86,
+              "taint": 35.68,
+              "nil": 127.91,
+              "hotpath": 0.9,
               "smt": 0.0,
-              "total": 158.88
+              "total": 224.12
             },
             {
-              "load": 26.12,
-              "points_to": 25.79,
-              "taint": 19.68,
-              "nil": 90.81,
-              "hotpath": 0.72,
+              "load": 26.56,
+              "points_to": 33.0,
+              "taint": 35.45,
+              "nil": 128.32,
+              "hotpath": 0.88,
               "smt": 0.0,
-              "total": 163.13
+              "total": 224.21
             }
           ]
         },
@@ -22093,13 +21880,13 @@
             "unknown": 6
           },
           "timing_ms": {
-            "load": 22.78,
-            "points_to": 25.81,
-            "taint": 19.29,
-            "nil": 69.96,
-            "hotpath": 1.28,
-            "smt": 158.68,
-            "total": 297.67
+            "load": 27.52,
+            "points_to": 32.94,
+            "taint": 34.81,
+            "nil": 83.3,
+            "hotpath": 1.66,
+            "smt": 267.53,
+            "total": 450.92
           },
           "pruned_samples": [
             {
@@ -22410,10 +22197,7 @@
                 "exec"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "name": "false",
-                "script_body": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PRIV_DYNAMIC_EXEC",
@@ -22451,9 +22235,7 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "upvalue:i$2": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -22570,10 +22352,7 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "name": "false",
-                "script_body": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -22897,31 +22676,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 22.53,
-              "points_to": 26.13,
-              "taint": 19.07,
-              "nil": 69.96,
-              "hotpath": 1.3,
-              "smt": 158.68,
-              "total": 297.67
+              "load": 27.62,
+              "points_to": 33.01,
+              "taint": 34.29,
+              "nil": 83.3,
+              "hotpath": 1.77,
+              "smt": 270.94,
+              "total": 450.92
             },
             {
-              "load": 22.78,
-              "points_to": 25.81,
-              "taint": 19.37,
-              "nil": 66.41,
-              "hotpath": 1.24,
-              "smt": 157.88,
-              "total": 293.49
+              "load": 27.0,
+              "points_to": 32.94,
+              "taint": 34.81,
+              "nil": 87.87,
+              "hotpath": 1.64,
+              "smt": 267.53,
+              "total": 451.79
             },
             {
-              "load": 22.88,
-              "points_to": 25.74,
-              "taint": 19.29,
-              "nil": 70.15,
-              "hotpath": 1.28,
-              "smt": 158.82,
-              "total": 298.16
+              "load": 27.52,
+              "points_to": 30.94,
+              "taint": 35.78,
+              "nil": 82.18,
+              "hotpath": 1.66,
+              "smt": 266.12,
+              "total": 444.2
             }
           ]
         }
@@ -22984,13 +22763,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.54,
-            "points_to": 2.17,
-            "taint": 1.62,
-            "nil": 3.19,
-            "hotpath": 0.44,
-            "smt": 41.76,
-            "total": 52.86
+            "load": 4.11,
+            "points_to": 2.45,
+            "taint": 1.89,
+            "nil": 5.17,
+            "hotpath": 0.55,
+            "smt": 54.75,
+            "total": 68.75
           },
           "pruned_samples": [
             {
@@ -23112,9 +22891,7 @@
                 "INPUT"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "input": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PRIV_FILE_WRITE",
@@ -23236,9 +23013,7 @@
                 "INPUT"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "input": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PRIV_NETWORK_IMPORT",
@@ -23398,7 +23173,9 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {}
+              "witness": {
+                "input": "false"
+              }
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -23737,31 +23514,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.59,
-              "points_to": 2.17,
-              "taint": 1.62,
-              "nil": 3.21,
-              "hotpath": 0.45,
-              "smt": 38.12,
-              "total": 49.16
+              "load": 4.28,
+              "points_to": 2.46,
+              "taint": 1.93,
+              "nil": 5.18,
+              "hotpath": 0.55,
+              "smt": 54.94,
+              "total": 69.35
             },
             {
-              "load": 3.43,
-              "points_to": 2.08,
-              "taint": 1.71,
-              "nil": 3.16,
-              "hotpath": 0.43,
-              "smt": 88.65,
-              "total": 99.45
+              "load": 4.04,
+              "points_to": 2.45,
+              "taint": 1.89,
+              "nil": 5.17,
+              "hotpath": 0.56,
+              "smt": 54.42,
+              "total": 68.53
             },
             {
-              "load": 3.54,
-              "points_to": 2.34,
-              "taint": 1.59,
-              "nil": 3.19,
-              "hotpath": 0.44,
-              "smt": 41.76,
-              "total": 52.86
+              "load": 4.11,
+              "points_to": 2.44,
+              "taint": 1.88,
+              "nil": 5.06,
+              "hotpath": 0.51,
+              "smt": 54.75,
+              "total": 68.75
             }
           ],
           "ground_truth_score": {
@@ -23826,13 +23603,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.5,
-            "points_to": 2.17,
-            "taint": 1.65,
-            "nil": 3.36,
-            "hotpath": 0.46,
+            "load": 4.54,
+            "points_to": 2.53,
+            "taint": 1.95,
+            "nil": 5.29,
+            "hotpath": 0.53,
             "smt": 0.0,
-            "total": 11.4
+            "total": 14.91
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -24588,31 +24365,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.97,
-              "points_to": 2.17,
-              "taint": 1.65,
-              "nil": 3.36,
-              "hotpath": 0.46,
+              "load": 4.54,
+              "points_to": 2.57,
+              "taint": 1.98,
+              "nil": 5.29,
+              "hotpath": 0.53,
               "smt": 0.0,
-              "total": 11.61
+              "total": 14.91
             },
             {
-              "load": 3.49,
-              "points_to": 2.32,
-              "taint": 1.63,
-              "nil": 3.25,
-              "hotpath": 0.44,
+              "load": 4.21,
+              "points_to": 2.53,
+              "taint": 1.95,
+              "nil": 5.29,
+              "hotpath": 0.54,
               "smt": 0.0,
-              "total": 11.14
+              "total": 14.51
             },
             {
-              "load": 3.5,
-              "points_to": 2.08,
-              "taint": 1.71,
-              "nil": 3.64,
-              "hotpath": 0.46,
+              "load": 7.06,
+              "points_to": 2.45,
+              "taint": 1.88,
+              "nil": 4.99,
+              "hotpath": 0.5,
               "smt": 0.0,
-              "total": 11.4
+              "total": 16.88
             }
           ],
           "ground_truth_score": {
@@ -24703,13 +24480,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.35,
-            "points_to": 0.84,
-            "taint": 0.74,
-            "nil": 3.26,
-            "hotpath": 0.43,
+            "load": 3.85,
+            "points_to": 0.95,
+            "taint": 0.84,
+            "nil": 4.57,
+            "hotpath": 0.47,
             "smt": 0.0,
-            "total": 8.73
+            "total": 10.53
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -25434,31 +25211,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.36,
-              "points_to": 0.88,
-              "taint": 0.77,
-              "nil": 3.26,
-              "hotpath": 0.45,
+              "load": 3.85,
+              "points_to": 0.95,
+              "taint": 0.84,
+              "nil": 4.42,
+              "hotpath": 0.47,
               "smt": 0.0,
-              "total": 8.73
+              "total": 10.53
             },
             {
-              "load": 3.35,
-              "points_to": 0.81,
-              "taint": 0.73,
-              "nil": 3.46,
-              "hotpath": 0.43,
+              "load": 3.68,
+              "points_to": 0.95,
+              "taint": 0.84,
+              "nil": 4.57,
+              "hotpath": 0.47,
               "smt": 0.0,
-              "total": 8.79
+              "total": 10.52
             },
             {
-              "load": 3.3,
-              "points_to": 0.84,
-              "taint": 0.74,
-              "nil": 3.12,
-              "hotpath": 0.43,
+              "load": 3.95,
+              "points_to": 1.01,
+              "taint": 0.88,
+              "nil": 4.73,
+              "hotpath": 0.51,
               "smt": 0.0,
-              "total": 8.43
+              "total": 11.08
             }
           ],
           "ground_truth_score": {
@@ -25598,13 +25375,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.53,
-            "points_to": 2.25,
-            "taint": 1.6,
-            "nil": 2.95,
-            "hotpath": 0.44,
+            "load": 4.22,
+            "points_to": 2.55,
+            "taint": 1.98,
+            "nil": 3.83,
+            "hotpath": 0.54,
             "smt": 0.0,
-            "total": 10.73
+            "total": 13.09
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -26474,31 +26251,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.44,
-              "points_to": 2.25,
-              "taint": 1.6,
-              "nil": 2.95,
-              "hotpath": 0.44,
+              "load": 4.22,
+              "points_to": 2.55,
+              "taint": 1.99,
+              "nil": 3.92,
+              "hotpath": 0.54,
               "smt": 0.0,
-              "total": 10.68
+              "total": 13.22
             },
             {
-              "load": 3.66,
-              "points_to": 2.11,
-              "taint": 1.69,
-              "nil": 3.57,
-              "hotpath": 0.5,
+              "load": 4.25,
+              "points_to": 2.55,
+              "taint": 1.98,
+              "nil": 3.8,
+              "hotpath": 0.52,
               "smt": 0.0,
-              "total": 11.54
+              "total": 13.09
             },
             {
-              "load": 3.53,
-              "points_to": 2.25,
-              "taint": 1.59,
-              "nil": 2.92,
-              "hotpath": 0.44,
+              "load": 4.19,
+              "points_to": 2.56,
+              "taint": 1.96,
+              "nil": 3.83,
+              "hotpath": 0.55,
               "smt": 0.0,
-              "total": 10.73
+              "total": 13.09
             }
           ],
           "ground_truth_score": {
@@ -26701,13 +26478,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.48,
-            "points_to": 2.15,
-            "taint": 1.56,
-            "nil": 3.19,
-            "hotpath": 0.25,
+            "load": 4.13,
+            "points_to": 2.39,
+            "taint": 1.87,
+            "nil": 4.93,
+            "hotpath": 0.27,
             "smt": 0.0,
-            "total": 10.66
+            "total": 13.61
           },
           "pruned_samples": [],
           "priv_and_perf_findings": [
@@ -27468,31 +27245,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.48,
-              "points_to": 2.81,
-              "taint": 1.63,
-              "nil": 3.36,
-              "hotpath": 0.25,
+              "load": 4.15,
+              "points_to": 2.39,
+              "taint": 1.87,
+              "nil": 4.93,
+              "hotpath": 0.26,
               "smt": 0.0,
-              "total": 11.52
+              "total": 13.61
             },
             {
-              "load": 3.53,
-              "points_to": 2.15,
-              "taint": 1.56,
-              "nil": 3.19,
-              "hotpath": 0.22,
-              "smt": 0.0,
-              "total": 10.66
-            },
-            {
-              "load": 3.27,
-              "points_to": 2.04,
-              "taint": 1.56,
-              "nil": 3.15,
+              "load": 3.9,
+              "points_to": 2.39,
+              "taint": 1.87,
+              "nil": 4.91,
               "hotpath": 0.27,
               "smt": 0.0,
-              "total": 10.3
+              "total": 13.34
+            },
+            {
+              "load": 4.13,
+              "points_to": 2.47,
+              "taint": 1.9,
+              "nil": 5.21,
+              "hotpath": 0.28,
+              "smt": 0.0,
+              "total": 13.99
             }
           ],
           "ground_truth_score": {
@@ -27589,13 +27366,13 @@
             "unknown": 0
           },
           "timing_ms": {
-            "load": 3.45,
-            "points_to": 2.21,
-            "taint": 1.57,
-            "nil": 2.93,
-            "hotpath": 0.43,
-            "smt": 50.41,
-            "total": 62.01
+            "load": 4.28,
+            "points_to": 2.56,
+            "taint": 2.0,
+            "nil": 3.88,
+            "hotpath": 0.53,
+            "smt": 71.81,
+            "total": 85.35
           },
           "pruned_samples": [
             {
@@ -28183,9 +27960,7 @@
                 "INPUT"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {
-                "input": "false"
-              }
+              "witness": {}
             },
             {
               "rule_id": "PRIV_NETWORK_IMPORT",
@@ -28345,7 +28120,9 @@
                 "blocking-io"
               ],
               "smt_status": "VERIFIED_SAT_MODEL",
-              "witness": {}
+              "witness": {
+                "input": "false"
+              }
             },
             {
               "rule_id": "PERF_HOTPATH_IO",
@@ -28690,31 +28467,31 @@
           ],
           "timing_samples_ms": [
             {
-              "load": 3.43,
-              "points_to": 2.24,
-              "taint": 1.56,
-              "nil": 2.87,
-              "hotpath": 0.43,
-              "smt": 51.48,
-              "total": 62.01
+              "load": 4.22,
+              "points_to": 2.56,
+              "taint": 2.09,
+              "nil": 3.83,
+              "hotpath": 0.53,
+              "smt": 70.72,
+              "total": 83.96
             },
             {
-              "load": 3.45,
-              "points_to": 2.05,
-              "taint": 1.57,
-              "nil": 2.93,
-              "hotpath": 0.43,
-              "smt": 49.85,
-              "total": 60.29
+              "load": 4.31,
+              "points_to": 2.59,
+              "taint": 2.0,
+              "nil": 3.88,
+              "hotpath": 0.53,
+              "smt": 73.96,
+              "total": 87.28
             },
             {
-              "load": 3.5,
-              "points_to": 2.21,
-              "taint": 1.57,
-              "nil": 5.44,
-              "hotpath": 0.44,
-              "smt": 50.41,
-              "total": 63.57
+              "load": 4.28,
+              "points_to": 2.56,
+              "taint": 2.0,
+              "nil": 4.14,
+              "hotpath": 0.57,
+              "smt": 71.81,
+              "total": 85.35
             }
           ],
           "ground_truth_score": {

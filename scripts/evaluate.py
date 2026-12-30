@@ -177,6 +177,18 @@ for _digest, _key in ((ICE_HASH, "ICE_EXTRA"), (WANXIANG_HASH, "WANXIANG_EXTRA")
         _sites.update(_additional)
 
 
+PREDICTION_REVIEW = json.loads(
+    Path(__file__).with_name("prediction_review.json").read_text(encoding="utf-8")
+)
+for _digest, _records in PREDICTION_REVIEW.items():
+    _positive, _negative = REVIEWED_SITES[_digest]
+    for _record in _records:
+        _site = tuple(_record["site"])
+        if _site in _positive or _site in _negative or type(_record["expected"]) is not bool:
+            raise ValueError(f"Duplicate or invalid review: {_site}")
+        (_positive if _record["expected"] else _negative).add(_site)
+
+
 def score_reviewed_sites(run: dict[str, Any], digest: str) -> dict[str, Any]:
     positive, negative = REVIEWED_SITES[digest]
     found = {tuple(site) for site in run["all_actionable_sites"]}

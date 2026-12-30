@@ -6,7 +6,8 @@ Soundness discipline:
 - Preserve reachability for Lua metamethod-capable operations (`__lt`, `__le`, `__add`, `__len`,
   `__concat`, `__eq`), string-to-number coercions, integer overflow boundaries, and non-finite
   numbers by leaving unmodeled cases unconstrained.
-- Separate SMT bindings for local, global, and captured/upvalue variables with the same name.
+- Separate local and captured/upvalue bindings. Model globals as implicit _ENV table accesses
+  that can invoke __index / __newindex, even when consecutive accesses use the same name.
 - Havoc mutable shared vars (globals, upvalues, closure-captured locals) across calls.
 - Continue exploring loop back-edges past a target block inside a loop so later iterations are
   not missed; mark `truncated=True` whenever loop bounds or path budgets cut off reachable paths.
@@ -240,6 +241,13 @@ class _PathEncoder:
         return key
 
     def get_var(self, var: Var) -> _SymSlot:
+        if var.is_global:
+            # _ENV[name] can return a different value each time. A local copy still
+            # retains the slot from that particular read.
+            self._havoc_shared_vars()
+            slot = self._fresh_slot(var.name)
+            self.initial_inputs.setdefault(f"global:{var.name}", slot)
+            return slot
         key = self._track_var_mutability(var)
         slot = self.env.get(key)
         if slot is None and key in self.env:
@@ -314,9 +322,12 @@ class _PathEncoder:
             return
 
         if isinstance(inst, Assign):
-            key = self._track_var_mutability(inst.dst)
             src_slot = self.eval_operand(inst.src)
-            self.env[key] = src_slot
+            if inst.dst.is_global:
+                # __newindex can ignore the write or mutate shared bindings.
+                self._havoc_shared_vars()
+            else:
+                self.env[self._track_var_mutability(inst.dst)] = src_slot
             return
 
         if isinstance(inst, UnaryOp):

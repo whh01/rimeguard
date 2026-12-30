@@ -58,6 +58,17 @@ TAINT_PROPAGATING_BUILTINS: frozenset[str] = frozenset(
         "string.rep",
         "string.reverse",
         "table.concat",
+        "table.unpack",
+        "unpack",
+        "string.byte",
+        "string.char",
+        "string.pack",
+        "string.unpack",
+        "utf8.char",
+        "utf8.codepoint",
+        "*:byte",
+        "*:rep",
+        "*:reverse",
         "*:format",
         "*:gsub",
         "*:sub",
@@ -66,6 +77,12 @@ TAINT_PROPAGATING_BUILTINS: frozenset[str] = frozenset(
         "*:match",
     }
 )
+
+
+MULTI_RESULT_TRANSFORMS = frozenset({
+    "string.match", "*:match", "string.byte", "*:byte", "string.unpack",
+    "utf8.codepoint", "table.unpack", "unpack",
+})
 
 
 @dataclass
@@ -237,6 +254,8 @@ class InterproceduralTaintAnalyzer:
         dynamic_modules = {self.program.func_to_module[s.qfunc_id] for s in self.pts.dynamic_imports}
         for mod_key in sorted(dynamic_modules):
             reasons.append(f"{mod_key}: dynamic require target could not be resolved")
+        if self.pts.external_fields_truncated:
+            reasons.append("points-to analysis exceeded the external field path budget")
         if not self.pts.converged:
             reasons.append(
                 f"points-to analysis did not converge within {self.pts.iterations} iterations"
@@ -244,6 +263,36 @@ class InterproceduralTaintAnalyzer:
         if not converged:
             reasons.append(f"taint analysis did not converge within {iterations} iterations")
         return reasons
+
+    def _read_field(self, site_id: str, name: str) -> set[str]:
+        labels: set[str] = set()
+        for site in self.pts.lookup_sites(site_id):
+            if name == "*":
+                labels.update(self.table_taint.get(site, ()))
+            else:
+                labels.update(self.field_taint.get((site, name), ()))
+            labels.update(self.field_taint.get((site, "*"), ()))
+        return labels
+
+    def _request_labels(self, qfid: str, args: tuple[Operand, ...]) -> set[str]:
+        """A network API may consume nested request fields, including headers."""
+        pending = [
+            obj.site_id for arg in args if isinstance(arg, Var)
+            for obj in self.pts.points_to(qfid, arg) if isinstance(obj, TableObj)
+        ]
+        seen: set[str] = set()
+        labels: set[str] = set()
+        while pending:
+            site = pending.pop()
+            if site in seen:
+                continue
+            seen.add(site)
+            labels.update(self.table_taint.get(site, ()))
+            pending.extend(
+                obj.site_id for obj in self.pts.all_fields.get(site, ())
+                if isinstance(obj, TableObj)
+            )
+        return labels
 
     def _propagate_function(
         self,
@@ -313,8 +362,7 @@ class InterproceduralTaintAnalyzer:
                                 labels.add(label)
                         for obj in self.pts.points_to(qfid, inst.base):
                             if isinstance(obj, TableObj):
-                                labels.update(self.field_taint.get((obj.site_id, inst.field), ()))
-                                labels.update(self.field_taint.get((obj.site_id, "*"), ()))
+                                labels.update(self._read_field(obj.site_id, inst.field))
                     if self._add_var_taint(dst_key, labels):
                         changed = True
 
@@ -329,11 +377,7 @@ class InterproceduralTaintAnalyzer:
                     if isinstance(inst.base, Var):
                         for obj in self.pts.points_to(qfid, inst.base):
                             if isinstance(obj, TableObj):
-                                if fld == "*":
-                                    labels.update(self.table_taint.get(obj.site_id, ()))
-                                else:
-                                    labels.update(self.field_taint.get((obj.site_id, fld), ()))
-                                labels.update(self.field_taint.get((obj.site_id, "*"), ()))
+                                labels.update(self._read_field(obj.site_id, fld))
                     if self._add_var_taint(dst_key, labels):
                         changed = True
 
@@ -355,6 +399,12 @@ class InterproceduralTaintAnalyzer:
         changed = False
         exts = self.pts.external_calls.get(site, set())
         targets = self.pts.call_targets.get(site, set())
+
+        is_pcall = "pcall" in exts or "xpcall" in exts
+        forwarded_args = (
+            inst.args[2:] if "xpcall" in exts else (inst.args[1:] if "pcall" in exts else inst.args)
+        )
+        forwarded_dsts = inst.dsts[1:] if is_pcall else inst.dsts
 
         source_labels: set[str] = set()
         for ext in exts:
@@ -388,8 +438,8 @@ class InterproceduralTaintAnalyzer:
                 if params and self._add_var_taint(LocalVar(obj.qfunc_id, params[0]), callback_labels):
                     changed = True
 
-        if source_labels and inst.dsts:
-            for d in inst.dsts:
+        if source_labels:
+            for d in forwarded_dsts:
                 dkey = _var_key(mod_key, caller_qfid, d, mod)
                 if self._add_var_taint(dkey, source_labels):
                     changed = True
@@ -404,33 +454,33 @@ class InterproceduralTaintAnalyzer:
                         changed = True
 
         # 3. `table.insert(tbl, val)` propagates `val` taint into `tbl[*]`
-        if "table.insert" in exts and len(inst.args) >= 2 and isinstance(inst.args[0], Var):
-            val_op = inst.args[-1]
+        if "table.insert" in exts and len(forwarded_args) >= 2 and isinstance(forwarded_args[0], Var):
+            val_op = forwarded_args[-1]
             val_taint = self._eval_taint(mod_key, mod, caller_qfid, val_op)
             if val_taint:
-                for obj in self.pts.points_to(caller_qfid, inst.args[0]):
+                for obj in self.pts.points_to(caller_qfid, forwarded_args[0]):
                     if isinstance(obj, TableObj) and self._add_field_taint(
                         obj.site_id, "*", val_taint
                     ):
                         changed = True
 
-        # 4. String/table transform builtins propagate argument taint -> dsts[0]
+        # Sequence operations read numeric and unknown keys, not named metadata.
         is_sanitized = any(e in self.rules.sanitizers for e in exts)
-        if not is_sanitized and any(e in TAINT_PROPAGATING_BUILTINS for e in exts) and inst.dsts:
+        transforms = exts & TAINT_PROPAGATING_BUILTINS
+        if not is_sanitized and transforms and forwarded_dsts:
             combined: set[str] = set()
-            for a in inst.args:
+            for a in forwarded_args:
                 combined.update(self._eval_taint(mod_key, mod, caller_qfid, a))
-            if combined:
-                dkey = _var_key(mod_key, caller_qfid, inst.dsts[0], mod)
-                if self._add_var_taint(dkey, combined):
+            if (transforms & {"table.concat", "table.unpack", "unpack"}
+                    and forwarded_args and isinstance(forwarded_args[0], Var)):
+                for obj in self.pts.points_to(caller_qfid, forwarded_args[0]):
+                    if isinstance(obj, TableObj):
+                        for table in self.pts.lookup_sites(obj.site_id):
+                            combined.update(self.field_taint.get((table, "*"), ()))
+            results = forwarded_dsts if transforms & MULTI_RESULT_TRANSFORMS else forwarded_dsts[:1]
+            for dst in results:
+                if self._add_var_taint(_var_key(mod_key, caller_qfid, dst, mod), combined):
                     changed = True
-
-        # 5. Interprocedural propagation across internal Call Graph targets
-        is_pcall = "pcall" in exts or "xpcall" in exts
-        forwarded_args = (
-            inst.args[2:] if "xpcall" in exts else (inst.args[1:] if "pcall" in exts else inst.args)
-        )
-        forwarded_dsts = inst.dsts[1:] if is_pcall else inst.dsts
 
         for target_qfid in targets:
             target_fn = self.program.functions.get(target_qfid)
@@ -526,6 +576,7 @@ class InterproceduralTaintAnalyzer:
                     # Sink A: Network calls
                     net_hits = sorted(e for e in exts if self._matches_network_sink(e))
                     if net_hits:
+                        arg_taint.update(self._request_labels(qfid, inst.args))
                         api = net_hits[0]
                         if arg_taint:
                             labels = ", ".join(sorted(arg_taint))

@@ -221,7 +221,8 @@ def test_evaluation_checks_all_corpora_before_writing(
     script = tmp_path / "scripts" / "evaluate.py"
     script.parent.mkdir()
     copyfile(EVALUATOR, script)
-    copyfile(EVALUATOR.with_name("real_labels.py"), script.with_name("real_labels.py"))
+    for name in ("real_labels.py", "prediction_review.json"):
+        copyfile(EVALUATOR.with_name(name), script.with_name(name))
     first = tmp_path / "benchmarks" / "real_world" / "rime-ice" / "lua"
     first.mkdir(parents=True)
     (first / "plugin.lua").write_text("return {}\n", encoding="utf-8")

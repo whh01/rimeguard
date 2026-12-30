@@ -142,3 +142,28 @@ def test_malformed_input_never_passes_as_verified(tokens: list[str]) -> None:
     assert not result.offline_verified and result.incomplete_reasons
     analyze_nil(pts)
     analyze_hotpath(pts)
+
+
+@bounded
+@given(
+    suffix,
+    st.integers(min_value=1, max_value=12),
+    st.integers(min_value=1, max_value=12),
+    st.integers(min_value=1, max_value=14),
+    st.integers(min_value=1, max_value=14),
+)
+def test_digit_slice_safety_across_two_lengths(
+    name: str, left: int, right: int, start: int, end: int
+) -> None:
+    """Compare the abstract join with both concrete Lua positive-index slices."""
+    var = "value_" + name
+    a, b = "7" * left, "9" * right
+    source = f"""
+        local {var}
+        if flag then {var} = "{a}" else {var} = "{b}" end
+        return tonumber({var}:sub({start}, {end})) + 1
+    """
+    program = load_program_from_sources({"ranges": source})
+    diagnostics = analyze_nil(analyze_points_to(program))
+    can_be_empty = any(not value[start - 1:end] for value in (a, b))
+    assert [d.rule_id for d in diagnostics] == (["NIL_OP"] if can_be_empty else [])

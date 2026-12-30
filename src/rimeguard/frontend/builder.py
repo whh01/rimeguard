@@ -190,6 +190,12 @@ def _parse_number(raw: str) -> int | float:
         return 0
 
 
+@dataclass(frozen=True)
+class _TableTarget:
+    base: Operand
+    key: str | Operand  # Static field name or evaluated index
+
+
 @dataclass
 class _LabelScope:
     # A goto in a child block sees its parent's current statement position.
@@ -476,7 +482,7 @@ class CFGBuilder:
                 return
             if child.type == "variable_list":
                 span = self._span(node)
-                for var_node in child.named_children:
+                for var_node in self._assignment_variables(ctx, child):
                     name = _node_text(var_node)
                     dst = ctx.declare_local(name)
                     ctx.emit(Assign(dst=dst, src=Const(None, "nil"), span=span))
@@ -484,6 +490,58 @@ class CFGBuilder:
             if child.type == "function_declaration":
                 self._lower_function_declaration(ctx, child, force_local=True)
                 return
+
+    def _assignment_variables(self, ctx: _FuncCtx, var_list: Node) -> list[Node]:
+        variables = []
+        for child in var_list.named_children:
+            if child.type == "attribute":
+                # Attributes never consume a result slot. Closing a variable can
+                # invoke user code, so retain the explicit degradation for <close>.
+                if not re.fullmatch(r"<\s*const\s*>", _node_text(child)):
+                    self.module.unsupported_count += 1
+                    self.module.degraded_control_flow_count += 1
+                    ctx.func.has_degraded_control_flow = True
+                    ctx.emit(
+                        UnsupportedStmt(
+                            kind="attribute", raw_text=_node_text(child), span=self._span(child)
+                        )
+                    )
+            elif child.type != "comment":
+                variables.append(child)
+        return variables
+
+    def _prepare_targets(self, ctx: _FuncCtx, nodes: list[Node]) -> list[Node | _TableTarget]:
+        # Lua evaluates table addresses before the RHS. In 'i, t[i] = ...'
+        # the second store must still use the old i, even after the first store.
+        targets: list[Node | _TableTarget] = []
+        overwritten: set[Var] = set()
+
+        def capture(expr: Node) -> Operand:
+            value = self._lower_expr(ctx, expr)
+            if isinstance(value, Var) and value in overwritten:
+                tmp = ctx.new_temp()
+                ctx.emit(Assign(dst=tmp, src=value, span=self._span(expr)))
+                return tmp
+            return value
+
+        for lhs in nodes:
+            if lhs.type == "identifier":
+                overwritten.add(ctx.resolve_var(_node_text(lhs)))
+            elif lhs.type in ("dot_index_expression", "bracket_index_expression"):
+                table = lhs.child_by_field_name("table")
+                field_node = lhs.child_by_field_name("field")
+                if table is not None and field_node is not None:
+                    base = capture(table)
+                    if lhs.type == "dot_index_expression":
+                        key = _node_text(field_node)
+                    elif field_node.type == "string":
+                        key = _extract_string_value(field_node)
+                    else:
+                        key = capture(field_node)
+                    targets.append(_TableTarget(base, key))
+                    continue
+            targets.append(lhs)
+        return targets
 
     def _lower_assignment_statement(self, ctx: _FuncCtx, node: Node, is_local: bool) -> None:
         var_list = None
@@ -497,13 +555,16 @@ class CFGBuilder:
         if var_list is None:
             return
 
-        lhs_nodes = [c for c in var_list.named_children if c.type != "comment"]
+        lhs_nodes = self._assignment_variables(ctx, var_list)
         rhs_nodes = (
             [c for c in expr_list.named_children if c.type != "comment"]
             if expr_list is not None
             else []
         )
         span = self._span(node)
+
+        simple = is_local or all(lhs.type == "identifier" for lhs in lhs_nodes)
+        targets = lhs_nodes if simple else self._prepare_targets(ctx, lhs_nodes)
 
         # In Lua, RHS is evaluated BEFORE local variables enter scope in `local x = x`.
         # Special case: single RHS call feeding multiple LHS variables (`local f, err = io.open(...)`).
@@ -517,7 +578,7 @@ class CFGBuilder:
                     for dst in dsts:
                         self._top_var_kinds[dst] = "other"
                 return
-            if all(lhs.type == "identifier" for lhs in lhs_nodes):
+            if simple:
                 dsts = tuple(ctx.resolve_var(_node_text(lhs)) for lhs in lhs_nodes)
                 self._lower_function_call(ctx, rhs_nodes[0], dsts=dsts)
                 if ctx.is_top_level and len(ctx.scopes) == 1:
@@ -527,7 +588,7 @@ class CFGBuilder:
             # Complex LHS targets (e.g. t.a, t.b = f()): capture into temps then store
             temps = tuple(ctx.new_temp() for _ in lhs_nodes)
             self._lower_function_call(ctx, rhs_nodes[0], dsts=temps)
-            for lhs, tmp in zip(lhs_nodes, temps):
+            for lhs, tmp in zip(targets, temps):
                 self._assign_to_lhs(ctx, lhs, tmp, is_local=False, span=span)
             return
 
@@ -569,7 +630,7 @@ class CFGBuilder:
 
         for i, lhs in enumerate(lhs_nodes):
             val = rhs_vals[i] if i < len(rhs_vals) else Const(None, "nil")
-            self._assign_to_lhs(ctx, lhs, val, is_local=is_local, span=span)
+            self._assign_to_lhs(ctx, targets[i], val, is_local=is_local, span=span)
             if ctx.is_top_level and len(ctx.scopes) == 1 and lhs.type == "identifier":
                 dst = ctx.resolve_var(_node_text(lhs))
                 rkind = rhs_node_types[i] if i < len(rhs_node_types) else "nil"
@@ -584,44 +645,24 @@ class CFGBuilder:
     def _assign_to_lhs(
         self,
         ctx: _FuncCtx,
-        lhs: Node,
+        lhs: Node | _TableTarget,
         value: Operand,
         *,
         is_local: bool,
         span: SourceSpan,
     ) -> None:
+        if isinstance(lhs, _TableTarget):
+            if isinstance(lhs.key, str):
+                ctx.emit(SetField(base=lhs.base, field=lhs.key, value=value, span=span))
+            else:
+                ctx.emit(SetIndex(base=lhs.base, index=lhs.key, value=value, span=span))
+            return
+
         if lhs.type == "identifier":
             name = _node_text(lhs)
             dst = ctx.declare_local(name) if is_local else ctx.resolve_var(name)
             ctx.emit(Assign(dst=dst, src=value, span=span))
             return
-
-        if lhs.type == "dot_index_expression":
-            table_node = lhs.child_by_field_name("table")
-            field_node = lhs.child_by_field_name("field")
-            if table_node is not None and field_node is not None:
-                base = self._lower_expr(ctx, table_node)
-                ctx.emit(SetField(base=base, field=_node_text(field_node), value=value, span=span))
-                return
-
-        if lhs.type == "bracket_index_expression":
-            table_node = lhs.child_by_field_name("table")
-            field_node = lhs.child_by_field_name("field")
-            if table_node is not None and field_node is not None:
-                base = self._lower_expr(ctx, table_node)
-                if field_node.type == "string":
-                    ctx.emit(
-                        SetField(
-                            base=base,
-                            field=_extract_string_value(field_node),
-                            value=value,
-                            span=span,
-                        )
-                    )
-                else:
-                    idx = self._lower_expr(ctx, field_node)
-                    ctx.emit(SetIndex(base=base, index=idx, value=value, span=span))
-                return
 
         self.module.unsupported_count += 1
         ctx.emit(UnsupportedStmt(kind=f"lhs:{lhs.type}", raw_text=_node_text(lhs), span=span))

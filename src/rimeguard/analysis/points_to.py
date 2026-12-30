@@ -356,6 +356,7 @@ class PointsToResult:
     connect_callbacks: set[str] = field(default_factory=set)
     iterations: int = 0
     converged: bool = True
+    external_fields_truncated: bool = False
 
     def points_to(self, qfunc_id: str, var: Var) -> set[AbstractObj]:
         """Query the points-to set of a Var in the context of `qfunc_id`."""
@@ -368,6 +369,16 @@ class PointsToResult:
     def field_points_to(self, site_id: str, field_name: str) -> set[AbstractObj]:
         """Query the points-to set of `site_id.field_name` (including wildcard `*` and `__index`)."""
         out: set[AbstractObj] = set()
+        for site in self.lookup_sites(site_id):
+            if field_name == "*":
+                out.update(self.all_fields.get(site, ()))
+            else:
+                out.update(self.field_pts.get((site, field_name), ()))
+                out.update(self.field_pts.get((site, "*"), ()))
+        return out
+
+    def lookup_sites(self, site_id: str) -> Iterator[str]:
+        """Yield the table and all reachable table-valued __index prototypes once."""
         pending = [site_id]
         visited = set()
         while pending:
@@ -375,13 +386,8 @@ class PointsToResult:
             if site in visited:
                 continue
             visited.add(site)
-            if field_name == "*":
-                out.update(self.all_fields.get(site, ()))
-            else:
-                out.update(self.field_pts.get((site, field_name), ()))
-                out.update(self.field_pts.get((site, "*"), ()))
+            yield site
             pending.extend(self.metatable_index.get(site, ()))
-        return out
 
     def total_call_edges(self) -> int:
         return sum(len(callees) for callees in self.call_graph.values())
@@ -425,6 +431,9 @@ class PointsToAnalyzer:
         self.result = PointsToResult(program=program)
         # Aliased literal imports may add functions while solving a single-file scan.
         self._func_returns: dict[str, list[Return]] = {}
+        # Cyclic assignments like x=x.a; x=x.b can double external paths each pass.
+        self._external_fields: dict[str, ExternalObj] = {}
+        self._remaining_field_chars = 1 << 20
 
     def analyze(self) -> PointsToResult:
         """Run fixed-point iteration until points-to sets and call graph stabilize."""
@@ -520,13 +529,28 @@ class PointsToAnalyzer:
                     dst_key = _var_key(mod_key, qfid, inst.dst, mod)
                     base_objs = self._eval_operand(mod_key, mod, qfid, inst.base)
                     collected: set[AbstractObj] = set()
-                    for obj in base_objs:
+                    # Deterministic selection when the budget is exhausted.
+                    if len(base_objs) > 1:
+                        ordered = sorted(
+                            base_objs, key=lambda o: o.name if isinstance(o, ExternalObj) else ""
+                        )
+                    else:
+                        ordered = base_objs
+                    for obj in ordered:
                         if isinstance(obj, TableObj):
                             collected.update(self.result.field_points_to(obj.site_id, inst.field))
                             if obj.site_id.startswith("CTX_SITE@") and inst.field.endswith("_notifier"):
                                 collected.add(ExternalObj(f"context.{inst.field}"))
                         elif isinstance(obj, ExternalObj):
-                            collected.add(ExternalObj(f"{obj.name}.{inst.field}"))
+                            name = f"{obj.name}.{inst.field}"
+                            if name not in self._external_fields:
+                                if (len(self._external_fields) >= 2048
+                                        or len(name) > self._remaining_field_chars):
+                                    self.result.external_fields_truncated = True
+                                    continue
+                                self._external_fields[name] = ExternalObj(name)
+                                self._remaining_field_chars -= len(name)
+                            collected.add(self._external_fields[name])
                     if self._add_var_objs(dst_key, collected):
                         changed = True
 
@@ -568,6 +592,20 @@ class PointsToAnalyzer:
 
         return changed
 
+    def _insert_element(
+        self, mod_key: str, mod: IRModule, qfid: str, args: tuple[Operand, ...]
+    ) -> bool:
+        """Keep object identity when a sequence receives a nested table or callback."""
+        if len(args) < 2:
+            return False
+        values = self._eval_operand(mod_key, mod, qfid, args[-1])
+        changed = False
+        if values:
+            for obj in self._eval_operand(mod_key, mod, qfid, args[0]):
+                if isinstance(obj, TableObj) and self._add_field_objs(obj.site_id, "*", values):
+                    changed = True
+        return changed
+
     def _process_call(
         self,
         mod_key: str,
@@ -588,6 +626,9 @@ class PointsToAnalyzer:
                         changed = True
                 elif obj.name == "require":
                     if self._handle_require(mod_key, mod, caller_qfid, site, inst.args, inst.dsts):
+                        changed = True
+                elif obj.name == "table.insert":
+                    if self._insert_element(mod_key, mod, caller_qfid, inst.args):
                         changed = True
                 elif obj.name == "setmetatable":
                     if self._handle_setmetatable(mod_key, mod, caller_qfid, inst):
@@ -823,6 +864,9 @@ class PointsToAnalyzer:
                 ):
                     changed = True
             elif isinstance(obj, ExternalObj):
+                if obj.name == "table.insert":
+                    if self._insert_element(mod_key, mod, caller_qfid, forwarded_args):
+                        changed = True
                 if obj.name == "io.open" and forwarded_dsts:
                     dst = self.result.var_key(caller_qfid, forwarded_dsts[0])
                     if self._add_file_handle(dst, forwarded_args):

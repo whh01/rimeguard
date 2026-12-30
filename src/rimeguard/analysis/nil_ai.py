@@ -7,8 +7,27 @@ from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
 
+from rimeguard.analysis.clock_contracts import current_date_calls, date_params
+from rimeguard.analysis.closure_guards import guarded_pcall_reads
+from rimeguard.analysis.date_contracts import forced_break_headers, rematch_sites, validator_guards
+from rimeguard.analysis.digit_flows import digit_conversions, matches_empty_prefix
+from rimeguard.analysis.field_contracts import FieldContracts
+from rimeguard.analysis.local_proofs import (
+    nonempty_loop_guards,
+    paired_fields,
+    unused_local_functions,
+)
 from rimeguard.analysis.models import Category, Diagnostic, RuleConfig, Severity, load_rules
 from rimeguard.analysis.points_to import CallSiteId, ExternalObj, FuncObj, PointsToResult, TableObj
+from rimeguard.analysis.repeated_matches import repeated_matches
+from rimeguard.analysis.sort_contracts import safe_sort_matches
+from rimeguard.analysis.string_shapes import (
+    bounded_patterns,
+    date_digits,
+    pattern_digits,
+    slice_digits,
+)
+from rimeguard.analysis.value_contracts import infeasible_length_edges, infeasible_sign_edges
 from rimeguard.frontend.ir import (
     Assign,
     BasicBlock,
@@ -31,15 +50,14 @@ from rimeguard.frontend.ir import (
     Vararg,
 )
 
+_MODELED_LIBRARIES = frozenset({"os", "string", "math", "table"})
+_MODELED_GLOBALS = _MODELED_LIBRARIES | {"tonumber", "pcall", "type", "tostring", "pairs"}
+
 # Operators that raise a runtime error in Lua when applied to `nil`
 NIL_UNSAFE_BINOPS: frozenset[str] = frozenset(
-    {"..", "+", "-", "*", "/", "//", "%", "^", "<", "<=", ">", ">="}
+    {"..", "+", "-", "*", "/", "//", "%", "^", "<", "<=", ">", ">=", "&", "|", "~", "<<", ">>"}
 )
-NIL_UNSAFE_UNOPS: frozenset[str] = frozenset({"#", "-"})
-
-# Single decimal fields only. A leading ! selects UTC without changing the digits.
-# Exclude locale-dependent names, composite formats, %Y and the *t table form.
-_DECIMAL_DATE_FORMAT = re.compile(r"!?%[dHIjmMSUwWy]")
+NIL_UNSAFE_UNOPS: frozenset[str] = frozenset({"#", "-", "~"})
 
 # Strictly guaranteed base-10 decimal Lua pattern bodies (never empty, always valid for tonumber())
 _DIGIT_CLASS = r"(?:%d|\[0-9\])"
@@ -177,6 +195,8 @@ class _NilState:
     nonfalse_results: set[str] = field(default_factory=set)
     nullable_handles: set[str] = field(default_factory=set)
     numeric_strs: set[str] = field(default_factory=set)
+    # Conditional lower bound: every non-nil value is an unsigned digit string.
+    digit_lengths: dict[str, int] = field(default_factory=dict)
 
     def copy(self) -> _NilState:
         return _NilState(
@@ -198,6 +218,7 @@ class _NilState:
             nonfalse_results=set(self.nonfalse_results),
             nullable_handles=set(self.nullable_handles),
             numeric_strs=set(self.numeric_strs),
+            digit_lengths=self.digit_lengths.copy(),
         )
 
     def join_from(
@@ -208,6 +229,24 @@ class _NilState:
         if not other.nullable_handles <= self.nullable_handles:
             self.nullable_handles.update(other.nullable_handles)
             changed = True
+        # An explicit nil edge adds no non-nil alternatives. Unknown strings,
+        # false, missing facts or a different kind of number destroy the bound.
+        if self.digit_lengths or other.digit_lengths:
+            for name in self.digit_lengths.keys() | other.digit_lengths.keys():
+                left = self.digit_lengths.get(name, 0)
+                right = other.digit_lengths.get(name, 0)
+                if self.values.get(name) is NilVal.NIL:
+                    bound = right
+                elif other.values.get(name) is NilVal.NIL:
+                    bound = left
+                else:
+                    bound = min(left, right)
+                if bound != left:
+                    if bound:
+                        self.digit_lengths[name] = bound
+                    else:
+                        del self.digit_lengths[name]
+                    changed = True
         # Preserve co-initialization: when flag can only be truthy on one
         # edge, locals definitely initialized on that edge are safe under flag.
         left_only: set[str] = set()
@@ -352,8 +391,56 @@ class NilAbstractInterpreter:
         self._init_nullable_fields: dict[tuple[str, str], tuple[NilVal, str]] = {}
         self._decimal_iterators: set[tuple[str, Var]] = set()
         self._direct_dates: set[tuple[str, Var]] = set()
+        self._direct_subs: set[tuple[str, Var]] = set()
         self._rebound_builtins: set[str] = set()
         self._private_helpers: set[str] = self._collect_call_facts()
+        self._complete_points = self.pts.converged and not self.pts.external_fields_truncated
+        self._bounded_patterns = (
+            bounded_patterns(self.pts)
+            if self._complete_points
+            and self._rebound_builtins.isdisjoint({"string", "string.match", "string.sub"})
+            else {}
+        )
+        refine = self._complete_points and branch_refinement
+        self._guarded_reads = (
+            guarded_pcall_reads(self.pts)
+            if refine and "pcall" not in self._rebound_builtins
+            else set()
+        )
+        self._unused = unused_local_functions(self.pts) if refine else set()
+        self._current_dates = (
+            current_date_calls(self.pts, self._private_helpers, self._rebound_builtins)
+            if refine else set()
+        )
+        self._date_params = (
+            date_params(self.pts, self._private_helpers, self._current_dates)
+            if self._current_dates else {}
+        )
+        self._digit_conversions = (
+            digit_conversions(
+                self.pts, self._private_helpers, self._rebound_builtins, _parse_lua_pattern_captures
+            )
+            if refine else set()
+        )
+        self._repeated_matches = (
+            repeated_matches(self.pts)
+            if refine and self._rebound_builtins.isdisjoint({"string", "string.match", "string.gsub"})
+            else {}
+        )
+        self._sort_matches = safe_sort_matches(self.pts, self._rebound_builtins) if refine else set()
+        if refine and self._rebound_builtins.isdisjoint({"string", "string.match"}):
+            self._guarded_reads.update(paired_fields(self.pts, _parse_lua_pattern_captures))
+        self._field_contracts = FieldContracts(self.pts) if refine else None
+        if self._field_contracts:
+            self._guarded_reads.update(self._field_contracts.safe_reads)
+        self._validator_guards = (
+            validator_guards(self.pts, self._private_helpers, self._rebound_builtins)
+            if refine else {}
+        )
+        self._rematch_sites = (
+            rematch_sites(self.pts, _parse_lua_pattern_captures)
+            if refine and self._rebound_builtins.isdisjoint({"string", "string.match"}) else set()
+        )
         self._handle_returns: dict[str, set[int]] = {}
         self._entry_numeric_params: dict[str, set[str]] = {}
 
@@ -387,36 +474,45 @@ class NilAbstractInterpreter:
         for qfid, fn in self.program.functions.items():
             if fn.is_synthetic:
                 continue
+            if "_ENV" in fn.params:
+                self._rebound_builtins.update(_MODELED_GLOBALS)
             for bb in fn.blocks:
                 for inst_idx, inst in enumerate(bb.instructions):
                     # External fields do not participate in table points-to writes.
                     # A visible replacement (including through an alias) invalidates
                     # the standard library contract throughout this program.
                     if (
-                        isinstance(inst, GetField) and inst.field == "date"
-                        and isinstance(inst.base, Var) and inst.base.is_global
-                        and inst.base.name == "os"
+                        isinstance(inst, GetField) and isinstance(inst.base, Var)
+                        and inst.base.is_global
                     ):
-                        self._direct_dates.add((qfid, inst.dst))
+                        if inst.base.name == "os" and inst.field == "date":
+                            self._direct_dates.add((qfid, inst.dst))
+                        if inst.base.name == "string" and inst.field == "sub":
+                            self._direct_subs.add((qfid, inst.dst))
                     if isinstance(inst, (SetField, SetIndex)):
-                        if (
-                            isinstance(inst.base, Var)
-                            and (isinstance(inst, SetIndex) or inst.field == "date")
-                            and ExternalObj("os") in self.pts.points_to(qfid, inst.base)
-                        ):
-                            self._rebound_builtins.add("os")
-                        if (isinstance(inst.base, Var) and
-                                ExternalObj("string") in self.pts.points_to(qfid, inst.base)):
-                            self._rebound_builtins.add("string")
+                        if isinstance(inst.base, Var):
+                            for obj in self.pts.points_to(qfid, inst.base):
+                                if not isinstance(obj, ExternalObj) or obj.name not in _MODELED_LIBRARIES:
+                                    continue
+                                if isinstance(inst, SetIndex):
+                                    self._rebound_builtins.add(obj.name)
+                                elif obj.name == "os" and inst.field in {"date", "time"}:
+                                    self._rebound_builtins.add("os")
+                                else:
+                                    # An unrelated library extension leaves standard methods intact.
+                                    self._rebound_builtins.add(f"{obj.name}.{inst.field}")
                         if isinstance(inst.base, Var) and inst.base.name in {"_G", "_ENV"}:
                             if isinstance(inst, SetField):
                                 self._rebound_builtins.add(inst.field)
                             else:
-                                self._rebound_builtins.update(("os", "tonumber", "string"))
+                                self._rebound_builtins.update(_MODELED_GLOBALS)
                         _mark_escaping(qfid, inst.value)
                     elif isinstance(inst, Assign):
                         if inst.dst.name == "_ENV":
-                            self._rebound_builtins.update(("os", "tonumber", "string"))
+                            self._rebound_builtins.update(_MODELED_GLOBALS)
+                        # An alias of the global environment can replace any builtin.
+                        if isinstance(inst.src, Var) and inst.src.name in {"_G", "_ENV"}:
+                            self._rebound_builtins.update(_MODELED_GLOBALS)
                         if inst.dst.is_global:
                             self._rebound_builtins.add(inst.dst.name)
                             _mark_escaping(qfid, inst.src)
@@ -431,7 +527,19 @@ class NilAbstractInterpreter:
                             and inst.args[1].value in ("%d", "%d+")
                         ):
                             self._decimal_iterators.add((qfid, inst.dsts[0]))
+                        for dst in inst.dsts:
+                            if dst.name == "_ENV":
+                                self._rebound_builtins.update(_MODELED_GLOBALS)
+                            if dst.is_global:
+                                self._rebound_builtins.add(dst.name)
+                        names = self.pts.external_calls.get(CallSiteId(qfid, bb.id, inst_idx), ())
                         for arg in inst.args:
+                            if "rawset" in names and isinstance(arg, Var):
+                                for obj in self.pts.points_to(qfid, arg):
+                                    if isinstance(obj, ExternalObj) and obj.name in _MODELED_LIBRARIES:
+                                        self._rebound_builtins.add(obj.name)
+                            if isinstance(arg, Var) and arg.name in {"_G", "_ENV"}:
+                                self._rebound_builtins.update(_MODELED_GLOBALS)
                             _mark_escaping(qfid, arg)
                 if isinstance(bb.terminator, Return):
                     for rv in bb.terminator.values:
@@ -489,7 +597,7 @@ class NilAbstractInterpreter:
                 pending.update(callers.get(fid, set()) & returning)
 
     def analyze(self) -> list[Diagnostic]:
-        """Analyze every non-synthetic IRFunction (running init functions first to summarize env.* nilness)."""
+        """Summarize initializers, then analyze potentially reachable user functions."""
         self._summarize_handle_returns()
         init_funcs = [
             (qfid, fn)
@@ -499,7 +607,7 @@ class NilAbstractInterpreter:
         other_funcs = [
             (qfid, fn)
             for qfid, fn in self.program.functions.items()
-            if not fn.is_synthetic and not self._is_init_like(qfid, fn)
+            if not fn.is_synthetic and qfid not in self._unused and not self._is_init_like(qfid, fn)
         ]
 
         init_diags: list[Diagnostic] = []
@@ -619,6 +727,7 @@ class NilAbstractInterpreter:
         state.falsy_var_implies.pop(name, None)
         state.nullable_handles.discard(name)
         state.numeric_strs.discard(name)
+        state.digit_lengths.pop(name, None)
         state.hex_strs.discard(name)
         state.nonfalse_results.discard(name)
         state.truthy_vars.discard(name)
@@ -709,6 +818,15 @@ class NilAbstractInterpreter:
             if state.exact_field_alias[v] == key:
                 del state.exact_field_alias[v]
 
+    def _digits(self, qfid: str, state: _NilState, op: Operand) -> int:
+        if isinstance(op, Const) and op.kind == "string" and isinstance(op.value, str):
+            return len(op.value) if op.value.isascii() and op.value.isdigit() else 0
+        if isinstance(op, Var) and not (
+            op.is_global or op.is_upvalue or op.name in self.program.functions[qfid].captured_vars
+        ):
+            return state.digit_lengths.get(op.name, 0)
+        return 0
+
     def _transfer_instruction(
         self,
         qfid: str,
@@ -767,6 +885,7 @@ class NilAbstractInterpreter:
                 if isinstance(inst.src, Var) and inst.src.name in state.falsy_var_implies
                 else set()
             )
+            digits = self._digits(qfid, state, inst.src)
             src_numeric = (
                 (isinstance(inst.src, Var) and inst.src.name in state.numeric_strs)
                 or (isinstance(inst.src, Const) and inst.src.kind == "number")
@@ -784,7 +903,8 @@ class NilAbstractInterpreter:
             self._set_var(state, inst.dst.name, val, origin)
             if composition and composition != "@composition:" + inst.dst.name:
                 state.compositions[inst.dst.name] = composition
-            if hex_str:
+            if hex_str and not (inst.dst.is_global or inst.dst.is_upvalue
+                                  or inst.dst.name in self.program.functions[qfid].captured_vars):
                 state.hex_strs.add(inst.dst.name)
             if nonfalse:
                 state.nonfalse_results.add(inst.dst.name)
@@ -806,6 +926,8 @@ class NilAbstractInterpreter:
             src_f_var.discard(inst.dst.name)
             if src_f_var:
                 state.falsy_var_implies[inst.dst.name] = src_f_var
+            if digits:
+                state.digit_lengths[inst.dst.name] = digits
             if src_numeric:
                 state.numeric_strs.add(inst.dst.name)
             self._attach_active_guards(state, inst.dst.name)
@@ -828,21 +950,34 @@ class NilAbstractInterpreter:
             self._set_var(state, inst.dst.name, NilVal.NON_NIL)
             self._attach_active_guards(state, inst.dst.name)
             if inst.op == "not" and isinstance(inst.operand, Var):
-                if inst.operand.name in state.falsy_var_implies:
+                operand = inst.operand
+                if not (
+                    operand.is_global or operand.is_upvalue
+                    or operand.name in self.program.functions[qfid].captured_vars
+                ):
+                    if operand.name in state.truthy_vars:
+                        state.falsy_vars.add(inst.dst.name)
+                    elif operand.name in state.falsy_vars:
+                        state.truthy_vars.add(inst.dst.name)
+                if operand.name in state.falsy_field_implies:
+                    state.truthy_field_implies.setdefault(inst.dst.name, set()).update(
+                        state.falsy_field_implies[operand.name]
+                    )
+                if operand.name in state.falsy_var_implies:
                     state.truthy_var_implies.setdefault(inst.dst.name, set()).update(
-                        state.falsy_var_implies[inst.operand.name]
+                        state.falsy_var_implies[operand.name]
                     )
-                state.cond_facts[inst.dst.name] = _CondFact("not", inst.operand.name)
+                state.cond_facts[inst.dst.name] = _CondFact("not", operand.name)
                 # `not x` being falsy means `x` was truthy (needed when `not x` is inside an `or` chain)
-                if not inst.operand.name.startswith("%"):
-                    state.falsy_var_implies.setdefault(inst.dst.name, set()).add(inst.operand.name)
-                if inst.operand.name in state.truthy_var_implies:
+                if not operand.name.startswith("%"):
+                    state.falsy_var_implies.setdefault(inst.dst.name, set()).add(operand.name)
+                if operand.name in state.truthy_var_implies:
                     state.falsy_var_implies.setdefault(inst.dst.name, set()).update(
-                        state.truthy_var_implies[inst.operand.name]
+                        state.truthy_var_implies[operand.name]
                     )
-                if inst.operand.name in state.truthy_field_implies:
+                if operand.name in state.truthy_field_implies:
                     state.falsy_field_implies.setdefault(inst.dst.name, set()).update(
-                        state.truthy_field_implies[inst.operand.name]
+                        state.truthy_field_implies[operand.name]
                     )
             return
 
@@ -876,18 +1011,42 @@ class NilAbstractInterpreter:
             self._attach_active_guards(state, inst.dst.name)
             if inst.op in ("==", "~="):
                 fact_kind = "eq_nil" if inst.op == "==" else "neq_nil"
-                if isinstance(inst.left, Var) and _is_nil_const(inst.right):
-                    state.cond_facts[inst.dst.name] = _CondFact(fact_kind, inst.left.name)
-                elif isinstance(inst.right, Var) and _is_nil_const(inst.left):
-                    state.cond_facts[inst.dst.name] = _CondFact(fact_kind, inst.right.name)
-                fact = state.cond_facts.get(inst.dst.name)
-                if fact and fact.var_name in state.nonfalse_results:
-                    # Preserve facts through a short-circuit copy of the comparison.
-                    implications = (state.falsy_var_implies if fact_kind == "eq_nil"
-                                    else state.truthy_var_implies)
-                    implications.setdefault(inst.dst.name, set()).update(
-                        state.truthy_var_implies.get(fact.var_name, ())
+                # Equality with a non-nil constant also proves that a capture
+                # and every sibling from the same successful match exists.
+                operand, literal = inst.left, inst.right
+                if isinstance(operand, Const):
+                    operand, literal = literal, operand
+                if (isinstance(literal, Const) and literal.kind != "nil"
+                        and isinstance(operand, Var) and operand.name in state.nonfalse_results):
+                    facts = state.truthy_var_implies if inst.op == "==" else state.falsy_var_implies
+                    facts.setdefault(inst.dst.name, set()).update(
+                        {operand.name, *state.truthy_var_implies.get(operand.name, ())}
                     )
+                subject = None
+                if _is_nil_const(inst.right):
+                    subject = inst.left
+                elif _is_nil_const(inst.left):
+                    subject = inst.right
+                if isinstance(subject, Var):
+                    state.cond_facts[inst.dst.name] = _CondFact(fact_kind, subject.name)
+                    # Saved comparisons retain only non-nil implications. Lua false
+                    # also satisfies ~= nil, so do not infer general truthiness.
+                    if fact_kind == "eq_nil":
+                        variables, fields = state.falsy_var_implies, state.falsy_field_implies
+                    else:
+                        variables, fields = state.truthy_var_implies, state.truthy_field_implies
+                    if not (
+                        subject.is_temp or subject.is_global or subject.is_upvalue
+                        or subject.name in self.program.functions[qfid].captured_vars
+                    ):
+                        variables.setdefault(inst.dst.name, set()).add(subject.name)
+                    alias = state.exact_field_alias.get(subject.name)
+                    if alias is not None:
+                        fields.setdefault(inst.dst.name, set()).add(alias)
+                    if subject.name in state.nonfalse_results:
+                        variables.setdefault(inst.dst.name, set()).update(
+                            state.truthy_var_implies.get(subject.name, ())
+                        )
             return
 
         if isinstance(inst, GetField):
@@ -921,7 +1080,11 @@ class NilAbstractInterpreter:
                         res_val = res_val.join(f_val)
                         if f_orig and (res_origin is None or f_orig < res_origin):
                             res_origin = f_orig
-            if res_val is NilVal.BOTTOM:
+            # The caller's guard applies to this read only. Later reads could
+            # follow mutations, including side effects of a method call.
+            if (qfid, bb_id, inst_idx) in self._guarded_reads:
+                res_val, res_origin = NilVal.NON_NIL, None
+            elif res_val is NilVal.BOTTOM:
                 res_val = NilVal.NON_NIL
             base_implies = (
                 set(state.truthy_field_implies[inst.base.name])
@@ -1084,7 +1247,7 @@ class NilAbstractInterpreter:
                 self._refine_var_non_nil(state, inst.args[0].name, truthy=True)
 
             # Check if `tonumber(arg)` is guaranteed non-nil because `arg` is a non-nil decimal string/number
-            is_guaranteed_tonumber = False
+            is_guaranteed_tonumber = site in self._digit_conversions
             # Explicit bases use integer-only syntax, unlike ordinary tonumber.
             if (
                 exts == {"tonumber"} and not self.pts.call_targets.get(site)
@@ -1093,7 +1256,7 @@ class NilAbstractInterpreter:
                 and inst.callee.name == "tonumber" and len(inst.args) in (1, 2)
             ):
                 arg0 = inst.args[0]
-                is_guaranteed_tonumber = (isinstance(arg0, Const) and arg0.kind == "number") or (
+                is_guaranteed_tonumber |= (isinstance(arg0, Const) and arg0.kind == "number") or (
                     isinstance(arg0, Var)
                     and state.values.get(arg0.name, NilVal.NON_NIL) is NilVal.NON_NIL
                     and arg0.name in state.numeric_strs
@@ -1121,51 +1284,79 @@ class NilAbstractInterpreter:
             # Even with a dynamic pattern, find returns both indices or neither.
             coupled_count = 2 if is_find_call else 1
             numeric_dst_indices: set[int] = set()
+            digit_slots: dict[int, int] = {}
             if (
                 isinstance(inst.callee, Var) and (qfid, inst.callee) in self._decimal_iterators
-                and self.pts.converged and "string" not in self._rebound_builtins
+                and self.pts.converged and self._rebound_builtins.isdisjoint({"string", "string.gmatch"})
                 and not self.pts.call_targets.get(site)
             ):
                 numeric_dst_indices.add(0)
             # On normal return the standard os.date emits decimal digits
             # for these directives. Only its first return value has this fact.
             if (
-                exts == {"os.date"} and self.pts.converged and not self.pts.call_targets.get(site)
+                exts == {"os.date"} and self._complete_points and not self.pts.call_targets.get(site)
                 and "os" not in self._rebound_builtins
                 and isinstance(inst.callee, Var) and (qfid, inst.callee) in self._direct_dates
                 and 1 <= len(inst.args) <= 2 and isinstance(inst.args[0], Const)
                 and inst.args[0].kind == "string" and isinstance(inst.args[0].value, str)
-                and _DECIMAL_DATE_FORMAT.fullmatch(inst.args[0].value)
             ):
-                numeric_dst_indices.add(0)
+                width = date_digits(inst.args[0].value, current=len(inst.args) == 1 or site in self._current_dates)
+                if width:
+                    digit_slots[0] = width
+                    numeric_dst_indices.add(0)
+            if (
+                inst.args and (
+                    (exts == {"*:sub"} and inst.is_method)
+                    or (exts == {"string.sub"} and (qfid, inst.callee) in self._direct_subs)
+                )
+                and self._complete_points and not self.pts.call_targets.get(site)
+                and self._rebound_builtins.isdisjoint({"string", "string.sub"})
+                and self._eval_operand(state, inst.args[0])[0] is NilVal.NON_NIL
+            ):
+                width = slice_digits(self._digits(qfid, state, inst.args[0]), inst.args)
+                if width:
+                    digit_slots[0] = width
+                    numeric_dst_indices.add(0)
             hex_slots: set[int] = set()
-            always_matches = False
+            always_matches = site in self._sort_matches
             if (is_match_call or is_find_call) and len(inst.args) >= 2:
                 pat_arg = inst.args[1]
-                if isinstance(pat_arg, Const) and pat_arg.kind == "string" and isinstance(pat_arg.value, str):
+                literal = isinstance(pat_arg, Const) and pat_arg.kind == "string"
+                pattern = pat_arg.value if literal else self._bounded_patterns.get(site)
+                if isinstance(pattern, str):
                     coupled_count, numeric_dst_indices = _pattern_capture_info(
-                        pat_arg.value, is_find=is_find_call
+                        pattern, is_find=is_find_call
                     )
-
                     if (
-                        is_match_call and self.pts.converged and not self.pts.call_targets.get(site)
-                        and "string" not in self._rebound_builtins
+                        is_match_call and self._complete_points and not self.pts.call_targets.get(site)
+                        and self._rebound_builtins.isdisjoint({"string", "string.match"})
                     ):
-                        if len(inst.args) == 2:
+                        if literal and len(inst.args) == 2:
                             # A Lua non-greedy dot capture can also match the empty string.
-                            always_matches = pat_arg.value in {"^%s*(.-)%s*$", "^(.*)$"}
-                        bodies = _parse_lua_pattern_captures(pat_arg.value)
-                        if bodies == []:
-                            bodies = [pat_arg.value.removeprefix("^").removesuffix("$")]
-                        hex_slots = {
-                            i for i, body in enumerate(bodies or ()) if body in {"%x+", "%x"}
-                        }
+                            always_matches |= pattern in {"^%s*(.-)%s*$", "^(.*)$"}
+                            if exts == {"string.match"}:
+                                always_matches |= matches_empty_prefix(pattern)
+                        bodies = _parse_lua_pattern_captures(pattern)
+                        if bodies == [] and literal:
+                            bodies = [pattern.removeprefix("^").removesuffix("$")]
+                        for i, body in enumerate(bodies or ()):
+                            if body in {"%x+", "%x"}:
+                                hex_slots.add(i)
+                            elif width := pattern_digits(body):
+                                digit_slots[i] = width
 
+            prior_match = self._repeated_matches.get(site)
+            if prior_match and state.values.get(prior_match) is NilVal.NON_NIL:
+                always_matches = True
+            if site in self._rematch_sites and self._eval_operand(state, inst.args[0])[0] is NilVal.NON_NIL:
+                always_matches = True
             # Check if this call is a nullable API
             nullable_api = self._is_nullable_api(site, inst)
             if always_matches or (nullable_api == "tonumber" and is_guaranteed_tonumber):
                 nullable_api = None
 
+            if self._field_contracts and site in self._field_contracts.safe_calls:
+                nullable_api = None
             if token and inst.method_name == "back" and token in state.guarded_vars:
                 nullable_api = None
 
@@ -1202,8 +1393,12 @@ class NilAbstractInterpreter:
                 self._attach_active_guards(state, dst.name)
                 if idx in nullable_slots or (idx == 0 and nullable_api == "io.open"):
                     state.nullable_handles.add(dst.name)
+                if dst.is_global or dst.is_upvalue or dst.name in self.program.functions[qfid].captured_vars:
+                    continue
                 if idx in hex_slots:
                     state.hex_strs.add(dst.name)
+                if idx in digit_slots:
+                    state.digit_lengths[dst.name] = digit_slots[idx]
                 if idx in numeric_dst_indices:
                     state.numeric_strs.add(dst.name)
 
@@ -1214,6 +1409,15 @@ class NilAbstractInterpreter:
                 else:
                     state.truthy_var_implies.setdefault(result, set()).add(token)
                     state.nonfalse_results.add(result)
+
+            if inst.dsts and site in self._validator_guards:
+                state.truthy_var_implies.setdefault(inst.dsts[0].name, set()).update(
+                    self._validator_guards[site]
+                )
+            if self._field_contracts and site in self._field_contracts.menu_calls and inst.dsts:
+                token = "@composition:" + inst.receiver.name
+                state.compositions[token] = token
+                state.truthy_var_implies.setdefault(inst.dsts[0].name, set()).add(token)
 
             # Checking truthiness of any capture from the same match/find refines all its sibling captures
             if len(coupled_names) > 1:
@@ -1363,12 +1567,18 @@ class NilAbstractInterpreter:
             values={p: NilVal.NON_NIL for p in fn.params},
             origins={},
             cond_facts={},
+            digit_lengths={name: 1 for name in self._date_params.get(qfid, ())},
             numeric_strs=set(self._entry_numeric_params.get(qfid, ())),
         )
         in_states: dict[int, _NilState] = {fn.entry_id: entry_state}
         worklist: deque[int] = deque([fn.entry_id])
         in_queue: set[int] = {fn.entry_id}
 
+        impossible = infeasible_length_edges(fn) if self.branch_refinement else set()
+        loop_guards = nonempty_loop_guards(fn) if self.branch_refinement else {}
+        if self.branch_refinement and self._complete_points and "type" not in self._rebound_builtins:
+            impossible.update(infeasible_sign_edges(fn))
+        forced = forced_break_headers(fn) if self.branch_refinement else set()
         # Fixed-point worklist iteration
         while worklist:
             bb_id = worklist.popleft()
@@ -1385,12 +1595,16 @@ class NilAbstractInterpreter:
                     t_state, f_state = self._refine_branch(term, state, fn.captured_vars)
                 else:
                     t_state, f_state = state.copy(), state.copy()
+                if t_state is not None and bb_id in loop_guards:
+                    self._refine_var_non_nil(t_state, loop_guards[bb_id], truthy=True)
+                if bb_id in forced:
+                    f_state = None
                 outgoing = [(term.true_target, t_state), (term.false_target, f_state)]
             else:
                 outgoing = [(succ, state) for succ in bb.successors()]
 
             for succ_id, out_state in outgoing:
-                if out_state is None:
+                if out_state is None or (bb_id, succ_id) in impossible:
                     continue
                 if succ_id not in in_states:
                     in_states[succ_id] = out_state.copy()

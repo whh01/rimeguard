@@ -55,7 +55,7 @@ end""")
 
 def test_reviewed_site_inventory():
     reviewed = EVAL["REVIEWED_SITES"]
-    assert sum(len(p) + len(n) for p, n in reviewed.values()) >= 100
+    assert sum(len(p) + len(n) for p, n in reviewed.values()) == 202
     for positive, negative in reviewed.values():
         assert positive and negative and positive.isdisjoint(negative)
         assert all(line > 0 and col > 0 for _, line, col, _ in positive | negative)
@@ -69,16 +69,20 @@ def test_real_review_regressions(name, target):
     digest = EVAL["_corpus_metadata"](target)["lua_sha256"]
     if digest != snapshot["lua_sha256"]:
         pytest.skip("Different local revision, pinned labels do not apply")
-    expected = snapshot["runs"]["full_smt"]
-    actual = EVAL["run_single"](
-        target, EVAL["ABLATION_CONFIGS"][0],
-        absent_optional_modules=frozenset(expected["assumed_absent"]),
-    )
-    assert not actual["incomplete_reasons"]
-    score = EVAL["score_reviewed_sites"](actual, digest)
-    for key in ("fp_items", "fn_items"):
-        known = set(map(tuple, expected["reviewed_score"][key]))
-        assert not set(score[key]) - known
+    positive, negative = EVAL["REVIEWED_SITES"][digest]
+    for config in EVAL["ABLATION_CONFIGS"]:
+        if config.name not in {"no_smt", "full_smt"}:
+            continue
+        actual = EVAL["run_single"](
+            target, config,
+            absent_optional_modules=frozenset(snapshot["runs"][config.name]["assumed_absent"]),
+        )
+        assert not actual["incomplete_reasons"]
+        score = EVAL["score_reviewed_sites"](actual, digest)
+        assert not score["fn_items"], (config.name, score["fn_items"])
+        assert not score["fp_items"], (config.name, score["fp_items"])
+        assert score["unreviewed_predictions"] == 0
+        assert (score["tp"], score["tn"]) == (len(positive), len(negative))
 
 
 @pytest.mark.skipif(not (ROOT / "docs/eval_results.json").exists(), reason="No snapshot in sdist")
@@ -97,6 +101,9 @@ def test_snapshot_scores_match_the_reviewed_labels():
         for run in data["runs"].values():
             score = EVAL["score_reviewed_sites"](run, digest)
             assert json.loads(json.dumps(score)) == run["reviewed_score"], name
+            if run["config"] in {"no_smt", "full_smt"}:
+                assert not score["fn_items"] and not score["fp_items"]
+                assert score["unreviewed_predictions"] == 0
 
 
 @pytest.mark.parametrize("call", ["input:find(pattern)", "string.find(input, pattern, 1, true)"])
@@ -277,3 +284,44 @@ end
 return M"""
     assert (6, "NIL_CALL") in nil_sites(source)
     assert not nil_sites(source.replace('f:write("log")', 'if f then f:write("log") end'))
+
+
+def test_additional_reviews_are_complete_and_disjoint():
+    reviews = EVAL["PREDICTION_REVIEW"]
+    for key, prefix, count, positives, previous in (
+        ("ICE_HASH", "I", 7, 3, (5, 29)),
+        ("WANXIANG_HASH", "W", 72, 18, (10, 79)),
+    ):
+        digest = EVAL[key]
+        records = reviews[digest]
+        assert len(records) == count
+        assert {r["id"] for r in records} == {f"{prefix}{i+1}" for i in range(count)}
+        assert all(r["reason"].strip() and type(r["expected"]) is bool for r in records)
+        assert sum(r["expected"] for r in records) == positives
+        added = {tuple(r["site"]) for r in records}
+        assert len(added) == count
+        positive, negative = EVAL["REVIEWED_SITES"][digest]
+        assert (len(positive - added), len(negative - added)) == previous
+        for row in records:
+            assert tuple(row["site"]) in (positive if row["expected"] else negative)
+
+
+def test_fixed_width_cut_can_leave_a_separator_after_short_years():
+    source = """return function(year)
+    local label = tostring(year) .. "-08-21 12:00"
+    local prefix = label:sub(1, 10)
+    local date = prefix:match("(%d+%-%d+%-%d+)$")
+    return date:gsub("%-", "")
+end"""
+    assert (5, "NIL_CALL") in nil_sites(source)
+    assert not nil_sites(source.replace("return date:", "if not date then return end return date:"))
+
+
+def test_displayed_reviews_match_the_scored_locations():
+    table = (ROOT / "docs/PREDICTION_REVIEW.md").read_text("utf-8")
+    for records in EVAL["PREDICTION_REVIEW"].values():
+        for row in records:
+            path, line, column, rule = row["site"]
+            decision = "保留" if row["expected"] else "排除"
+            site = f"{path}:{line}:{column}"
+            assert f"| {row['id']} | `{site}` | `{rule}` | {decision} |" in table
